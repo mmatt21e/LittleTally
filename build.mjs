@@ -10,6 +10,14 @@ import { Resvg } from "@resvg/resvg-js";
 import { join } from "node:path";
 const read = (file) => readFileSync(file, "utf8");
 const output = process.env.TALLY_OUT || "dist";
+// The Pages workflow number increments on each publication, including manual releases.
+const base = JSON.parse(read("package.json")).version;
+const release =
+  process.env.TALLY_VERSION ||
+  (process.env.GITHUB_RUN_NUMBER
+    ? base.replace(/\d+$/, process.env.GITHUB_RUN_NUMBER)
+    : base);
+if (!/^\d+\.\d+\.\d+$/.test(release)) throw Error("Invalid release number");
 mkdirSync(output, { recursive: true });
 cpSync("site", output, { recursive: true });
 const mark = read("site/icons/mark.svg");
@@ -34,8 +42,8 @@ for (const [name, size, padding] of [
 const files = readdirSync(output, {
   recursive: true,
   withFileTypes: true,
-}).filter((f) => f.isFile() && f.name !== "sw.js");
-const hash = createHash("sha256");
+}).filter((f) => f.isFile() && !["sw.js", "version.json"].includes(f.name));
+const hash = createHash("sha256").update(release);
 const assets = files.map((f) => {
   const path = join(f.parentPath, f.name);
   const url = "./" + path.slice(join(output, "/").length).replaceAll("\\", "/");
@@ -43,10 +51,21 @@ const assets = files.map((f) => {
   return url;
 });
 const worker = read("worker.js");
+const build = hash.update(worker).digest("hex").slice(0, 16);
+const htmlSource = read("site/index.html").replace(
+  "<html ",
+  `<html data-version="${release}" data-build="${build}" `,
+);
+writeFileSync(join(output, "index.html"), htmlSource);
+writeFileSync(
+  join(output, "version.json"),
+  JSON.stringify({ version: release, build }),
+);
+assets.push("./version.json");
 writeFileSync(
   join(output, "sw.js"),
   'const version="' +
-    hash.update(worker).digest("hex").slice(0, 16) +
+    build +
     '";\nconst assets=' +
     JSON.stringify(assets) +
     ";\n" +
@@ -75,7 +94,7 @@ if (!process.env.TALLY_OUT) {
           embed("boy.svg") +
           '"}',
       );
-  const html = read("site/index.html")
+  const html = htmlSource
     .replace("<html ", "<html data-preview ")
     .replace(/<link .*?>/g, "")
     .replace('<script src="./milestones.js" defer></script>', "")

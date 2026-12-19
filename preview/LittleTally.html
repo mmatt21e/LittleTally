@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-portable lang="en">
+<html data-portable data-version="1.0.0" data-build="ece6823abb295b76" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -533,6 +533,35 @@ dialog::backdrop {
 }
 dialog h2 {
   font-size: 25px;
+}
+.updates {
+  display: grid;
+  gap: 9px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.updates .pair {
+  color: var(--muted);
+  font-size: 14px;
+}
+.updates .pair > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+.updates strong {
+  display: block;
+  color: var(--purple);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.update-buttons {
+  display: flex;
+  gap: 8px;
+}
+.update-buttons button {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.2;
 }
 #details,
 #problem {
@@ -2579,70 +2608,169 @@ window.addEventListener("beforeinstallprompt", (e) => {
   installPrompt = e;
 });
 let registration;
-async function checkForUpdates(button) {
-  const status = $("#update-status");
-  button.disabled = true;
-  status.textContent = "Checking for updates…";
+const running = document.documentElement.dataset;
+const restartKey = "little-tally.restart";
+async function releaseInfo(live) {
+  if (!live && !navigator.serviceWorker?.controller) return null;
+  const response = await fetch(
+    live ? "./version.json?check=" + Date.now() : "./version.json",
+    {
+      cache: "no-store",
+    },
+  );
+  if (!response.ok) throw Error("Release information unavailable");
+  const info = await response.json();
+  if (
+    !/^\d+\.\d+\.\d+$/.test(info.version) ||
+    !/^[0-9a-f]{16}$/.test(info.build)
+  )
+    throw Error("Invalid release information");
+  return info;
+}
+
+function untilActive(worker) {
+  if (!worker) throw Error("Update unavailable");
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => finish(false), 20000);
+    function finish(ok) {
+      clearTimeout(timeout);
+      worker.removeEventListener("statechange", changed);
+      if (ok) resolve();
+      else reject(Error("Update not activated"));
+    }
+    function changed() {
+      if (worker.state === "activated") finish(true);
+      if (worker.state === "redundant") finish(false);
+    }
+    worker.addEventListener("statechange", changed);
+    changed();
+  });
+}
+
+async function timedCheck(promise) {
+  let timer;
   try {
-    const reg = await registration;
-    if (!reg) {
-      status.textContent =
-        "Update checks are unavailable. Reopen Little Tally online to retry.";
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(Error("Update check timed out")),
+          15000,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function checkForUpdates(button) {
+  if (button.disabled) return;
+  const status = $("#update-status"),
+    available = $("#available-version"),
+    restart = $("#restart-update");
+  function ready(info) {
+    available.textContent = info.version;
+    restart.dataset.build = info.build;
+    restart.hidden = false;
+    status.textContent =
+      "Update ready. Restart to use version " + info.version + ".";
+  }
+  button.disabled = true;
+  restart.hidden = true;
+  status.textContent = "Checking for updates…";
+  available.textContent = "Checking…";
+  let live;
+  try {
+    if (!navigator.onLine) throw Error("Offline");
+    live = await timedCheck(releaseInfo(true));
+    available.textContent = live.version;
+    if (live.build === running.build) {
+      status.textContent = "Little Tally is up to date.";
       return;
     }
-    if (!reg.waiting && !reg.installing) {
-      if (!navigator.onLine) {
-        status.textContent =
-          "You’re offline. Connect to the internet and try again.";
-        return;
-      }
-      await reg.update();
+    const reg = await timedCheck(registration);
+    if (!reg) {
+      status.textContent =
+        "Automatic updates unavailable. Reopen Little Tally online.";
+      return;
     }
-    const worker = reg.installing;
-    if (worker) {
-      status.textContent = "Downloading update…";
-      await new Promise((resolve) => {
-        function changed() {
-          if (worker.state === "installing") return;
-          worker.removeEventListener("statechange", changed);
-          resolve();
-        }
-        worker.addEventListener("statechange", changed);
-        changed();
-      });
-      if (worker.state === "redundant") throw new Error("Update failed");
+    status.textContent = "Downloading version " + live.version + "…";
+    let local = await timedCheck(releaseInfo(false));
+    if (local?.build !== live.build) {
+      await timedCheck(reg.update());
+      await untilActive(reg.installing || reg.waiting || reg.active);
+      local = await timedCheck(releaseInfo(false));
     }
-    status.textContent = reg.waiting
-      ? "Update ready. Close Little Tally and all its browser tabs, then reopen the app."
-      : "Little Tally is up to date.";
+    if (local?.build !== live.build) {
+      status.textContent = "Update still publishing. Try again in a minute.";
+      return;
+    }
+    ready(local);
   } catch {
-    status.textContent =
-      "Couldn’t check for updates. Check your connection and try again.";
+    const cached = await timedCheck(releaseInfo(false)).catch(() => null);
+    if (
+      cached &&
+      cached.build !== running.build &&
+      (!live || cached.build === live.build)
+    ) {
+      ready(cached);
+    } else {
+      if (available.textContent === "Checking…")
+        available.textContent = "Unknown";
+      status.textContent = navigator.onLine
+        ? "Couldn’t finish the update check. Try again."
+        : "You’re offline. Connect to the internet and try again.";
+    }
   } finally {
     button.disabled = false;
   }
 }
-function settings() {
+function restartForUpdate(button) {
+  if (backup?.busy()) {
+    $("#update-status").textContent =
+      "Google Drive is busy. Try again when it finishes.";
+    return;
+  }
+  try {
+    sessionStorage.setItem(restartKey, button.dataset.build);
+  } catch {
+    /* Reload still works without session storage. */
+  }
+  location.reload();
+}
+
+function settings(restarted = false) {
   const local = preview || portable || location.protocol === "file:";
   modal(
     demo ? "Demo settings" : "Settings",
     `
+ <section class="updates">
+ <div class="pair"><div>Running<strong id="running-version">${esc(running.version || "Development")}</strong></div>
+ <div>Available<strong id="available-version">${local ? "Hosted app only" : "Checking…"}</strong></div></div>
+ ${
+   local
+     ? ""
+     : `<p class="hint" id="update-status" role="status"></p>
+ <div class="update-buttons"><button type="button" class="secondary" data-action="updates" aria-describedby="update-status">Check for updates</button>
+ <button type="button" class="primary" data-action="restart-update" id="restart-update" hidden>Restart to update</button></div>`
+ }
+ </section>
  ${!local && installPrompt ? '<button type="button" class="primary" data-action="install">Install Little Tally</button>' : ""}
  ${demo ? `<p>Sample counts are separate from your personal tally.</p>${local && !portable ? '<p class="hint">This is the interactive mockup. Open the hosted app for installation and personal use.</p>' : '<button type="button" class="primary" data-action="real">Open my tally</button>'}` : '<button type="button" class="secondary" data-action="sample">Explore demo</button>'}
  <h3 class="divider">Storage</h3><p class="hint">Counts are saved on this device. Clearing site data can erase them.</p>
  ${backup?.section() || ""}
  ${portable ? '<p class="hint">This copy runs from a file. Export regularly. Moving or renaming the file can make saved counts inaccessible. Installation and automatic updates require the hosted app.</p>' : ""}
  ${data.records.length ? '<button class="secondary" type="button" data-action="export">Download counts (CSV)</button>' : ""}
- ${
-   local
-     ? ""
-     : `<h3 class="divider">Install &amp; updates</h3>
- <p class="hint">Install from your browser’s menu.</p>
- <p class="hint" id="update-status" role="status">Updates are checked automatically.</p>
- <button type="button" class="secondary" data-action="updates" aria-describedby="update-status">Check for updates</button>
-`
- }`,
+ `,
   );
+  if (!local) {
+    if (restarted) {
+      $("#available-version").textContent = running.version;
+      $("#update-status").textContent =
+        "Updated to version " + running.version + ".";
+    } else checkForUpdates($('[data-action="updates"]'));
+  }
 }
 function download() {
   const csv = [
@@ -2752,6 +2880,8 @@ document.addEventListener("click", (e) => {
       return settings();
     case "updates":
       return checkForUpdates(el);
+    case "restart-update":
+      return restartForUpdate(el);
     case "sample":
       location.search = "?demo";
       return;
@@ -2832,6 +2962,15 @@ if (
     .catch(() => {
       fail("Offline mode is unavailable. Reopen online to retry.");
     });
+  try {
+    const expected = sessionStorage.getItem(restartKey);
+    if (expected) {
+      sessionStorage.removeItem(restartKey);
+      settings(expected === running.build);
+    }
+  } catch {
+    /* Session storage may be disabled. */
+  }
 }
 </script></body>
 </html>

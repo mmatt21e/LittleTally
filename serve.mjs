@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 export function server(root = "dist") {
   const types = {
     ".js": "text/javascript",
+    ".json": "application/json",
     ".css": "text/css",
     ".html": "text/html",
     ".svg": "image/svg+xml",

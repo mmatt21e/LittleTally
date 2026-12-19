@@ -2,15 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, mkdirSync } from "node:fs";
 import { server } from "../serve.mjs";
 import { once } from "node:events";
 const root = "test-results/site";
 test("Chrome mobile tally, history, offline start and service worker upgrade", async (t) => {
   mkdirSync(root, { recursive: true });
-  execFileSync(process.execPath, ["build.mjs"], {
-    env: { ...process.env, TALLY_OUT: root },
-  });
+  const publish = (version) =>
+    execFileSync(process.execPath, ["build.mjs"], {
+      env: { ...process.env, TALLY_OUT: root, TALLY_VERSION: version },
+    });
+  publish("1.0.7");
   const http = server(root).listen(0, "127.0.0.1");
   t.after(() => http.close());
   await once(http, "listening");
@@ -24,7 +26,7 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
     timezoneId: "America/New_York",
   });
   context.setDefaultTimeout(7500);
-  let page = await context.newPage();
+  const page = await context.newPage();
   const errors = [];
   context.on("weberror", (err) => errors.push(err.error().message));
   const act = (a) =>
@@ -143,6 +145,8 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   await act("Tally");
   await act("settings");
   await checkForUpdates("Little Tally is up to date.");
+  await equal("#running-version", "1.0.7");
+  await equal("#available-version", "1.0.7");
   const download = page.waitForEvent("download");
   await act("export");
   const csv = readFileSync(await (await download).path(), "utf8");
@@ -169,6 +173,7 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   await equal(".total", 1);
   await act("settings");
   await checkForUpdates("You’re offline");
+  await equal("#available-version", "Unknown");
   await act("close");
   await act("girl");
   await page.reload();
@@ -178,39 +183,40 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   await policy.goto(url + "privacy.html");
   assert.equal(await policy.textContent("h1"), "Privacy policy");
   assert.equal(
-    await policy.getByRole("link", { name: "edgeandroidgames@gmail.com" }).getAttribute("href"),
+    await policy
+      .getByRole("link", { name: "edgeandroidgames@gmail.com" })
+      .getAttribute("href"),
     "mailto:edgeandroidgames@gmail.com",
   );
   await policy.close();
   await context.setOffline(false);
-  // Simulate a second deployment in an isolated server directory.
-  const replace = (file, pattern, text) => {
-    const path = root + "/" + file;
-    writeFileSync(path, readFileSync(path, "utf8").replace(pattern, text));
-  };
-  replace("index.html", "<title>Little Tally", "<title>Release two");
-  replace("sw.js", /const version="\w+"/, 'const version="second"');
+  // A different window can have an unsaved form open during an update.
+  const other = await context.newPage();
+  await other.goto(url);
+  await other.locator("[data-action=edit]").click();
+  await other.fill("dialog [name=girls]", "61");
   await act("settings");
+  await checkForUpdates("Little Tally is up to date.");
+  publish("1.0.8");
   await checkForUpdates("Update ready");
-  await page.waitForFunction(async () =>
-    Boolean((await navigator.serviceWorker.ready).waiting),
-  );
+  await equal("#running-version", "1.0.7");
+  await equal("#available-version", "1.0.8");
+  await act("close");
+  await act("settings");
+  await page.locator("#restart-update").waitFor();
   await context.setOffline(true);
   await checkForUpdates("Update ready");
+  await equal("#available-version", "1.0.8");
+  await act("restart-update");
+  await page
+    .locator("#update-status")
+    .filter({ hasText: "Updated to version 1.0.8." })
+    .waitFor();
+  await equal("#running-version", "1.0.8");
+  await act("close");
+  assert.equal(await other.inputValue("dialog [name=girls]"), "61");
+  await other.close();
   await context.setOffline(false);
-  assert.equal(await page.title(), "Little Tally");
-  await page.close();
-  page = await context.newPage();
-  // Closing the final controlled tab starts activation asynchronously.
-  // Observe completion from outside the app scope before opening the app.
-  await page.goto(new URL("/web-privacy.html", url).href);
-  await page.waitForFunction(async (scope) => {
-    const reg = await navigator.serviceWorker.getRegistration(scope);
-    return !reg?.waiting && reg?.active?.state === "activated";
-  }, url);
-  await page.clock.setFixedTime(new Date("2027-01-01T00:02:00-05:00"));
-  await page.goto(url);
-  assert.equal(await page.title(), "Release two");
   await equal(".total", 2);
   await equal(grand, 24);
   await page.evaluate(() => {

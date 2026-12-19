@@ -58,7 +58,11 @@ Use **Settings → Download counts (CSV)** regularly and before changing phones,
 
 Open [Little Tally](https://mmatt21e.github.io/LittleTally/) on a phone and confirm **Install app** or **Add to Home Screen** in the browser. Open the installed app online once before relying on offline access. The browser controls the [installation prompt](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable).
 
-A new build changes the service worker version when the assets change. The app checks for updates when opened or brought to the foreground online. The new version downloads automatically and takes over after the old app windows and tabs close. See the [service worker lifecycle](https://web.dev/articles/service-worker-lifecycle).
+Open **Settings** to compare **Running** with **Available**. The web app checks automatically when opened or brought to the foreground online. **Check for updates** checks the published release again. Once a download is ready, tap **Restart to update**. Settings reopens and confirms the version. Other tabs keep their work and load the new release on refresh.
+
+If the older Settings screen has no version numbers, check for updates, wait for the download and reopen Little Tally. Keep your browser data intact. Offline, you can restart into an update that already downloaded. Otherwise the available version is unknown until you reconnect.
+
+The Pages build uses the deployment workflow run number for the last part of the version. Local builds use the package version unless you set `TALLY_VERSION`. The cache also includes a fingerprint of the release files.
 
 ## Run locally
 

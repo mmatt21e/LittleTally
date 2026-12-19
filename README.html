@@ -14,7 +14,7 @@ pre{overflow:auto;background:#edf2f6;padding:16px}code{font-family:Consolas,mono
 blockquote{margin-left:0;border-left:4px solid #7394ad;padding-left:18px;color:#41586a}
 @media(max-width:700px){main{margin:0;border:0;border-radius:0;padding:20px 16px}h1{font-size:1.6rem}}
 @media print{body{background:white}main{margin:0;padding:0;max-width:none;border:0}header{display:none}.table-scroll{overflow:visible}table{font-size:9pt}th,td{min-width:0;padding:5px}img{max-height:8in}h2,h3{break-after:avoid}}</style></head>
-<body><main><header><span>Local document preview</span><a href="README.md">Markdown source</a><span>Source modified: 2026-12-19 17:10 (host local time)</span></header>
+<body><main><header><span>Local document preview</span><a href="README.md">Markdown source</a><span>Source modified: 2026-12-19 17:21 (host local time)</span></header>
 <h1 id="little-tally">Little Tally</h1>
 <p><a href="https://mmatt21e.github.io/LittleTally/"><strong>Open Little Tally</strong></a> · <a href="https://mmatt21e.github.io/LittleTally/?demo">Try the demo</a></p>
 <p>Count deliveries by workplace, year and month. The app stores totals on your device and works offline after the first online visit.</p>
@@ -72,7 +72,9 @@ blockquote{margin-left:0;border-left:4px solid #7394ad;padding-left:18px;color:#
 <p>Use <strong>Settings → Download counts (CSV)</strong> regularly and before changing phones, browsers or site addresses. Clearing browser storage can erase counts. CSV files can be read in a spreadsheet. Re-enter totals through History to transfer them. Keep personal exports outside the public repository.</p>
 <h2 id="install-and-update">Install and update</h2>
 <p>Open <a href="https://mmatt21e.github.io/LittleTally/">Little Tally</a> on a phone and confirm <strong>Install app</strong> or <strong>Add to Home Screen</strong> in the browser. Open the installed app online once before relying on offline access. The browser controls the <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable">installation prompt</a>.</p>
-<p>A new build changes the service worker version when the assets change. The app checks for updates when opened or brought to the foreground online. The new version downloads automatically and takes over after the old app windows and tabs close. See the <a href="https://web.dev/articles/service-worker-lifecycle">service worker lifecycle</a>.</p>
+<p>Open <strong>Settings</strong> to compare <strong>Running</strong> with <strong>Available</strong>. The web app checks automatically when opened or brought to the foreground online. <strong>Check for updates</strong> checks the published release again. Once a download is ready, tap <strong>Restart to update</strong>. Settings reopens and confirms the version. Other tabs keep their work and load the new release on refresh.</p>
+<p>If the older Settings screen has no version numbers, check for updates, wait for the download and reopen Little Tally. Keep your browser data intact. Offline, you can restart into an update that already downloaded. Otherwise the available version is unknown until you reconnect.</p>
+<p>The Pages build uses the deployment workflow run number for the last part of the version. Local builds use the package version unless you set <code>TALLY_VERSION</code>. The cache also includes a fingerprint of the release files.</p>
 <h2 id="run-locally">Run locally</h2>
 <p>Use Node.js 24, npm and Google Chrome. From this folder run the following commands.</p>
 <pre><code class="language-sh">npm ci

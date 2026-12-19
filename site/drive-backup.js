@@ -438,6 +438,9 @@
     reload();
     return {
       changed,
+      busy() {
+        return state.busy;
+      },
       section() {
         const undoButton = recoverable()
           ? '<button type="button" class="secondary" data-drive="recovery">Undo last restore</button>'
