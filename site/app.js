@@ -494,6 +494,50 @@ window.addEventListener("appinstalled", () => {
 window.addEventListener("beforeinstallprompt", (e) => {
   installPrompt = e;
 });
+let registration;
+async function checkForUpdates(button) {
+  const status = $("#update-status");
+  button.disabled = true;
+  status.textContent = "Checking for updates…";
+  try {
+    const reg = await registration;
+    if (!reg) {
+      status.textContent =
+        "Update checks are unavailable. Reopen Little Tally online to retry.";
+      return;
+    }
+    if (!reg.waiting && !reg.installing) {
+      if (!navigator.onLine) {
+        status.textContent =
+          "You’re offline. Connect to the internet and try again.";
+        return;
+      }
+      await reg.update();
+    }
+    const worker = reg.installing;
+    if (worker) {
+      status.textContent = "Downloading update…";
+      await new Promise((resolve) => {
+        function changed() {
+          if (worker.state === "installing") return;
+          worker.removeEventListener("statechange", changed);
+          resolve();
+        }
+        worker.addEventListener("statechange", changed);
+        changed();
+      });
+      if (worker.state === "redundant") throw new Error("Update failed");
+    }
+    status.textContent = reg.waiting
+      ? "Update ready. Close Little Tally and all its browser tabs, then reopen the app."
+      : "Little Tally is up to date.";
+  } catch {
+    status.textContent =
+      "Couldn’t check for updates. Check your connection and try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
 function settings() {
   const local = preview || portable || location.protocol === "file:";
   modal(
@@ -509,7 +553,9 @@ function settings() {
    local
      ? ""
      : `<h3 class="divider">Install &amp; updates</h3>
- <p class="hint">Use your browser’s Install app or Add to Home Screen option. The installed app checks for updates when opened online. Close and reopen it to use a new version.</p>
+ <p class="hint">Install from your browser’s menu.</p>
+ <p class="hint" id="update-status" role="status">Updates are checked automatically.</p>
+ <button type="button" class="secondary" data-action="updates" aria-describedby="update-status">Check for updates</button>
 `
  }`,
   );
@@ -601,6 +647,8 @@ document.addEventListener("click", (e) => {
       return quit();
     case "settings":
       return settings();
+    case "updates":
+      return checkForUpdates(el);
     case "sample":
       location.search = "?demo";
       return;
@@ -669,13 +717,16 @@ if (
   location.protocol !== "file:" &&
   "serviceWorker" in navigator
 ) {
-  navigator.serviceWorker
+  registration = navigator.serviceWorker
     .register("./sw.js", { updateViaCache: "none" })
     .then((reg) => {
       const check = () => reg.update().catch(() => {});
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) check();
       });
+      return reg;
     })
-    .catch(() => fail("Offline mode is unavailable. Reopen online to retry."));
+    .catch(() => {
+      fail("Offline mode is unavailable. Reopen online to retry.");
+    });
 }

@@ -37,6 +37,18 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
     page.fill('dialog [name="' + name + '"]', String(value));
   const equal = async (selector, value) =>
     assert.equal(await page.textContent(selector), String(value));
+  const checkForUpdates = async (expected) => {
+    const button = page.getByRole("button", {
+      name: "Check for updates",
+      exact: true,
+    });
+    await button.tap();
+    await page
+      .locator("#update-status")
+      .filter({ hasText: expected })
+      .waitFor();
+    assert.ok(await button.isEnabled());
+  };
   const addPlace = async (name) => {
     await act("new");
     await field("place", name);
@@ -130,6 +142,7 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   await equal(".sum", "1 total");
   await act("Tally");
   await act("settings");
+  await checkForUpdates("Little Tally is up to date.");
   const download = page.waitForEvent("download");
   await act("export");
   const csv = readFileSync(await (await download).path(), "utf8");
@@ -154,6 +167,9 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   await context.setOffline(true);
   await page.reload();
   await equal(".total", 1);
+  await act("settings");
+  await checkForUpdates("You’re offline");
+  await act("close");
   await act("girl");
   await page.reload();
   await equal(".total", 2);
@@ -174,13 +190,14 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   };
   replace("index.html", "<title>Little Tally", "<title>Release two");
   replace("sw.js", /const version="\w+"/, 'const version="second"');
-  await page.evaluate(async () => {
-    const reg = await navigator.serviceWorker.ready;
-    await reg.update();
-  });
+  await act("settings");
+  await checkForUpdates("Update ready");
   await page.waitForFunction(async () =>
     Boolean((await navigator.serviceWorker.ready).waiting),
   );
+  await context.setOffline(true);
+  await checkForUpdates("Update ready");
+  await context.setOffline(false);
   assert.equal(await page.title(), "Little Tally");
   await page.close();
   page = await context.newPage();
