@@ -158,6 +158,10 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   await page.reload();
   await equal(".total", 2);
   await equal(grand, 24);
+  const policy = await context.newPage();
+  await policy.goto(url + "privacy.html");
+  assert.equal(await policy.textContent("h1"), "Privacy policy");
+  await policy.close();
   await context.setOffline(false);
   // Simulate a second deployment in an isolated server directory.
   const replace = (file, pattern, text) => {

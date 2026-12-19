@@ -30,7 +30,13 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || !req.url.startsWith(self.registration.scope))
     return;
-  const target = req.mode === "navigate" ? "./index.html" : req;
+  const scope = new URL(self.registration.scope);
+  const path = new URL(req.url).pathname;
+  const target =
+    req.mode === "navigate" &&
+    (path === scope.pathname || path === scope.pathname + "index.html")
+      ? "./index.html"
+      : req;
   event.respondWith(
     caches
       .open(activeCache)
