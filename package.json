@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "A local-first monthly delivery counter",
   "scripts": {
-    "test": "node --test tests/check.mjs tests/window.mjs",
+    "test": "node --test tests/check.mjs tests/window.mjs tests/backup-store.mjs tests/drive.mjs",
     "build": "node build.mjs",
     "start": "node serve.mjs",
     "preview": "npm run build && node tests/preview.mjs",

@@ -71,6 +71,10 @@ if (!process.env.TALLY_OUT) {
   const html = read("site/index.html")
     .replace("<html ", "<html data-preview ")
     .replace(/<link .*?>/g, "")
+    .replace(
+      /<script src="\.\/(?:backup-store|drive-[\w-]+)\.js" defer><\/script>/g,
+      "",
+    )
     .replace("./icons/mark.svg", embed("icons/mark.svg"))
     .replace(
       '<script src="./app.js" defer></script>',

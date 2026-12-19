@@ -184,6 +184,13 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   assert.equal(await page.title(), "Little Tally");
   await page.close();
   page = await context.newPage();
+  // Closing the final controlled tab starts activation asynchronously.
+  // Observe completion from outside the app scope before opening the app.
+  await page.goto(new URL("/web-privacy.html", url).href);
+  await page.waitForFunction(async (scope) => {
+    const reg = await navigator.serviceWorker.getRegistration(scope);
+    return !reg?.waiting && reg?.active?.state === "activated";
+  }, url);
   await page.clock.setFixedTime(new Date("2027-01-01T00:02:00-05:00"));
   await page.goto(url);
   assert.equal(await page.title(), "Release two");

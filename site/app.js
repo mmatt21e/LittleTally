@@ -108,7 +108,8 @@ function read() {
     );
   }
 }
-function save(next) {
+let backup;
+function save(next, notifyDrive = true) {
   if (temporary) {
     data = next;
     return true;
@@ -127,6 +128,7 @@ function save(next) {
     data = next;
     raw = value;
     $("#error").hidden = true;
+    if (notifyDrive) backup?.changed();
     return true;
   } catch {
     fail("Could not save. Check available storage and try again.");
@@ -178,7 +180,7 @@ function addPlace() {
 }
 function tally() {
   if (!data.places.length)
-    return `<section class="empty"><img src="./stork.svg" alt=""><h2>Start your tally</h2><p>Add a workplace to count babies delivered in ${period(now.year, now.month)}.</p>${addPlace()}<button class="link" data-action="sample">Explore with sample counts ${icon("right")}</button><p class="hint">Counts stay on this device. Use a workplace name or nickname only.</p></section>`;
+    return `<section class="empty"><img src="./stork.svg" alt=""><h2>Start your tally</h2><p>Add a workplace to count babies delivered in ${period(now.year, now.month)}.</p>${addPlace()}<button class="link" data-action="sample">Explore with sample counts ${icon("right")}</button><p class="hint">${portable || preview || location.protocol === "file:" ? "Counts are saved locally." : 'Drive restore is in Settings. <a href="./web-privacy.html" target="_blank" rel="noopener">Privacy</a>'} Use a workplace nickname only.</p></section>`;
   const place = data.active;
   const count = totals(recordsFor({ place, ...now }));
   const card = (
@@ -499,7 +501,8 @@ function settings() {
     `
  ${!local && installPrompt ? '<button type="button" class="primary" data-action="install">Install Little Tally</button>' : ""}
  ${demo ? `<p>Sample counts are separate from your personal tally.</p>${local && !portable ? '<p class="hint">This is the interactive mockup. Open the hosted app for installation and personal use.</p>' : '<button type="button" class="primary" data-action="real">Open my tally</button>'}` : '<button type="button" class="secondary" data-action="sample">Explore demo</button>'}
- <h3 class="divider">Storage</h3><p class="hint">Only this browser on this device saves your counts. Clearing site data can erase them. No account or cloud sync.</p>
+ <h3 class="divider">Storage</h3><p class="hint">Counts are saved on this device. Clearing site data can erase them.</p>
+ ${backup?.section() || ""}
  ${portable ? '<p class="hint">This copy runs from a file. Export regularly. Moving or renaming the file can make saved counts inaccessible. Installation and automatic updates require the hosted app.</p>' : ""}
  ${data.records.length ? '<button class="secondary" type="button" data-action="export">Download counts (CSV)</button>' : ""}
  ${
@@ -629,6 +632,35 @@ window.addEventListener("storage", (e) => {
 });
 read();
 render();
+if (
+  !demo &&
+  !portable &&
+  !preview &&
+  location.protocol !== "file:" &&
+  window.LittleTallyBackup
+) {
+  backup = window.LittleTallyBackup.start({
+    settings,
+    note: fail,
+    getData() {
+      if (blocked || temporary || localStorage.getItem(key) !== raw) {
+        throw Object.assign(
+          new Error("Reopen Little Tally to check the latest saved counts."),
+          { status: "local" },
+        );
+      }
+      return data;
+    },
+    replace(next) {
+      if (!save(next, false)) return false;
+      undo = [];
+      filters = { place: "all", year: now.year, month: 0 };
+      navigate("Tally");
+      toast("Restored tally");
+      return true;
+    },
+  });
+}
 document.addEventListener("visibilitychange", rollover);
 setInterval(rollover, 30000);
 if (

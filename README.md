@@ -32,7 +32,15 @@ Little Tally adapts to the visible Chrome window when you resize it or rotate yo
 
 ## Keep your data
 
-Only aggregate counts, workplace labels and the selected workplace are saved locally. Use nicknames if preferred. Leave out patient names, dates of birth and other identifying details. There is no sign-in, server database or cross-device sync.
+Aggregate counts, workplace labels and the selected workplace are saved locally. Use nicknames if preferred. Leave out patient names, dates of birth and other identifying details. Counting works without an account.
+
+### Optional Google Drive backup
+
+1. In the hosted web app, select **Settings → Connect Google Drive**. Choose a personal account and approve access to Little Tally’s hidden application folder. If the browser blocks the sign-in window, allow it and tap Connect again. The downloadable files and sample counts stay offline.
+2. Edits save locally immediately. After five seconds without another change, Little Tally backs up the current tally while open, online and authorized. Check the small badge on Settings or open Settings for the last confirmed backup. **Back up now** checks immediately. Unchanged data does not use another version.
+3. The latest ten versions are kept in your Drive. If offline, continue counting. Return online with the app open to retry. Closing the app can interrupt a transfer. After a reload, fresh launch or expired authorization, tap **Reconnect Google Drive** to resume. Access tokens are kept in memory only.
+4. On a replacement phone, install the web app, open it from its home screen icon and connect the same account. Select **Review backups** or **Backup history**. Check the totals and active workplace before confirming replacement. If the old local tally had workplaces, **Undo last restore** can recover it while the local copy remains available.
+5. Devices do not merge totals. If the Drive copy has changed elsewhere, choose a backup or explicitly keep the current device’s tally. Use **Disconnect** to stop backups on this device. [Web privacy and removal instructions](https://mmatt21e.github.io/LittleTally/web-privacy.html).
 
 Use **Settings → Download counts (CSV)** regularly and before changing phones, browsers or site addresses. Clearing browser storage can erase counts. CSV files can be read in a spreadsheet. Re-enter totals through History to transfer them. Keep personal exports outside the public repository.
 
@@ -56,6 +64,8 @@ npm start
 Open [the local app](http://127.0.0.1:4397/LittleTally/) or [the local demo](http://127.0.0.1:4397/LittleTally/?demo). Run `npm run test:layout` to verify the standalone preview across Chrome window sizes. Run `npm run preview` to rebuild the standalone mockup and capture the three screens in Chrome. Edit the files in `site/` and the service worker in `worker.js`. The build produces the deployable `dist/` directory.
 
 ## GitHub Pages
+
+The web OAuth client uses the exact JavaScript origin `https://mmatt21e.github.io` and only the `drive.appdata` scope. The web client ID in `site/drive-api.js` is public. Never put a client secret or access token in this repository. Other origins need their own authorized OAuth configuration. The Chrome test suite simulates Drive and Google authorization locally using fictional data.
 
 The [public repository](https://github.com/mmatt21e/LittleTally) uses GitHub Actions for deployment. The [Pages workflow](.github/workflows/pages.yml) builds and deploys on pushes to `main` and supports manual runs. Only the contents of `dist/` are deployed. See [GitHub’s custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
