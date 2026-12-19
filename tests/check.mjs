@@ -161,6 +161,10 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   const policy = await context.newPage();
   await policy.goto(url + "privacy.html");
   assert.equal(await policy.textContent("h1"), "Privacy policy");
+  assert.equal(
+    await policy.getByRole("link", { name: "edgeandroidgames@gmail.com" }).getAttribute("href"),
+    "mailto:edgeandroidgames@gmail.com",
+  );
   await policy.close();
   await context.setOffline(false);
   // Simulate a second deployment in an isolated server directory.
