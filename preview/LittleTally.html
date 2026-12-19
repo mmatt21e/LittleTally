@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-portable data-version="1.0.0" data-build="a4fe2065fc773b6a" lang="en">
+<html data-portable data-version="1.0.0" data-build="8e7ce20d58623922" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1919,6 +1919,62 @@ dialog.paused {
     height: 12px;
   }
 }
+
+.medals small {
+  display: none;
+}
+@container (height >= 740px) and (width >= 310px) {
+  .medals button {
+    gap: 3px;
+    padding: 5px 3px;
+  }
+  .medals small {
+    display: block;
+    font-size: clamp(11px, 3.35cqw, 13px);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+}
+@media (max-height: 490px) and (min-width: 480px) {
+  .medals span svg {
+    display: block;
+    width: 11px;
+    height: 11px;
+  }
+}
+.sticker-choice {
+  display: flex;
+  background: #efe8f5;
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+}
+.sticker-choice button {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 11px;
+  color: var(--purple);
+}
+.sticker-choice button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 5px #4f376b29;
+}
+.card-preview.transparent canvas {
+  background: repeating-conic-gradient(#e7e3ec 0 25%, #f4f2f6 0 50%) 0 / 24px
+    24px;
+  border-radius: 18px;
+}
+.share-panel:has(.sticker-choice) canvas {
+  width: min(100%, 37dvh);
+}
+@media (max-height: 650px) {
+  .share-panel:has(.sticker-choice) {
+    gap: 6px;
+  }
+  .share-panel:has(.sticker-choice) canvas {
+    width: min(100%, 32dvh);
+  }
+}
 </style>
 </head>
 <body>
@@ -1988,15 +2044,6 @@ const badgeArt = (() => {
       path("M0-8Q0 0 6 0Q0 0 0 8Q0 0-6 0Q0 0 0-8", honey, "#d68b38", 1),
       s,
     );
-  const leaf = (x, y, a = 0) =>
-    at(
-      x,
-      y,
-      path("M0 0Q-18-3-18-18Q-1-18 0 0Z", green) +
-        path("M-9-9 0 0", none, teal, 1.6),
-      1,
-      a,
-    );
   const face = (x, y, s = 1) =>
     at(
       x,
@@ -2008,659 +2055,666 @@ const badgeArt = (() => {
         path("M-4 2Q0 8 4 2", none, ink, 2.2),
       s,
     );
-  const bloom = (x, y, s, fill) =>
+  const hues = [rose, sky, mint, lilac];
+  const skin = ["#ffcda1", "#c57d57", "#ffdbbf", "#995e45"];
+  const letters = (x, y, word, sz, fill = ink) =>
+    `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial,sans-serif" font-size="${sz}" font-weight="900" fill="${fill}">${word.replaceAll("&", "&amp;")}</text>`;
+  const glints = shine(12, 28, 0.85) + shine(87, 65, 1) + dot(81, 15, 3, honey);
+  // Nursery symbols centered on the local origin so sets can be arranged together.
+  const hat = (color) =>
+    path("M-21 5C-22-21 11-26 19-8L22 6Z", color) +
+    rect(-24, 1, 48, 10, white, 5) +
+    repeat(7, (i) => path(`M${-17 + i * 5.6} 4v4`, none, color, 2.5)) +
+    dot(3, -18, 6, color, ink);
+  const baby = (i, eyesOpen = false) =>
+    oval(0, 1, 20, 19, skin[i], ink) +
+    (eyesOpen
+      ? face(0, 5, 0.85)
+      : path("M-12 4q4 5 8 0M4 4q4 5 8 0M-2 11q2 2 4 0") +
+        dot(-13, 9, 2.6, rose) +
+        dot(13, 9, 2.6, rose)) +
+    at(0, -10, hat(hues[i]), 0.89);
+  const bundle = (i) =>
+    rect(-24, -25, 48, 66, hues[i], 23) +
+    at(0, -13, baby(i)) +
+    path("M-24-7Q-6 11 20 12L-6 37Q-26 30-24-7Z", white) +
+    path("M-19 5Q-3 14 15 17", none, hues[i], 4) +
+    path("M24-7Q10 8-23 19Q-15 46 9 39Q29 32 24-7Z", hues[i]) +
+    path("M-16 23Q6 17 22 4", none, white, 4) +
+    heart(3, 26, 0.72, white);
+  const sole = (color) =>
+    path(
+      "M-11-6C-12-21 14-21 11-5Q7 3 8 11C11 25-9 25-7 10Q-4 4-11-6Z",
+      color,
+      ink,
+      1.8,
+    ) +
+    [
+      [-11, -23, 4.5],
+      [-3, -25, 3.2],
+      [4, -24, 2.8],
+      [10, -21, 2.4],
+      [14, -17, 2],
+    ]
+      .map(([x, y, r]) => oval(x, y, r, r * 1.14, color, ink, 1.3))
+      .join("");
+  const feet = (a, b) =>
+    `<g transform="translate(-15 4) scale(-1 1) rotate(15)">${sole(a)}</g>` +
+    at(15, -2, sole(b), 1, 15);
+  const dummy = (c) =>
+    oval(0, 11, 11, 12, white) +
+    dot(0, 12, 6, c, ink) +
+    path("M-22-6Q-20-19-4-12Q0-10 4-12Q20-19 22-6Q24 13 0 10Q-24 13-22-6Z", c) +
+    dot(0, -2, 9, cream, ink) +
+    dot(-14, -3, 2, white) +
+    dot(14, -3, 2, white);
+  const band = (c, id) =>
+    rect(-36, -10, 72, 20, c, 10) +
+    rect(-20, -13, 40, 26, white, 4) +
+    dot(-28, 0, 3, white, ink) +
+    dot(28, 0, 2, ink) +
+    letters(-9, 5, id, 14) +
+    repeat(4, (i) => path(`M${2 + 4 * i}-7v14`, none, ink, (i % 2) + 1));
+  const capTag = (i, letter) =>
+    at(0, 4, hat(hues[i])) + letters(0, 3, letter, 12);
+  const suit = (c) =>
+    path(
+      "M-11-21-26-12-20 1-14-2-14 14Q-6 14-5 23H5Q6 14 14 14L14-2 20 1 26-12 11-21Q0-8-11-21Z",
+      c,
+    ) +
+    heart(0, 1, 0.71, white) +
+    dot(0, 18, 1.6, ink);
+  const bottle = (c) =>
+    rect(-12, -12, 24, 38, white, 7) +
+    path("M-8-17V-21Q-4-21-4-26C-4-33 4-33 4-26Q4-21 8-21V-17Z", peach) +
+    rect(-14, -17, 28, 9, c, 3) +
+    rect(-9, 0, 18, 22, cream, 5, none) +
+    path("M-10-2H-5M-10 5H-3M-10 12H-5") +
+    heart(3, 12, 0.48, c);
+  const crib = (w, c) =>
+    rect(-w / 2, 0, w, 21, c, 6) +
+    rect(-w / 2 - 2, -4, w + 4, 8, white, 4) +
+    path(`M${-w / 2 + 9} 21v8M${w / 2 - 9} 21v8`, none, ink, 4) +
+    heart(0, 12, 0.64, white);
+  const trace = (x, y, color) =>
     at(
       x,
       y,
-      ring(6, oval(0, -11, 6.6, 9.8, fill)) + dot(0, 0, 8, honey, ink),
-      s,
-    );
-  const cloud = path(
-    "M-21 10C-36 10-34-10-19-9C-14-30 14-28 15-9C34-14 36 11 20 10Z",
-    white,
-  );
-  const animalHead = (c) =>
-    path("M16 55C16 15 84 15 84 55C95 96 5 96 16 55Z", c);
-  const kittyEars = mirror(
-    path("M17 48 19 14Q20 7 43 30Z", orange) +
-      path("M23 36 24 21 34 30Z", rose, none),
-  );
-  const babies = [
-    [
-      "Pocket Bunny",
-      mirror(
-        at(
-          35,
-          31,
-          oval(0, 0, 10, 25, white) + oval(0, 0, 4.8, 17, pink, none),
-          1,
-          -14,
-        ),
-      ) +
-        oval(50, 62, 34, 27, white) +
-        face(50, 62, 1.45) +
-        bloom(75, 40, 0.56, rose),
-    ],
-    [
-      "Puddle Duck",
       path(
-        "M15 56Q-1 81 40 88Q87 96 91 52Q80 59 69 55C86 9 19 2 18 40Z",
-        honey,
+        "M0 0l5 2 5-3 4 1 4-4 6 1 6-6 3 3 5-1 4 5 4-1 4 5 4-2 6 1 4-3",
+        none,
+        color,
+        2.6,
+      ),
+    );
+  const monitor = (rows = 1) =>
+    rect(6, 15, 88, 66, navy, 10) +
+    rect(12, 21, 76, 49, white, 4) +
+    repeat(8, (i) => path(`M${20 + 9 * i} 22v47`, none, pink, 1)) +
+    repeat(rows, (i) =>
+      trace(18, rows === 1 ? 40 : 34 + i * 17, i ? blue : coral),
+    ) +
+    path("M17 61Q28 62 36 56Q46 43 56 54T82 61", none, teal, 2.3) +
+    dot(83, 75, 2.6, mint) +
+    path("M37 86H63", none, ink, 5);
+  const tee = (c) =>
+    path("M30 14L5 29 14 53 23 48 20 89H80L77 48 86 53 95 29 70 14Z", c) +
+    path("M30 14Q50 22 70 14L50 39Z", white) +
+    path("M28 17 50 42 72 17", none, ink, 3) +
+    rect(53, 51, 18, 18, white, 2) +
+    heart(62, 58, 0.6, rose);
+  const nurse = (i, c) => {
+    const hair = [ink, "#753f32", "#b76732", ink][i];
+    return (
+      dot(70, 17, 13, hair, ink) +
+      path("M14 93Q15 64 50 64T86 93Z", c) +
+      path("M34 68 50 83 66 68", skin[i]) +
+      oval(50, 41, 33, 31, hair) +
+      oval(50, 45, 28, 26, skin[i]) +
+      face(50, 49, 1.27) +
+      path("M21 43Q14 15 47 15Q84 12 80 43Q63 42 56 28Q38 44 21 43Z", hair) +
+      path("M16 34Q12 6 51 5Q88 5 84 34Q49 23 16 34Z", c) +
+      heart(51, 17, 0.7, white) +
+      path("M29 67Q20 90 39 87M68 67Q78 81 67 87", none, navy, 3) +
+      dot(66, 87, 5, white, ink)
+    );
+  };
+  const scope =
+    path("M19 14C9 56 48 61 50 17M32 48C25 98 89 98 80 52", none, ink, 9) +
+    path("M19 14C9 56 48 61 50 17M32 48C25 98 89 98 80 52", none, mint, 4.5) +
+    dot(19, 15, 5, navy, ink) +
+    dot(50, 17, 5, navy, ink) +
+    dot(79, 43, 14, sky, ink) +
+    dot(79, 43, 8, white, ink);
+  const stork =
+    path(
+      "M85 74Q98 37 70 39Q61 39 68 30C86-1 32-4 36 27Q38 40 52 40Q44 75 85 74Z",
+      white,
+    ) +
+    path("M41 24 10 49 45 34Z", orange) +
+    dot(48, 22, 3, ink) +
+    oval(54, 30, 5, 3, rose, none) +
+    path("M64 54Q72 39 93 56Q86 70 64 54Z", sky) +
+    path("M38 14Q54-1 68 14L65 19 37 19Z", mint) +
+    heart(53, 12, 0.46, white);
+  const babies = [
+    ["My First Catch", glints + at(50, 51, bundle(0), 1.04, -16)],
+    [
+      "Tiny Toes Club",
+      heart(50, 55, 3.72, pink) +
+        at(50, 53, feet(rose, sky), 0.95) +
+        shine(50, 15),
+    ],
+    [
+      "Swaddle Squad",
+      at(
+        50,
+        51,
+        rect(-34, -37, 68, 74, white, 9) +
+          path("M-33-23H33M-33 23H33", none, sky, 6) +
+          path("M-33-16H33M-33 16H33", none, rose, 4),
+        0.94,
+        13,
       ) +
-        path("M22 39Q-7 47 21 54Q31 55 33 46Z", orange) +
-        dot(38, 36, 4, ink) +
-        oval(40, 46, 6, 3, rose, none) +
-        path("M42 63Q51 54 73 61Q63 84 42 73", cream) +
-        path("M34 17Q33 9 41 15Q41 4 49 16", honey),
+        at(49, 48, bundle(1), 0.93, -13) +
+        shine(83, 27),
     ],
+    ["Strip Whisperer", monitor() + heart(77, 21, 1.48) + shine(15, 13)],
+    ["Birthday Duty", nurse(1, mint) + shine(10, 49) + shine(90, 39, 0.75)],
     [
-      "Gingersnap",
-      kittyEars +
-        animalHead(orange) +
-        path("M23 62Q50 45 77 62Q80 82 50 83Q18 82 23 62Z", white, none) +
-        mirror(path("M7 54 24 58M9 69 24 65M37 33 40 41", none, ink, 2.8)) +
-        path("M50 31V39") +
-        face(50, 59, 1.3) +
-        heart(50, 89, 0.77),
-    ],
-    [
-      "Bamboo Buddy",
-      mirror(dot(25, 28, 15, navy, ink)) +
-        animalHead(white) +
-        mirror(
-          at(33, 53, oval(0, 0, 11, 14, navy) + dot(2, -3, 3, white), 1, 31) +
-            oval(30, 68, 6, 3, pink, none),
+      "Baby Catcher",
+      path("M8 67Q0 43 16 30L30 21 75 26Q99 47 86 70L60 93H29Z", peach) +
+        at(49, 40, baby(3, true), 1.1) +
+        path(
+          "M29 88Q6 88 9 42Q15 28 25 39L40 64 74 55Q91 48 89 65L59 91Z",
+          orange,
         ) +
-        path("M46 60Q50 58 54 60L50 64ZM45 68Q50 74 55 68", ink) +
-        leaf(47, 26) +
-        leaf(47, 26, 85),
+        path("M21 49 27 46M30 61 37 57M46 70 51 78M61 64 66 72") +
+        heart(37, 80, 0.68, white),
     ],
     [
-      "Maple Fox",
+      "Special Delivery",
+      stork + at(25, 70, bundle(2), 0.55, -9) + path("M13 47 19 49"),
+    ],
+    [
+      "A Thousand Hellos",
       mirror(
-        path("M19 52Q8 24 13 12Q30 13 42 30", orange) +
-          path("M21 37 19 21 34 32", cream, none),
+        path("M6 45Q9 37 15 44L22 60Q25 50 32 56L46 71V91H24L10 73Z", sky),
       ) +
-        path("M8 59Q24 22 50 26Q76 22 92 59Q81 75 50 87Q19 75 8 59Z", orange) +
-        mirror(
-          path("M10 59Q34 58 50 76V85Q24 77 10 59", white, none) +
-            path("M25 53Q30 46 36 53"),
-        ) +
-        oval(50, 74, 6, 4, ink) +
-        leaf(64, 30, 100),
+        at(50, 37, baby(0, true), 1.07) +
+        heart(50, 76, 1.23) +
+        shine(83, 24),
     ],
     [
-      "Cloud Elephant",
-      mirror(oval(24, 54, 20, 27, sky) + oval(23, 54, 13, 18, pink, none)) +
-        oval(50, 50, 30, 31, sky) +
-        face(50, 52, 1.35) +
-        path("M43 61V75C43 100 75 95 70 77L60 79Q58 85 57 75V61", sky) +
-        path("M43 68H50M43 75H49") +
-        path("M31 23Q50-8 69 23Z", lilac) +
-        dot(50, 10, 5, honey, ink),
-    ],
-    [
-      "Sunny Cub",
-      at(50, 50, ring(12, oval(0, -31, 13, 14, orange))) +
-        dot(50, 50, 33, orange, none) +
-        mirror(dot(29, 33, 11, honey, ink)) +
-        oval(50, 55, 28, 26, honey) +
-        oval(50, 64, 15, 11, cream, none) +
-        face(50, 55, 1.23) +
-        path("M37 29 31 10 44 18 50 6 56 18 69 10 63 29Z", honey) +
-        dot(50, 21, 3, coral),
-    ],
-    [
-      "Moon Unicorn",
-      path("M50 20Q90 7 81 42Q105 55 79 73Q77 97 48 91L37 52Z", lilac) +
-        mirror(path("M24 48Q13 33 18 17L42 34", white)) +
-        animalHead(white) +
-        oval(50, 73, 19, 11, pink, none) +
-        face(50, 60, 1.33) +
-        path("M27 43Q32 14 69 25Q57 47 27 43Z", rose) +
-        path("M42 30 51 4 59 30Z", honey) +
-        path("M46 19 55 15M45 26 56 22") +
-        star(77, 35, 0.55),
-    ],
-    [
-      "Star Dragon",
-      mirror(
-        path("M30 43Q11 48 5 28Q24 25 30 33", mint) +
-          path("M25 30Q13 15 25 6L39 31Z", honey),
-      ) +
-        path("M34 34 39 15 49 24 60 12 68 36Z", lilac) +
-        animalHead(mint) +
-        mirror(path("M28 51Q36 46 39 53") + dot(32, 60, 5, rose)) +
-        oval(50, 72, 25, 16, cream) +
-        mirror(dot(39, 68, 2.5, ink)) +
-        path("M43 76Q50 82 57 76") +
-        star(50, 38, 0.53),
+      "L&D Legend",
+      nurse(3, lilac) +
+        path("M31 24 22 6 40 13 50 3 61 14 78 5 70 25Q50 20 31 24Z", honey) +
+        heart(50, 16, 0.5) +
+        star(81, 69, 0.84) +
+        shine(9, 46),
     ],
   ];
 
-  const duo = (art) => at(27, 55, art, 1, -12) + at(73, 55, art, 1, 12);
-  const bird = (c) =>
-    oval(0, 2, 20, 25, c) +
-    oval(0, 8, 15, 17, white, none) +
-    path("M-4-1H4L0 5Z", orange) +
-    dot(-8, -6, 2.4, ink) +
-    dot(8, -6, 2.4, ink) +
-    path("M-19 3Q-30 22-14 16", c);
-  const bee =
-    oval(-7, -12, 8, 11, white) +
-    oval(8, -12, 8, 11, white) +
-    oval(0, 1, 21, 15, honey) +
-    path("M-7-12Q-12 1-7 14M5-12Q0 1 5 14", none, ink, 5) +
-    dot(13, 1, 2.3, ink);
-  const mushroom = (c) =>
-    rect(-13, 0, 26, 27, cream, 9) +
-    path("M-20 4C-22-32 22-32 20 4Q0 10-20 4Z", c) +
-    dot(-8, -6, 4, white) +
-    dot(4, -13, 5, white) +
-    dot(12, -3, 3, white) +
-    face(0, 16, 0.55);
-  const sun =
-    at(0, 0, ring(10, path("M0-25V-32", none, orange, 4))) +
-    dot(0, 0, 20, honey, ink) +
-    face(0, 1, 0.9);
+  const duo = (left, right = left, scale = 0.87) =>
+    at(29, 52, left, scale, -11) + at(71, 52, right, scale, 11);
+  const trio = (draw, scale = 0.68) =>
+    at(23, 59, draw(0), scale, -15) +
+    at(77, 59, draw(2), scale, 15) +
+    at(50, 38, draw(1), scale);
+  const four = (draw, scale = 0.78) =>
+    repeat(4, (i) =>
+      at(i % 2 ? 71 : 29, i < 2 ? 29 : 71, draw(i), scale, i % 2 ? 8 : -8),
+    );
+  const chart = (paper) =>
+    rect(17, 12, 66, 80, peach, 8) +
+    rect(23, 19, 54, 67, white, 3) +
+    rect(37, 8, 26, 16, mint, 5) +
+    dot(50, 13, 2, ink) +
+    paper;
+  const note = (x, y, color) =>
+    at(x, y, path("M0 0V-17L11-14", none, ink, 3) + oval(-4, 1, 6, 4, color));
+  const boot = (c) =>
+    path("M-11-16H14L15 9Q17 27-14 23C-29 22-28 4-11 3Z", c) +
+    rect(-15, -21, 32, 10, white, 4) +
+    heart(0, 6, 0.64, white);
+  const twins = [
+    ["Two Tiny Hellos", duo(bundle(0), bundle(3), 0.83) + heart(50, 16, 0.92)],
+    [
+      "A Meets B",
+      at(45, 33, band(mint, "A"), 1.05, -14) +
+        at(56, 66, band(rose, "B"), 1.05, 12) +
+        shine(80, 15) +
+        shine(15, 81),
+    ],
+    [
+      "Double Take",
+      monitor(2) + at(53, 78, heart(-12, 0, 1, rose) + heart(12, 0, 1, sky)),
+    ],
+    [
+      "Hats Off to Two",
+      duo(capTag(0, "A"), capTag(1, "B"), 0.95) +
+        mirror(shine(22, 22)) +
+        heart(50, 80, 0.86),
+    ],
+    [
+      "Pacifier Pals",
+      path("M24 45Q24 14 50 19Q80 17 75 45", none, teal, 4) +
+        duo(dummy(lilac), dummy(mint), 0.92) +
+        heart(50, 18, 0.9),
+    ],
+    [
+      "Twice the Toes",
+      chart(
+        at(50, 41, feet(rose, lilac), 0.49) + at(50, 69, feet(sky, mint), 0.49),
+      ) +
+        shine(83, 38) +
+        shine(16, 72),
+    ],
+    [
+      "Double Rounds",
+      glints + duo(bottle(mint), bottle(lilac), 1.15) + heart(50, 17, 0.83),
+    ],
+    [
+      "Two First Cries",
+      duo(baby(2, true), baby(1, true), 0.94) +
+        note(15, 24, teal) +
+        note(86, 27, rose) +
+        at(50, 69, crib(78, mint), 0.86),
+    ],
+    [
+      "Twin Team",
+      nurse(0, sky) +
+        at(19, 75, bundle(3), 0.55, -16) +
+        at(81, 75, bundle(2), 0.55, 16),
+    ],
+  ];
+  const knitRow = (n) =>
+    path("M5 19Q50 56 95 19", none, ink, 2.6) +
+    repeat(n, (i) => {
+      const x = 16 + (68 * i) / (n - 1),
+        y = 49 - Math.abs(x - 50) * 0.39;
+      return at(x, y, suit(hues[i]), n === 3 ? 0.61 : 0.46, (50 - x) * 0.46);
+    });
+  const circled = (a, c) => dot(0, 0, 16, c, ink) + letters(0, 7, a, 20);
+  const roll = (c) =>
+    path("M-27-9Q-37 0-27 10H26V-9Z", white) +
+    path("M-16-8V9M-7-8V9", none, c, 5) +
+    oval(26, 0, 7, 10, c) +
+    path("M28 0q0-4-3-3q-3 4 2 7");
+  const partyCap = path("M-10 0 0-18 10 0Z", honey) + dot(0, -18, 3, rose, ink);
+  const triplets = [
+    [
+      "Hello A B C",
+      trio((i) => bundle(i), 0.71) +
+        repeat(3, (i) => at(23 + i * 27, 81, circled("ABC"[i], hues[i]), 0.68)),
+    ],
+    [
+      "Charmed by Three",
+      path("M19 21Q47 64 81 21", none, ink, 3) +
+        at(50, 21, band(sky, "3")) +
+        repeat(3, (i) => heart(22 + 28 * i, i === 1 ? 74 : 56, 1.16, hues[i])) +
+        shine(81, 81),
+    ],
+    [
+      "Triple Wrap",
+      at(46, 72, roll(rose), 1.03) +
+        at(57, 52, roll(mint), 1.01) +
+        at(46, 32, roll(sky), 1.02, -6) +
+        heart(73, 22, 1.2) +
+        shine(16, 59),
+    ],
+    [
+      "Scrubs for Three",
+      tee(mint) +
+        at(32, 53, baby(0), 0.47) +
+        at(51, 53, baby(3), 0.47) +
+        at(70, 53, baby(2), 0.47) +
+        rect(22, 61, 58, 22, white, 5) +
+        letters(51, 77, "L&D", 14),
+    ],
+    [
+      "Triple Check",
+      chart(
+        repeat(3, (i) =>
+          at(
+            50,
+            35 + i * 19,
+            rect(-19, -5, 10, 10, white) +
+              path("M-18-3-14 2-7-7", none, teal, 3) +
+              path("M-2 0H8") +
+              heart(17, 0, 0.54, hues[i]),
+          ),
+        ),
+      ) +
+        at(
+          81,
+          47,
+          rect(-4, -31, 8, 52, honey) + path("M-4 21 0 32 4 21Z", peach),
+          1,
+          19,
+        ),
+    ],
+    [
+      "Three on the Line",
+      knitRow(3) + heart(50, 80, 0.8) + mirror(shine(24, 70)),
+    ],
+    [
+      "Three Little Beats",
+      scope +
+        heart(32, 28, 0.87) +
+        heart(57, 52, 0.92, lilac) +
+        heart(71, 76, 0.95, rose),
+    ],
+    [
+      "Trio on Board",
+      stork +
+        repeat(3, (i) => at(20 + i * 23, 68, baby(i), 0.57)) +
+        path("M6 70Q43 83 80 70Q63 109 6 70Z", mint) +
+        path("M11 70 12 48") +
+        heart(44, 82, 0.55, white),
+    ],
+    [
+      "Birthday Trio",
+      rect(10, 58, 80, 28, lilac, 8) +
+        rect(9, 53, 82, 12, white, 4) +
+        repeat(3, (i) =>
+          at(24 + 26 * i, 43, baby(i, true) + at(1, -24, partyCap), 0.61),
+        ) +
+        repeat(3, (i) => heart(30 + i * 20, 75, 0.6, hues[i])) +
+        shine(9, 20) +
+        shine(90, 21),
+    ],
+  ];
+  const quads = [
+    [
+      "Four First Faces",
+      four((i) => baby(i, i % 2 === 0), 0.81) + heart(50, 49, 0.86),
+    ],
+    [
+      "The ABCD Shift",
+      repeat(4, (i) =>
+        at(
+          50 + (i % 2 ? 6 : -6),
+          18 + i * 21,
+          band(hues[i], "ABCD"[i]),
+          0.83,
+          -6,
+        ),
+      ) +
+        shine(13, 47) +
+        shine(87, 34),
+    ],
+    ["Four Knit Caps", four((i) => capTag(i, "ABCD"[i]), 0.79) + shine(51, 45)],
+    [
+      "Forty Tiny Toes",
+      rect(11, 8, 78, 84, white, 9) +
+        path("M50 10V90M12 50H88", none, peach, 2) +
+        four((i) => at(i % 2 ? -2 : 2, 0, feet(hues[i], hues[i]), 0.52), 1) +
+        heart(50, 50, 0.6),
+    ],
+    [
+      "Quad Goals",
+      path("M49 36Q25 47 23 24Q20 2 48 20Q83-3 77 26Q69 47 49 36", rose) +
+        dot(50, 26, 10, honey, ink) +
+        path(
+          "M50 33V47M12 58Q50 34 88 58M12 58V69M88 58V69M37 47V80M63 47V80",
+        ) +
+        repeat(4, (i) =>
+          at(12 + 25.3 * i, i === 0 || i === 3 ? 76 : 84, dummy(hues[i]), 0.47),
+        ),
+    ],
+    [
+      "Four Pairs of Booties",
+      four(
+        (i) =>
+          at(0, 0, boot(hues[i]), 0.86, -9) + at(10, 4, boot(white), 0.76, 12),
+        0.82,
+      ),
+    ],
+    [
+      "Fourfold Love",
+      path("M51 82C-24 46 24-5 50 24C75-4 125 46 51 82Z", pink) +
+        repeat(4, (i) => at(18 + i * 21, 49, baby(i), 0.55, (i - 1.5) * 9)) +
+        heart(50, 67, 0.9, coral) +
+        shine(10, 15) +
+        shine(89, 19),
+    ],
+    [
+      "The Quad Squad",
+      nurse(2, mint) +
+        repeat(4, (i) => at(15 + 23 * i, 80, bundle(i), 0.46, (i - 1.5) * 9)),
+    ],
+    [
+      "Four Birthday Wishes",
+      repeat(4, (i) =>
+        at(
+          19 + i * 20,
+          38,
+          rect(-5, -11, 10, 24, hues[i]) +
+            path("M-5-7 5-2M-5 3 5 8", none, white, 2) +
+            path("M0-13Q-10-16 1-30Q9-16 0-13Z", honey),
+        ),
+      ) +
+        rect(10, 47, 80, 40, peach, 8) +
+        rect(9, 45, 82, 12, white, 6) +
+        repeat(4, (i) => at(21 + i * 19, 73, sole(hues[i]), 0.44, -14)) +
+        shine(9, 24, 0.65) +
+        shine(90, 19, 0.65),
+    ],
+  ];
+
   const moon =
     path("M7-25A26 26 0 1 0 24 13Q-9 14 7-25Z", cream) +
     path("M-14 1Q-9 7-5 1") +
     dot(-12, 9, 3, rose);
-  const fish = (c) =>
-    path("M-13-5-24-14V14L-13 5Z", c) +
-    oval(2, 0, 20, 15, c) +
-    dot(11, -2, 3, ink) +
-    path("M-5-13Q-12 0-5 13", none, white, 5) +
-    path("M-4-1Q-3 7 4 4");
-  const twins = [
-    [
-      "Cherry Chums",
-      path("M27 63Q49 42 52 14Q57 49 73 60", none, teal, 4) +
-        at(50, 16, path("M0 0Q22-10 35 12Q12 20 0 0Z", green)) +
-        mirror(dot(29, 66, 21, coral, ink) + oval(21, 56, 5, 3, white, none)) +
-        face(29, 67, 0.82) +
-        face(71, 67, 0.82),
-    ],
-    [
-      "Cozy Toes",
-      heart(50, 16, 0.75) +
-        mirror(
-          at(
-            29,
-            56,
-            path("M-12-20H13V14C12 37-25 36-25 16Q-25 6-12 5Z", mint) +
-              rect(-16, -28, 33, 12, cream) +
-              path("M-12-8H12M-12 0H12", none, white, 4) +
-              path("M-17 6Q-6 12-10 30Q-27 27-25 16Q-24 8-17 6Z", rose),
-            1,
-            -12,
-          ),
-        ),
-    ],
-    [
-      "Day & Night",
-      at(36, 40, sun) + at(70, 65, moon) + star(79, 23, 0.56) + shine(21, 78),
-    ],
-    [
-      "Coral Cove",
-      at(40, 34, fish(orange), 1.26, -13) +
-        at(59, 69, fish(sky), 1.26, 167) +
-        dot(79, 16, 4, white, blue) +
-        dot(18, 82, 5, white, blue) +
-        dot(14, 69, 3, sky),
-    ],
-    [
-      "Lovebirds",
-      at(29, 54, bird(rose), 1.02, -8) +
-        at(71, 54, bird(sky), 1.02, 8) +
-        heart(50, 17, 0.8) +
-        path("M11 82Q49 78 91 82", none, ink, 4) +
-        leaf(86, 82, 60),
-    ],
-    [
-      "Honeybees",
-      at(31, 39, bee, 1.12, -18) +
-        at(71, 65, bee, 1.1, 161) +
-        bloom(27, 79, 0.64, rose) +
-        bloom(77, 23, 0.54, lilac),
-    ],
-    [
-      "Woodland Pals",
-      at(28, 56, mushroom(coral), 1.09, -11) +
-        at(73, 57, mushroom(orange), 0.85, 14) +
-        bloom(52, 80, 0.54, white) +
-        shine(60, 21),
-    ],
-    ["Night Owls", moonScene()],
-    [
-      "Polar Pals",
-      path("M6 73 32 65 94 74 82 88 20 89Z", sky) +
-        duo(bird(navy)) +
-        mirror(
-          path("M7 44Q20 8 46 36L43 45Z", rose) + dot(26, 24, 5, white, ink),
-        ) +
-        heart(50, 14, 0.74),
-    ],
-  ];
-  function moonScene() {
-    const owl =
-      path("M-20-22-10-16Q0-21 10-16L20-22V5C20 35-20 35-20 5Z", lilac) +
-      dot(-9, -2, 9, white, ink) +
-      dot(9, -2, 9, white, ink) +
-      dot(-8, -2, 4, ink) +
-      dot(8, -2, 4, ink) +
-      path("M-4 6H4L0 12Z", honey);
-    return (
-      duo(owl) +
-      path("M9 82H91", none, ink, 4) +
-      star(49, 16, 0.68) +
-      shine(75, 16, 0.7)
-    );
-  }
-  const trio = (fn, offset = 0) =>
-    at(22, 59, fn(0), 0.77, -14) +
-    at(78, 59, fn(2), 0.77, 14) +
-    at(50, 42 + offset, fn(1), 0.88);
-  const candy = [rose, honey, sky, mint];
-  const boat = (c) =>
-    path("M-24 8H24L16 20H-15Z", c) +
-    path("M-18 2 0-24V2Z", white) +
-    path("M6-18 20 2H6Z", c);
-  const butterfly = (c) => mirrorWings(c) + rect(-2, -8, 4, 19, ink);
-  function mirrorWings(c) {
-    return [-1, 1]
-      .map(
-        (x) =>
-          `<g transform="scale(${x} 1)">${path("M0 0Q6-24 20-18Q30-4 13 1Q26 18 9 18Q1 16 0 0Z", c)}${dot(15, -9, 4, white)}${path("M0 1Q0-11 7-15")}</g>`,
-      )
-      .join("");
-  }
-  const cupcake = (c) =>
-    path("M-17 4  -12 23H12L17 4Z", honey) +
-    path("M-6 10V20M4 10V20") +
-    path("M-17 6C-25 0-18-10-12-9Q-11-20 0-17Q11-20 12-9C19-10 25 0 17 6Z", c) +
-    dot(0, -19, 5, coral, ink);
-  const balloon = (c) =>
-    oval(0, 0, 18, 22, c) +
-    path("M0 21-5 27H5Z", c) +
-    oval(-7, -12, 5, 3, white, none) +
-    face(0, 3, 0.78);
-  const triplets = [
-    [
-      "Three Peas",
-      path("M8 47Q47 0 92 47L78 74H21Z", teal) +
-        repeat(3, (i) =>
-          at(
-            22 + 28 * i,
-            i === 1 ? 40 : 46,
-            dot(0, 0, 15, green, ink) + face(0, 0, 0.61),
-          ),
-        ) +
-        path("M5 47Q51 74 95 47Q78 109 5 47Z", green) +
-        leaf(82, 52, 92),
-    ],
-    [
-      "Wild Bouquet",
-      path("M20 38 50 87 80 38M50 21V85", none, teal, 4) +
-        trio((i) => bloom(0, -20, 1.12, candy[i])) +
-        heart(50, 75, 1.1),
-    ],
-    [
-      "Sky Party",
-      path("M20 46 50 90 80 46M50 30V90") +
-        at(23, 41, balloon(sky), 1, -18) +
-        at(77, 41, balloon(rose), 1, 18) +
-        at(50, 29, balloon(honey)) +
-        heart(50, 83, 0.68),
-    ],
-    [
-      "Nestlings",
-      trio((i) => bird(candy[i])) +
-        path("M7 58Q50 71 93 58Q85 91 50 91Q15 91 7 58Z", peach) +
-        path("M18 69Q52 82 82 65M31 86 70 69") +
-        leaf(88, 64, 91),
-    ],
-    [
-      "Sugar Trio",
-      trio((i) => cupcake([rose, mint, lilac][i]), -7) +
-        shine(19, 22) +
-        shine(77, 23),
-    ],
-    [
-      "Mini Regatta",
-      trio((i) => boat([coral, honey, blue][i]), -10) +
-        path("M9 80Q20 72 31 80T53 80T75 80T92 80", none, teal, 5),
-    ],
-    [
-      "Flutter Friends",
-      trio((i) => butterfly([lilac, orange, rose][i]), -12) +
-        bloom(50, 79, 0.63, white),
-    ],
-    [
-      "Moon Choir",
-      at(50, 75, cloud, 1.33) +
-        trio((i) => star(0, -8, 1.17, candy[i]) + face(0, -6, 0.48), -9) +
-        shine(14, 20),
-    ],
-    [
-      "Treasure Trio",
-      path("M16 60V31Q16 13 31 13H69Q84 13 84 31V60Z", orange) +
-        rect(23, 21, 54, 36, navy) +
-        repeat(3, (i) => star(23 + 27 * i, 47 - (i % 2) * 9, 0.94, candy[i])) +
-        rect(10, 56, 80, 33, orange) +
-        rect(9, 55, 82, 10, honey) +
-        rect(42, 58, 16, 17, honey) +
-        dot(50, 66, 3, ink),
-    ],
-  ];
-
-  const four = (fn) =>
-    repeat(4, (i) => at(i % 2 ? 70 : 30, i < 2 ? 30 : 70, fn(i), 0.84));
-  const diamond = (c) =>
-    path("M-22-5-11-17H11L22-5 0 21Z", c) +
-    path("M-22-5H22M-11-17-6-5 0 21 7-5 11-17M-6-5 0-17 7-5", none, ink, 1.6);
-  const planet = (c) =>
-    dot(0, 0, 16, c, ink) +
-    oval(-5, -8, 4, 2.5, white, none) +
-    path("M-15-4C-48 8 36 13 15-5", none, ink, 6) +
-    path("M-15-4C-48 8 36 13 15-5", none, cream, 3);
-  const quads = [
-    [
-      "Lucky Clover",
-      path("M49 42Q51 76 65 92", none, teal, 5) +
-        at(48, 46, ring(4, heart(0, -21, 1.8, green))) +
-        dot(48, 46, 12, cream, ink) +
-        face(48, 46, 0.54),
-    ],
-    [
-      "Playroom",
-      four(
-        (i) =>
-          rect(-21, -21, 42, 42, candy[i], 7) +
-          [
-            heart(0, 0, 1.1, white),
-            star(0, 0, 0.78, orange),
-            bloom(0, 0, 0.63, white),
-            at(0, 0, cloud, 0.49),
-          ][i],
-      ),
-    ],
-    [
-      "Tulip Parade",
-      repeat(4, (i) =>
-        at(
-          17 + i * 22,
-          i % 2 ? 43 : 33,
-          path("M0 7V39", none, teal, 3) +
-            path("M-10-16-4-9 0-18 6-9 10-16V-2C10 15-10 15-10-2Z", candy[i]) +
-            at(0, 32, leaf(0, 0), 0.63),
-        ),
-      ) +
-        path("M8 70H92L86 90H14Z", peach) +
-        face(50, 79, 0.66),
-    ],
-    [
-      "Duck Crossing",
-      four((i) =>
-        at(
-          0,
-          0,
-          oval(-3, 6, 21, 14, honey) +
-            dot(6, -6, 14, honey, ink) +
-            path("M16-6 25-2 16 2Z", orange) +
-            dot(9, -8, 2.8, ink) +
-            oval(-8, 7, 8, 5, cream, none),
-          0.9,
-          i % 2 ? 10 : -10,
-        ),
-      ),
-    ],
-    [
-      "Heart Mobile",
-      path("M14 28 50 10 86 28M15 28H85") +
-        repeat(4, (i) =>
-          at(
-            17 + 22 * i,
-            28,
-            path(`M0 0V${i % 2 ? 45 : 28}`) +
-              heart(0, i % 2 ? 49 : 32, 0.97, candy[i]),
-          ),
-        ) +
-        star(50, 15, 0.6),
-    ],
-    [
-      "Four Scoops",
-      path("M23 50 50 94 77 50Z", peach) +
-        path("M37 63 61 73M59 63 45 77") +
-        repeat(4, (i) =>
-          dot(i % 2 ? 65 : 35, i < 2 ? 31 : 53, 17, candy[i], ink),
-        ) +
-        face(50, 46, 1.15) +
-        path("M30 25 35 21M61 24H66M28 54 32 56M63 57 68 54", none, white, 3),
-    ],
-    [
-      "Little Orbit",
-      four((i) => at(0, 0, planet(candy[i]), 1, -26)) +
-        shine(50, 49) +
-        shine(51, 8, 0.7),
-    ],
-    [
-      "Royal Gems",
-      path("M10 31 33 45 50 15 67 45 90 31 80 84H20Z", honey) +
-        rect(17, 73, 66, 14, orange) +
-        repeat(4, (i) =>
-          at(26 + 16 * i, 59, diamond([rose, sky, mint, lilac][i]), 0.35),
-        ) +
-        star(50, 18, 0.65),
-    ],
-    [
-      "Star Quartet",
-      at(50, 49, ring(4, at(0, -26, star(0, 0, 1, cream) + face(0, 2, 0.49)))) +
-        dot(50, 49, 11, lilac, ink) +
-        heart(50, 49, 0.55, white) +
-        mirror(shine(20, 19, 0.9) + shine(20, 79, 0.9)),
-    ],
-  ];
+  const cup = (c, art) =>
+    path("M24 27 31 86Q50 95 69 86L76 27Z", c) +
+    rect(18, 20, 64, 11, white, 5) +
+    path("M24 19 29 11H71L76 19Z", navy) +
+    art;
+  const ball =
+    path(
+      "M-9-11C-48-55-61 48-10 17Q0 9 10 17C61 48 48-55 9-11Q0-5-9-11Z",
+      lilac,
+    ) +
+    path("M-27-18Q-39 0-27 20M27-18Q39 0 27 20", none, white, 3) +
+    face(0, 1, 0.85);
+  const reel = (color, art) =>
+    rect(41, 8, 18, 32, white, 4) +
+    rect(43, 65, 14, 24, color, 4) +
+    rect(32, 82, 36, 9, navy) +
+    dot(50, 44, 33, color, ink) +
+    dot(50, 44, 27, white, ink) +
+    art;
+  const clock =
+    dot(50, 52, 37, white, ink) +
+    at(50, 52, ring(12, path("M0-29V-32"))) +
+    path("M50 30V52L66 64", none, blue, 4) +
+    heart(50, 52, 0.92) +
+    mirror(at(21, 19, rect(-13, -6, 26, 12, rose, 6), 1, -31));
   const months = [
     [
-      "First Sprout",
-      path("M50 64Q59 28 37 21", none, teal, 4) +
-        at(50, 40, leaf(0, 0), 1.68) +
-        at(51, 51, leaf(0, 0, 88), 1.69) +
-        path("M23 59H77L69 88H31Z", peach) +
-        rect(18, 53, 64, 11, coral) +
-        face(50, 74, 0.89),
+      "On Birth Watch",
+      reel(
+        lilac,
+        letters(50, 48, "L&D", 19) +
+          heart(50, 29, 0.56, rose) +
+          path("M32 55Q49 63 67 55", none, teal, 2.5),
+      ) + shine(15, 68),
     ],
     [
-      "Rain Maker",
-      oval(78, 53, 15, 20, sky) +
-        oval(78, 53, 9, 14, white) +
-        path("M37 67 8 33 18 30 37 46Z", mint) +
-        path("M7 44 20 22 26 34 16 45Z", honey) +
-        rect(30, 33, 49, 49, mint, 11) +
-        rect(35, 28, 39, 8, teal) +
-        face(54, 58, 1.06) +
-        path("M12 52 9 60M23 58 20 66", none, blue, 4),
+      "Peanut Ball Pro",
+      at(50, 52, ball, 1.12, -22) +
+        heart(24, 17, 0.89) +
+        mirror(shine(13, 28, 0.67)) +
+        shine(79, 81),
     ],
     [
-      "In Bloom",
-      path("M50 42V92", none, teal, 5) +
-        leaf(49, 87) +
-        leaf(52, 79, 90) +
-        bloom(50, 38, 1.55, honey) +
-        dot(50, 38, 16, orange, ink) +
-        face(50, 37, 0.7),
+      "Coffee & Contractions",
+      cup(
+        peach,
+        rect(24, 38, 52, 34, white, 5) +
+          path("M28 62Q36 62 40 50T52 50T71 62", none, teal, 3) +
+          heart(60, 49, 0.76, rose),
+      ) + shine(87, 36),
     ],
     [
-      "Birthday Wish",
-      rect(16, 41, 68, 43, peach, 8) +
-        path("M17 61H83", none, cream, 8) +
+      "Birthday Business",
+      rect(16, 21, 68, 69, white, 8) +
+        rect(15, 18, 70, 21, rose, 6) +
+        mirror(rect(28, 10, 7, 16, mint, 3)) +
+        at(50, 64, feet(rose, sky), 0.69) +
+        star(82, 77, 0.78),
+    ],
+    [
+      "Night Shift Magic",
+      at(40, 39, moon, 1.13) +
+        star(71, 24, 0.78) +
+        shine(16, 19) +
+        at(62, 64, bundle(1), 0.72, 27) +
+        shine(17, 79),
+    ],
+    ["Time to Push", clock + at(77, 70, hat(mint), 0.84, -14) + shine(9, 52)],
+    [
+      "Roll With It",
+      path("M15 20H74Q90 20 90 34V66H34Q19 66 19 47Z", sky) +
+        oval(20, 35, 13, 16, white) +
+        dot(20, 35, 6, lilac, ink) +
+        path("M34 32Q39 72 14 80H71Q93 73 90 32Z", white) +
+        at(35, 48, trace(0, 0, rose), 0.79) +
+        path("M29 70Q40 70 46 61T58 61T77 70", none, teal, 2.2) +
+        heart(65, 23, 1.13),
+    ],
+    [
+      "Scrub Life",
+      tee(sky) +
         path(
-          "M15 49V39Q14 33 25 33H75Q85 33 85 39V48Q77 55 70 47T55 47T39 47T25 47Q19 53 15 49Z",
-          pink,
+          "M36 24C13 26 22 67 30 62Q41 58 43 39M64 24Q78 23 70 47",
+          none,
+          ink,
+          3.4,
         ) +
-        rect(46, 20, 8, 13, sky) +
-        path("M50 20Q39 17 51 5Q62 17 50 20Z", honey) +
-        face(50, 67, 1.07) +
-        rect(9, 82, 82, 6, mint),
+        dot(70, 48, 7, mint, ink) +
+        dot(70, 48, 3, white) +
+        letters(39, 78, "L&D", 12) +
+        shine(86, 15),
     ],
     [
-      "Golden Hour",
-      path(
-        "M26 14H74Q73 39 54 49Q73 61 74 84H26Q27 61 46 49Q27 39 26 14Z",
-        sky,
-      ) +
-        path("M35 30H65L50 48 65 74H35L50 48Z", honey, none) +
-        rect(19, 10, 62, 9, peach) +
-        rect(19, 81, 62, 9, peach) +
-        shine(13, 51) +
-        shine(87, 42, 0.8),
-    ],
-    [
-      "Berry Sweet",
-      path("M16 51C9 11 91 11 84 51Q81 75 50 91Q19 75 16 51Z", coral) +
-        path(
-          "M19 32 39 24 29 11 49 22 58 8 62 24 83 22 62 37 51 32 42 41 40 32Z",
-          green,
-        ) +
-        face(50, 55, 1.25) +
-        mirror(
-          dot(33, 42, 2, cream) + dot(42, 72, 2, cream) + dot(27, 61, 2, cream),
-        ),
-    ],
-    [
-      "Up & Away",
-      path("M32 60 42 79H58L68 60", cream) +
-        rect(38, 76, 24, 15, peach) +
-        path("M36 68C-49-9 149-9 64 68Z", rose) +
-        path("M44 68C12-9 88-9 56 68Z", honey) +
-        face(50, 39, 1.2) +
-        at(20, 70, cloud, 0.5),
-    ],
-    [
-      "Stargazer",
-      path("M24 89 51 50 75 89M51 50V88", none, ink, 5) +
-        at(
-          51,
-          41,
-          rect(-39, -6, 76, 13, honey) +
-            rect(-16, -12, 51, 25, lilac) +
-            rect(30, -17, 9, 34, blue),
-          1,
-          -27,
-        ) +
-        star(22, 18, 0.72) +
-        shine(47, 15),
-    ],
-    [
-      "Cosmic Journey",
-      at(50, 51, planet(lilac), 1.85, -22) +
-        face(49, 39, 0.9) +
-        star(18, 23, 0.6) +
-        shine(79, 79) +
-        shine(87, 16, 0.7),
+      "Labor of Love",
+      scope +
+        heart(54, 56, 1.7, coral) +
+        at(55, 58, sole(white), 0.46, 12) +
+        shine(67, 14) +
+        shine(13, 74),
     ],
   ];
-  const windowPane = (x, y) => rect(x, y, 10, 13, sky, 2);
-  const house =
-    rect(18, 40, 64, 47, cream) +
-    path("M8 43 50 10 92 43 86 50 50 23 14 50Z", coral) +
-    rect(41, 59, 18, 28, mint, 5) +
-    windowPane(25, 54) +
-    windowPane(66, 54) +
-    heart(50, 42, 0.59);
-  const waves = path("M8 85Q18 78 29 85T50 85T71 85T92 85", none, teal, 5);
+  const sign = (w, y, c, text, size) =>
+    rect(50 - w / 2, y, w, 25, c, 5) + letters(50, y + 18, text, size);
+  const pin = (c) =>
+    path("M0 36Q-28 10-28-5A28 28 0 1 1 28-5Q28 10 0 36Z", c) +
+    dot(0, -5, 20, white, ink);
+  const hospital =
+    rect(9, 42, 82, 45, sky) +
+    rect(29, 18, 42, 69, white) +
+    mirror(rect(15, 50, 8, 10, cream) + rect(15, 67, 8, 10, cream)) +
+    heart(50, 35, 1.23) +
+    rect(38, 65, 24, 22, mint) +
+    path("M50 66V86") +
+    letters(50, 58, "L&D", 12);
+  const bag = (c, art) =>
+    path("M32 33V20Q50-2 68 20V33", none, ink, 6) +
+    rect(11, 28, 78, 59, c, 11) +
+    rect(17, 37, 66, 40, white, 7) +
+    art +
+    dot(25, 90, 4, ink) +
+    dot(74, 90, 4, ink);
+  const car =
+    path("M10 70V50L21 46 30 25H66L79 46 92 51V70Z", mint) +
+    dot(27, 70, 11, navy, ink) +
+    dot(75, 70, 11, navy, ink) +
+    dot(27, 70, 5, white) +
+    dot(75, 70, 5, white) +
+    path("M29 46 37 31H62L70 46Z", sky) +
+    rect(44, 17, 12, 8, coral) +
+    heart(51, 58, 0.91, white);
+  const globe =
+    dot(50, 50, 38, sky, ink) +
+    path(
+      "M16 34 31 19 47 17 47 29 34 37 39 49 26 50ZM29 57 48 51 57 61 42 84 37 68ZM74 23 86 42 74 51 81 64 68 76 58 57 62 41 53 30Z",
+      green,
+      teal,
+      1.5,
+    );
   const places = [
-    ["First Door", house],
+    ["Home Unit", hospital + shine(12, 20)],
     [
-      "Helping Hands",
-      rect(10, 41, 80, 45, sky) +
-        rect(29, 14, 42, 72, white) +
-        mirror(rect(15, 49, 9, 10, cream) + rect(15, 65, 9, 10, cream)) +
-        path("M44 22H56V31H65V42H56V51H44V42H35V31H44Z", coral) +
-        rect(39, 66, 22, 20, mint) +
-        path("M50 67V85"),
+      "New Badge Day",
+      path("M25 6 50 40 75 6", none, ink, 12) +
+        path("M25 6 50 40 75 6", none, mint, 8) +
+        rect(15, 32, 70, 57, white, 7) +
+        rect(40, 27, 20, 11, lilac) +
+        at(33, 56, baby(1, true), 0.54) +
+        letters(62, 59, "L&D", 13) +
+        rect(22, 72, 56, 9, rose, 4),
     ],
     [
-      "Base Camp",
-      path("M7 82 48 21 93 82Z", orange) +
-        path("M35 82 49 49 65 82Z", cream) +
-        path("M48 22V5L69 13 48 18", mint) +
-        at(23, 30, cloud, 0.5) +
-        star(79, 31, 0.69),
+      "Have Scrubs Will Travel",
+      bag(peach, at(26, 30, tee(mint), 0.49)) + shine(15, 18),
     ],
     [
-      "Guiding Light",
-      path("M29 80 39 36H61L71 80Z", white) +
-        path("M35 54 63 44 66 56 32 68Z", coral) +
-        rect(36, 21, 28, 18, honey) +
-        path("M29 22 50 6 71 22Z", coral) +
-        rect(28, 38, 44, 6, sky) +
-        mirror(path("M28 29 9 24M27 34 11 39", none, orange, 4)) +
-        waves,
+      "Follow the Heartbeat",
+      path("M7 72 30 61 62 73 92 62V86L62 96 30 85 7 95Z", mint) +
+        at(50, 40, pin(rose)) +
+        at(34, 37, trace(0, 0, teal), 0.51) +
+        heart(51, 24, 0.61),
     ],
     [
-      "Tailwind",
-      path("M28 88 39 36 50 20 61 36 72 88Z", peach) +
-        rect(44, 68, 12, 20, teal) +
-        at(50, 44, ring(4, path("M0 0-10-30 4-37Z", white)), 1, 38) +
-        dot(50, 44, 7, honey, ink),
+      "Birth Crew on Call",
+      car +
+        at(16, 28, sole(rose), 0.5, -14) +
+        at(83, 25, sole(sky), 0.52, 14) +
+        shine(48, 9, 0.64),
     ],
     [
-      "Castle Keep",
-      rect(32, 25, 36, 62, lilac) +
-        mirror(
-          rect(12, 47, 24, 41, pink) +
-            path("M7 47 24 20 41 47Z", blue) +
-            windowPane(19, 56),
-        ) +
-        path("M29 29 50 5 71 29Z", coral) +
-        heart(50, 44, 0.72) +
-        path("M41 88V70Q50 55 59 70V88Z", peach),
+      "Welcome to L&D",
+      path("M21 35 50 9 79 35") +
+        dot(50, 10, 5, honey, ink) +
+        sign(84, 31, mint, "L&D", 19) +
+        path("M20 56V70M80 56V70") +
+        sign(76, 67, white, "BIRTH UNIT", 11) +
+        heart(50, 60, 0.83),
     ],
     [
-      "City Lights",
-      rect(9, 44, 27, 43, mint) +
-        rect(61, 33, 30, 54, rose) +
-        rect(31, 17, 34, 70, blue) +
-        path("M48 6V17") +
-        repeat(4, (i) => rect(38, 25 + 14 * i, 19, 7, cream, 1)) +
-        mirror(repeat(3, (i) => rect(16, 52 + 11 * i, 8, 5, honey, 1))),
+      "Birth Bag Packed",
+      path("M12 50Q50 6 88 50V72H12Z", lilac) +
+        at(26, 39, bottle(mint), 0.88, -16) +
+        at(56, 34, roll(rose), 0.64, 80) +
+        at(76, 33, hat(sky), 0.64, 15) +
+        path("M9 44H91L83 89H17Z", lilac) +
+        path("M33 47Q50 81 67 47", none, ink, 4) +
+        heart(50, 75, 0.83, white),
     ],
     [
-      "World Traveler",
-      dot(50, 50, 39, sky, ink) +
-        path(
-          "M15 34 31 19 47 17 47 29 34 37 39 49 26 50ZM29 57 48 51 57 61 42 84 37 68ZM74 23 86 42 74 51 81 64 68 76 58 57 62 41 53 30Z",
-          green,
-          teal,
-          1.5,
-        ) +
-        heart(54, 41, 1.06),
+      "Delivery Routes",
+      path("M15 58Q-9 86 26 85T73 71", none, teal, 3) +
+        at(45, 11, stork, 0.56) +
+        at(20, 30, pin(sky), 0.63) +
+        heart(20, 26, 0.68) +
+        at(72, 73, bundle(3), 0.61, 22) +
+        shine(36, 61),
     ],
     [
-      "New Horizons",
-      at(
-        53,
-        46,
-        path("M-6 29Q-10 43 0 51Q10 43 6 29", honey) +
-          path("M-12 0Q-31 12-24 34L0 20 24 34Q31 12 12 0Z", coral) +
-          path("M-12 29Q-27-8 0-44Q27-8 12 29Z", white) +
-          path("M-12-23 0-44 12-23Z", rose) +
-          dot(0, -3, 10, sky, ink) +
-          dot(-3, -6, 3, white) +
-          rect(-12, 27, 24, 6, blue),
-        1,
-        37,
-      ) +
-        star(21, 19, 0.59) +
-        shine(81, 74),
+      "World of Births",
+      globe +
+        at(25, 23, scope, 0.62) +
+        heart(47, 49, 1.4) +
+        shine(86, 20) +
+        shine(21, 81),
     ],
   ];
   return [babies, twins, months, triplets, quads, places].map((collection) =>
     collection.map(([name, scene]) => {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 100 100"><g stroke-linejoin="round" stroke-linecap="round">${scene}</g></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="-2 -2 104 104"><g stroke-linejoin="round" stroke-linecap="round">${scene}</g></svg>`;
       return {
         name,
         src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg),
@@ -2771,8 +2825,8 @@ const milestones = (() => {
     <div class="medals">${goals
       .map((goal, i) => {
         const art = badgeArt[selected][i];
-        return `<button data-action="medal" data-index="${i}" class="${i < n ? "earned" : "locked"}" aria-label="${format(goal)} ${caption(selected, goal)}, ${i < n ? "earned, preview and share" : "locked"}, ${art.name}">
-      <img alt="" src="${art.src}"><span>${i < n ? icon("check") : icon("lock")}${format(goal)}</span></button>`;
+        return `<button data-action="medal" data-index="${i}" class="${i < n ? "earned" : "locked"}" aria-label="${format(goal)} ${caption(selected, goal)}, ${i < n ? "earned, preview and share" : "locked"}, ${esc(art.name)}">
+      <img alt="" src="${art.src}"><small>${esc(art.name)}</small><span>${i < n ? icon("check") : icon("lock")}${format(goal)}</span></button>`;
       })
       .join("")}</div>`;
   }
@@ -2798,13 +2852,13 @@ const milestones = (() => {
       );
       return;
     }
-    showCard("Badge earned", () => ({
+    showCard(art.name, () => ({
       value: goal,
       label,
       track: selected,
       index: i,
       heading: art.name,
-      detail: "Milestone reached",
+      detail: "Labor & Delivery",
       text: `I reached a milestone of ${format(goal)} ${label}! · ${art.name}`,
     }));
   }
@@ -2842,7 +2896,7 @@ const milestones = (() => {
           detail,
           heading,
           track: [0, 0, 1, 0, 0, 3, 4][i],
-          index: [2, 2, 0, 0, 4, 0, 0][i],
+          index: [1, 1, 0, 0, 0, 0, 0][i],
           text: `${heading} · ${format(value)} ${label}${detail ? " · " + detail : ""}`,
         };
       },
@@ -2850,7 +2904,55 @@ const milestones = (() => {
     );
   }
 
-  async function drawCard(canvas, card) {
+  function fitText(ctx, text, size, maxWidth, font) {
+    ctx.font = font(size);
+    const width = ctx.measureText(text).width;
+    if (width > maxWidth)
+      ctx.font = font(Math.floor((size * maxWidth) / width));
+  }
+  function drawSticker(ctx, img, card, ink, paper) {
+    // Build an opaque white contour around the illustration, leaving the corners clear.
+    for (let i = 0; i < 36; i++) {
+      const a = (i * Math.PI) / 18;
+      ctx.drawImage(
+        img,
+        150 + Math.cos(a) * 25,
+        24 + Math.sin(a) * 25,
+        780,
+        780,
+      );
+    }
+    ctx.globalCompositeOperation = "source-in";
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(img, 150, 24, 780, 780);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 44;
+    ctx.strokeStyle = "#fff";
+    ctx.fillStyle = ink;
+    fitText(
+      ctx,
+      card.heading,
+      114,
+      950,
+      (n) => "750 " + n + "px Fraunces, Georgia, serif",
+    );
+    ctx.strokeText(card.heading, 540, 824);
+    ctx.fillText(card.heading, 540, 824);
+    const target =
+      format(card.value) + " " + card.label + (demo ? " · Demo data" : "");
+    fitText(ctx, target, 59, 880, (n) => "750 " + n + "px DM, sans-serif");
+    const w = ctx.measureText(target).width + 100;
+    ctx.beginPath();
+    ctx.roundRect(540 - w / 2, 883, w, 114, 57);
+    ctx.stroke();
+    ctx.fillStyle = paper;
+    ctx.fill();
+    ctx.fillStyle = "#392f42";
+    ctx.fillText(target, 540, 961);
+  }
+  async function drawCard(canvas, card, sticker) {
     const { value, track, index, label, heading, detail } = card;
     const img = new Image();
     img.src = badgeArt[track][index].src;
@@ -2858,6 +2960,10 @@ const milestones = (() => {
     const ctx = canvas.getContext("2d");
     const [ink, mid, paper] = colors[index];
     ctx.textAlign = "center";
+    if (sticker) {
+      drawSticker(ctx, img, card, ink, paper);
+      return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    }
     ctx.fillStyle = "#fffbf5";
     ctx.fillRect(0, 0, 1080, 1080);
     ctx.fillStyle = paper;
@@ -2915,10 +3021,13 @@ const milestones = (() => {
               choices.map((s, i) => [i, s]),
               0,
             )}</select></label>`
-          : ""
+          : `<div class="sticker-choice" role="group" aria-label="Image format">
+            <button type="button" data-style="card" aria-pressed="true">Card</button>
+            <button type="button" data-style="sticker" aria-pressed="false">Sticker</button>
+          </div>`
       }
       <div class="card-preview"></div>
-      <p class="hint">Workplace names are hidden. Small counts and dates could still identify someone.</p>
+      <p class="hint">${choices ? "Workplace names are hidden. Small counts and dates could still identify someone." : "Only the badge and milestone are shared. Workplace names and dates stay private."}</p>
       <button class="primary" type="button" id="send-card">${icon("share")}Share</button>
       <div class="pair"><button type="button" class="secondary" id="save-card">Save image</button><button type="button" class="secondary" id="copy-card">Copy text</button></div>
       <p role="status" class="hint"></p></div>`,
@@ -2929,10 +3038,28 @@ const milestones = (() => {
       save = $("#save-card"),
       copy = $("#copy-card"),
       status = $(".share-panel [role=status]");
-    const name = "little-tally" + (demo ? "-demo" : "") + ".png";
+    let name;
     send.hidden = typeof navigator.share !== "function";
-    let text, blob;
+    let text,
+      blob,
+      sticker = false;
+    const formats = dialog.querySelectorAll(".sticker-choice button");
+    formats.forEach(
+      (button) =>
+        (button.onclick = () => {
+          sticker = button.dataset.style === "sticker";
+          formats.forEach((b) => b.setAttribute("aria-pressed", b === button));
+          refresh();
+        }),
+    );
     async function refresh() {
+      name =
+        "little-tally" +
+        (sticker ? "-sticker" : "") +
+        (demo ? "-demo" : "") +
+        ".png";
+      save.textContent = sticker ? "Save sticker" : "Save image";
+      preview.classList.toggle("transparent", sticker);
       const card = make(Number(select?.value || 0));
       text = card.text + " — Little Tally" + (demo ? " (demo data)" : "");
       const canvas = document.createElement("canvas");
@@ -2943,7 +3070,7 @@ const milestones = (() => {
       send.disabled = save.disabled = true;
       status.textContent = "";
       try {
-        const image = await drawCard(canvas, card);
+        const image = await drawCard(canvas, card, sticker);
         if (!image) throw Error();
         if (!preview.contains(canvas)) return;
         blob = image;

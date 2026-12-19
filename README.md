@@ -32,7 +32,7 @@ Little Tally adapts to the visible Chrome window when you resize it or rotate yo
 
 ## Badges and sharing
 
-Open **Badges** to explore six collections of nine illustrations each. A check mark means earned. Tap a locked badge to see its name and progress. [View all 54 illustrations](preview/BadgeCollection.png).
+Open **Badges** to explore 54 labor and delivery nurse stickers. A check mark means earned. Tap a locked badge to see its name and progress. [View the complete sticker collection](preview/BadgeCollection.png).
 
 | Collection | Milestone targets |
 | --- | --- |
@@ -45,7 +45,9 @@ Open **Badges** to explore six collections of nine illustrations each. A check m
 
 Each calendar month with at least one baby counts once across workplaces. Months can be nonconsecutive. Empty workplaces don’t count. Badges reflect current counts, including past entries, corrections, undo and restored history.
 
-Tap an earned badge to preview its illustrated card. **Share stats** shows all-time numbers. For a specific workplace, year or month, set the filters in **History** and tap **Share**. Choose a total, a breakdown, girls, boys, twin pairs, triplet sets or quadruplet sets. The preview omits workplace names. Consider whether small counts and time periods could identify anyone, especially for rare deliveries.
+Tap an earned badge and choose **Card** or **Sticker**. **Save sticker** creates a transparent 1080 × 1080 PNG with the illustration, saying and milestone. The checkerboard shows which parts will be transparent. Badge images leave out workplace names and dates.
+
+**Share stats** shows all-time numbers. For a specific workplace, year or month, set the filters in **History** and tap **Share**. Choose a total, a breakdown, girls, boys, twin pairs, triplet sets or quadruplet sets. The preview omits workplace names. Consider whether small counts and time periods could identify anyone, especially for rare deliveries.
 
 Use **Share** on supported devices, **Save image** for a square PNG, or **Copy text**. The app never posts automatically. Demo cards are labeled. CSV exports include workplace names and the breakdown of all multiples and should stay private.
 

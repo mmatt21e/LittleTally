@@ -100,8 +100,8 @@ const milestones = (() => {
     <div class="medals">${goals
       .map((goal, i) => {
         const art = badgeArt[selected][i];
-        return `<button data-action="medal" data-index="${i}" class="${i < n ? "earned" : "locked"}" aria-label="${format(goal)} ${caption(selected, goal)}, ${i < n ? "earned, preview and share" : "locked"}, ${art.name}">
-      <img alt="" src="${art.src}"><span>${i < n ? icon("check") : icon("lock")}${format(goal)}</span></button>`;
+        return `<button data-action="medal" data-index="${i}" class="${i < n ? "earned" : "locked"}" aria-label="${format(goal)} ${caption(selected, goal)}, ${i < n ? "earned, preview and share" : "locked"}, ${esc(art.name)}">
+      <img alt="" src="${art.src}"><small>${esc(art.name)}</small><span>${i < n ? icon("check") : icon("lock")}${format(goal)}</span></button>`;
       })
       .join("")}</div>`;
   }
@@ -127,13 +127,13 @@ const milestones = (() => {
       );
       return;
     }
-    showCard("Badge earned", () => ({
+    showCard(art.name, () => ({
       value: goal,
       label,
       track: selected,
       index: i,
       heading: art.name,
-      detail: "Milestone reached",
+      detail: "Labor & Delivery",
       text: `I reached a milestone of ${format(goal)} ${label}! · ${art.name}`,
     }));
   }
@@ -171,7 +171,7 @@ const milestones = (() => {
           detail,
           heading,
           track: [0, 0, 1, 0, 0, 3, 4][i],
-          index: [2, 2, 0, 0, 4, 0, 0][i],
+          index: [1, 1, 0, 0, 0, 0, 0][i],
           text: `${heading} · ${format(value)} ${label}${detail ? " · " + detail : ""}`,
         };
       },
@@ -179,7 +179,55 @@ const milestones = (() => {
     );
   }
 
-  async function drawCard(canvas, card) {
+  function fitText(ctx, text, size, maxWidth, font) {
+    ctx.font = font(size);
+    const width = ctx.measureText(text).width;
+    if (width > maxWidth)
+      ctx.font = font(Math.floor((size * maxWidth) / width));
+  }
+  function drawSticker(ctx, img, card, ink, paper) {
+    // Build an opaque white contour around the illustration, leaving the corners clear.
+    for (let i = 0; i < 36; i++) {
+      const a = (i * Math.PI) / 18;
+      ctx.drawImage(
+        img,
+        150 + Math.cos(a) * 25,
+        24 + Math.sin(a) * 25,
+        780,
+        780,
+      );
+    }
+    ctx.globalCompositeOperation = "source-in";
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(img, 150, 24, 780, 780);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 44;
+    ctx.strokeStyle = "#fff";
+    ctx.fillStyle = ink;
+    fitText(
+      ctx,
+      card.heading,
+      114,
+      950,
+      (n) => "750 " + n + "px Fraunces, Georgia, serif",
+    );
+    ctx.strokeText(card.heading, 540, 824);
+    ctx.fillText(card.heading, 540, 824);
+    const target =
+      format(card.value) + " " + card.label + (demo ? " · Demo data" : "");
+    fitText(ctx, target, 59, 880, (n) => "750 " + n + "px DM, sans-serif");
+    const w = ctx.measureText(target).width + 100;
+    ctx.beginPath();
+    ctx.roundRect(540 - w / 2, 883, w, 114, 57);
+    ctx.stroke();
+    ctx.fillStyle = paper;
+    ctx.fill();
+    ctx.fillStyle = "#392f42";
+    ctx.fillText(target, 540, 961);
+  }
+  async function drawCard(canvas, card, sticker) {
     const { value, track, index, label, heading, detail } = card;
     const img = new Image();
     img.src = badgeArt[track][index].src;
@@ -187,6 +235,10 @@ const milestones = (() => {
     const ctx = canvas.getContext("2d");
     const [ink, mid, paper] = colors[index];
     ctx.textAlign = "center";
+    if (sticker) {
+      drawSticker(ctx, img, card, ink, paper);
+      return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    }
     ctx.fillStyle = "#fffbf5";
     ctx.fillRect(0, 0, 1080, 1080);
     ctx.fillStyle = paper;
@@ -244,10 +296,13 @@ const milestones = (() => {
               choices.map((s, i) => [i, s]),
               0,
             )}</select></label>`
-          : ""
+          : `<div class="sticker-choice" role="group" aria-label="Image format">
+            <button type="button" data-style="card" aria-pressed="true">Card</button>
+            <button type="button" data-style="sticker" aria-pressed="false">Sticker</button>
+          </div>`
       }
       <div class="card-preview"></div>
-      <p class="hint">Workplace names are hidden. Small counts and dates could still identify someone.</p>
+      <p class="hint">${choices ? "Workplace names are hidden. Small counts and dates could still identify someone." : "Only the badge and milestone are shared. Workplace names and dates stay private."}</p>
       <button class="primary" type="button" id="send-card">${icon("share")}Share</button>
       <div class="pair"><button type="button" class="secondary" id="save-card">Save image</button><button type="button" class="secondary" id="copy-card">Copy text</button></div>
       <p role="status" class="hint"></p></div>`,
@@ -258,10 +313,28 @@ const milestones = (() => {
       save = $("#save-card"),
       copy = $("#copy-card"),
       status = $(".share-panel [role=status]");
-    const name = "little-tally" + (demo ? "-demo" : "") + ".png";
+    let name;
     send.hidden = typeof navigator.share !== "function";
-    let text, blob;
+    let text,
+      blob,
+      sticker = false;
+    const formats = dialog.querySelectorAll(".sticker-choice button");
+    formats.forEach(
+      (button) =>
+        (button.onclick = () => {
+          sticker = button.dataset.style === "sticker";
+          formats.forEach((b) => b.setAttribute("aria-pressed", b === button));
+          refresh();
+        }),
+    );
     async function refresh() {
+      name =
+        "little-tally" +
+        (sticker ? "-sticker" : "") +
+        (demo ? "-demo" : "") +
+        ".png";
+      save.textContent = sticker ? "Save sticker" : "Save image";
+      preview.classList.toggle("transparent", sticker);
       const card = make(Number(select?.value || 0));
       text = card.text + " — Little Tally" + (demo ? " (demo data)" : "");
       const canvas = document.createElement("canvas");
@@ -272,7 +345,7 @@ const milestones = (() => {
       send.disabled = save.disabled = true;
       status.textContent = "";
       try {
-        const image = await drawCard(canvas, card);
+        const image = await drawCard(canvas, card, sticker);
         if (!image) throw Error();
         if (!preview.contains(canvas)) return;
         blob = image;

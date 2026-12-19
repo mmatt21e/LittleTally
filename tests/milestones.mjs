@@ -119,8 +119,23 @@ test("Multiple births, corrections, badges and private sharing in mobile Chrome"
   const png = readFileSync(await (await download).path());
   assert.equal(png.readUInt32BE(16), 1080);
   assert.equal(png.readUInt32BE(20), 1080);
+  assert.equal(await p.textContent("#heading"), "Tiny Toes Club");
+  await p.getByRole("button", { name: "Sticker", exact: true }).click();
+  await p.locator("#save-card:enabled").waitFor();
+  assert.equal(
+    await p
+      .locator(".card-preview canvas")
+      .evaluate((c) => c.getContext("2d").getImageData(0, 0, 1, 1).data[3]),
+    0,
+  );
+  await snap("sticker-share");
+  const sticker = p.waitForEvent("download");
+  await p.click("#save-card");
+  assert.equal((await sticker).suggestedFilename(), "little-tally-sticker.png");
+  await (await sticker).saveAs("test-results/sticker.png");
   await p.click("#copy-card");
   assert.match(await output(), /10 babies/);
+  assert.match(await output(), /Tiny Toes Club/);
   await click("close");
   await group(2);
   assert.equal(await p.textContent(".progress strong"), "1 active month");
