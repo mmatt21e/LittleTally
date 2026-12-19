@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- generated-by: export-markdown-html.ps1 -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Tally</title><style>:root{color-scheme:light;font-family:Segoe UI,Arial,sans-serif;color:#172b3a;background:#edf2f6}
+*{box-sizing:border-box}body{margin:0}main{max-width:1450px;margin:28px auto;padding:30px 38px;background:#fff;border:1px solid #d7e1e8;border-radius:12px}
+header{display:flex;gap:16px;flex-wrap:wrap;border-bottom:1px solid #d7e1e8;padding-bottom:16px;color:#526775;font-size:14px}
+h1{font-size:2rem;line-height:1.2}h2{margin-top:2rem;padding-bottom:8px;border-bottom:1px solid #e0e7ed}h3{margin-top:1.8rem}
+p,li{line-height:1.65}a{color:#075e96;text-underline-offset:3px}a:hover{color:#003e64}li{margin:5px 0}
+.table-scroll{overflow-x:auto;margin:20px 0;border:1px solid #d4dfe7;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:11px 13px;border:1px solid #dce5ec;text-align:left;vertical-align:top;min-width:115px;line-height:1.5}
+th{background:#e9f1f7;color:#163e5b}tbody tr:nth-child(even){background:#f7f9fb}
+img{display:block;max-width:100%;height:auto;max-height:1000px;object-fit:contain;margin:20px 0;border-radius:5px}
+pre{overflow:auto;background:#edf2f6;padding:16px}code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+blockquote{margin-left:0;border-left:4px solid #7394ad;padding-left:18px;color:#41586a}
+@media(max-width:700px){main{margin:0;border:0;border-radius:0;padding:20px 16px}h1{font-size:1.6rem}}
+@media print{body{background:white}main{margin:0;padding:0;max-width:none;border:0}header{display:none}.table-scroll{overflow:visible}table{font-size:9pt}th,td{min-width:0;padding:5px}img{max-height:8in}h2,h3{break-after:avoid}}</style></head>
+<body><main><header><span>Local document preview</span><a href="README.md">Markdown source</a><span>Source modified: 2026-12-19 10:09 (host local time)</span></header>
+<h1 id="little-tally">Little Tally</h1>
+<p><a href="https://mmatt21e.github.io/LittleTally/"><strong>Open Little Tally</strong></a> · <a href="https://mmatt21e.github.io/LittleTally/?demo">Try the demo</a></p>
+<p>Count deliveries by workplace, year and month. The app stores totals on your device and works offline after the first online visit.</p>
+<h2 id="downloadable-previews">Downloadable previews</h2>
+<p><a href="preview/LittleTally.html">Open the blank tracker</a> in Chrome or <a href="preview/Mockup.html">open the interactive mockup</a> to explore two fictional workplaces and three years of sample counts. The files run locally. Keep the tracker at the same file path and export counts regularly. Moving or renaming it can make saved counts inaccessible. The hosted app has separate storage and supports installation and automatic updates.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Tally</th>
+<th>History</th>
+<th>Workplaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="preview/Tally.png" alt="December tally with buttons for adding a girl or a boy" /></td>
+<td><img src="preview/History.png" alt="Delivery history by workplace, year and month" /></td>
+<td><img src="preview/Workplaces.png" alt="Workplaces with all-time counts" /></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="screen-layout">Screen layout</h2>
+<p>Little Tally adapts to the visible Chrome window when you resize it or rotate your phone. On shorter landscape screens, the totals and entry buttons sit side by side. History and Workplaces show complete rows with <strong>Previous</strong> and <strong>Next</strong> when needed. History totals include all matching rows across pages.</p>
+<h2 id="full-screen-and-closing">Full screen and closing</h2>
+<ul>
+<li>Tap the <strong>four corners</strong> beside Settings to enter full screen. Tap the inward corners to leave it. This control appears when the browser supports <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen">full-screen requests</a>.</li>
+<li>Tap the <strong>×</strong> at the far right and confirm <strong>Close app</strong>. You can cancel without changing your tally. If the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/close">browser keeps the window open</a>, Little Tally hides the counts behind a paused screen. Close the tab or use the phone’s app switcher. <strong>Resume Little Tally</strong> returns you to the same screen.</li>
+<li>The installed app requests <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/display">full-screen display</a> when launched from its icon. The browser may use a standalone window or show system controls.</li>
+</ul>
+<h2 id="count-deliveries">Count deliveries</h2>
+<ol>
+<li>Add a workplace using its name or a nickname. Verify the workplace at the top before tapping.</li>
+<li>Tap <strong>Add girl</strong> or <strong>Add boy</strong> once per baby. For multiples, count each baby separately. The phone’s local calendar determines the month.</li>
+<li>Use <strong>Undo last</strong> to reverse the most recent tap in this session, even after switching workplaces. <strong>Edit counts</strong> replaces the selected month’s totals for that workplace.</li>
+<li>On Tally, <strong>This year</strong> shows the selected workplace’s yearly counts. <strong>Grand total</strong> includes every workplace and every year, with separate counts for girls and boys. Tap either row to open its breakdown in <strong>History</strong>. Changing History filters leaves the active tally workplace unchanged.</li>
+<li>Choose <strong>Enter counts</strong> in History to fill in earlier months. Tap a saved month to correct it. Setting both counts to zero removes the row.</li>
+</ol>
+<h2 id="keep-your-data">Keep your data</h2>
+<p>Only aggregate counts, workplace labels and the selected workplace are saved locally. Use nicknames if preferred. Leave out patient names, dates of birth and other identifying details. There is no sign-in, server database or cross-device sync.</p>
+<p>Use <strong>Settings → Download counts (CSV)</strong> regularly and before changing phones, browsers or site addresses. Clearing browser storage can erase counts. CSV files can be read in a spreadsheet. Re-enter totals through History to transfer them. Keep personal exports outside the public repository.</p>
+<h2 id="install-and-update">Install and update</h2>
+<p>Open <a href="https://mmatt21e.github.io/LittleTally/">Little Tally</a> on a phone and confirm <strong>Install app</strong> or <strong>Add to Home Screen</strong> in the browser. Open the installed app online once before relying on offline access. The browser controls the <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable">installation prompt</a>.</p>
+<p>A new build changes the service worker version when the assets change. The app checks for updates when opened or brought to the foreground online. The new version downloads automatically and takes over after the old app windows and tabs close. See the <a href="https://web.dev/articles/service-worker-lifecycle">service worker lifecycle</a>.</p>
+<h2 id="run-locally">Run locally</h2>
+<p>Use Node.js 24, npm and Google Chrome. From this folder run the following commands.</p>
+<pre><code class="language-sh">npm ci
+npm run build
+npm test
+npm start
+</code></pre>
+<p>Open <a href="http://127.0.0.1:4397/LittleTally/">the local app</a> or <a href="http://127.0.0.1:4397/LittleTally/?demo">the local demo</a>. Run <code>npm run test:layout</code> to verify the standalone preview across Chrome window sizes. Run <code>npm run preview</code> to rebuild the standalone mockup and capture the three screens in Chrome. Edit the files in <code>site/</code> and the service worker in <code>worker.js</code>. The build produces the deployable <code>dist/</code> directory.</p>
+<h2 id="github-pages">GitHub Pages</h2>
+<p>The <a href="https://github.com/mmatt21e/LittleTally">public repository</a> uses GitHub Actions for deployment. The <a href=".github/workflows/pages.yml">Pages workflow</a> builds and deploys on pushes to <code>main</code> and supports manual runs. Only the contents of <code>dist/</code> are deployed. See <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages">GitHub’s custom workflow guide</a>.</p>
+<p>After each release, verify the <a href="https://mmatt21e.github.io/LittleTally/">live app</a>, offline relaunch and update behavior on the intended phones.</p>
+<p>The bundled DM Sans and Fraunces fonts include their license notices in <code>site/fonts/</code>.</p>
+
+</main></body></html>

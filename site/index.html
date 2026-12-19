@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffbf5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Little Tally">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Little Tally</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple.png">
+<link rel="icon" href="./icons/mark.svg">
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<div class="app">
+<header><h1><img alt="" width="35" height="35" src="./icons/mark.svg">Little Tally</h1><div id="toast" role="status"></div>
+<button id="demo" hidden data-action="settings">Demo</button>
+<div class="window-controls">
+<button class="round" data-action="fullscreen" id="fullscreen" aria-label="Enter full screen" hidden></button>
+<button class="round" data-action="settings" id="settings" aria-label="Settings" title="Settings"></button>
+<button class="round" data-action="exit" id="exit" aria-label="Close app" title="Close app"></button>
+</div></header>
+<div id="error" role="alert" hidden></div>
+<main></main>
+
+<nav aria-label="Main"></nav>
+</div>
+<dialog aria-labelledby="heading"><form id="form"><div class="row"><h2 id="heading"></h2><button type="button" class="round" data-action="close" aria-label="Close"></button></div>
+<div id="details"></div>
+<p id="problem" role="alert"></p></form></dialog>
+<noscript>Please enable JavaScript to use Little Tally.</noscript>
+</body>
+</html>

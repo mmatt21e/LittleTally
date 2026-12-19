@@ -1,0 +1,194 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { server } from "../serve.mjs";
+import { once } from "node:events";
+const root = "test-results/site";
+test("Chrome mobile tally, history, offline start and service worker upgrade", async (t) => {
+  mkdirSync(root, { recursive: true });
+  execFileSync(process.execPath, ["build.mjs"], {
+    env: { ...process.env, TALLY_OUT: root },
+  });
+  const http = server(root).listen(0, "127.0.0.1");
+  t.after(() => http.close());
+  await once(http, "listening");
+  const url = "http://127.0.0.1:" + http.address().port + "/LittleTally/";
+  const chrome = await chromium.launch({ channel: "chrome" });
+  t.after(() => chrome.close());
+  const context = await chrome.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    timezoneId: "America/New_York",
+  });
+  context.setDefaultTimeout(7500);
+  let page = await context.newPage();
+  const errors = [];
+  context.on("weberror", (err) => errors.push(err.error().message));
+  const act = (a) =>
+    page
+      .locator('[data-action="' + a + '"]:visible')
+      .first()
+      .tap();
+  const submit = () => page.locator("dialog button.primary").tap();
+  const field = (name, value) =>
+    page.fill('dialog [name="' + name + '"]', String(value));
+  const equal = async (selector, value) =>
+    assert.equal(await page.textContent(selector), String(value));
+  const addPlace = async (name) => {
+    await act("new");
+    await field("place", name);
+    await submit();
+  };
+  await page.clock.setFixedTime(new Date("2026-12-31T23:58:00-05:00"));
+  await page.goto(url);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  const manifest = await (
+    await context.request.get(url + "manifest.webmanifest")
+  ).json();
+  assert.equal(manifest.display, "fullscreen");
+  assert.equal(new URL(manifest.start_url, url).href, url);
+  for (const icon of manifest.icons) {
+    const png = await (await context.request.get(url + icon.src)).body();
+    assert.equal(png.readUInt32BE(16) + "x" + png.readUInt32BE(20), icon.sizes);
+  }
+  await equal("main h2", "Start your tally");
+  await act("fullscreen");
+  await page.waitForFunction(
+    () => document.fullscreenElement === document.documentElement,
+  );
+  await act("fullscreen");
+  await page.waitForFunction(() => !document.fullscreenElement);
+  await addPlace("North");
+  await page.evaluate(() => {
+    for (let i = 0; i < 8; i++) document.querySelector(".g.card").click();
+  });
+  await act("boy");
+  await equal(".total", 9);
+  const grand = '[data-action="grand"] .rollup-count';
+  await equal(grand, 9);
+  await act("Workplaces");
+  await addPlace("South");
+  await equal(".total", 0);
+  await equal(grand, 9);
+  await act("undo");
+  await equal(grand, 8);
+  await act("boy");
+  await act("choose");
+  await page.locator('dialog [data-index="0"]').tap();
+  await equal(".total", 8);
+  await equal(".b .number", 0);
+  await act("edit");
+  await field("girls", -1);
+  await submit();
+  assert.equal(await page.locator("dialog").isVisible(), true);
+  await field("girls", 10);
+  await submit();
+  await act("History");
+  await equal(".sum", "11 total");
+  await act("past");
+  await field("year", 2025);
+  await page.selectOption("dialog select[name=month]", "3");
+  await submit();
+  await field("boys", 11);
+  await submit();
+  await equal(".sum", "11 total");
+  await page.selectOption("main select[name=year]", "0");
+  await equal(".sum", "21 total");
+  await page.selectOption("main select[name=place]", "all");
+  await equal(".sum", "22 total");
+  await page.selectOption("main select[name=month]", "12");
+  await equal(".sum", "11 total");
+  await page.selectOption("main select[name=place]", "1");
+  await equal(".sum", "1 total");
+  await act("Tally");
+  await equal(".total", 10);
+  await equal(grand, 22);
+  await act("grand");
+  await equal(".sum", "22 total");
+  for (const [name, value] of Object.entries({
+    place: "all",
+    month: "0",
+    year: "0",
+  })) {
+    assert.equal(
+      await page.inputValue("main select[name=" + name + "]"),
+      value,
+    );
+  }
+  await act("Tally");
+  await equal(".total", 10);
+  await page.clock.setFixedTime(new Date("2027-01-01T00:01:00-05:00"));
+  await act("boy");
+  await equal(".total", 1);
+  await equal(".eyebrow", "January 2027");
+  await equal('[data-action="year"] .rollup-count', 1);
+  await equal(grand, 23);
+  await act("year");
+  await equal(".sum", "1 total");
+  await act("Tally");
+  await act("settings");
+  const download = page.waitForEvent("download");
+  await act("export");
+  const csv = readFileSync(await (await download).path(), "utf8");
+  assert.ok(csv.includes('"North",2026,12,10,0,10'));
+  assert.ok(csv.includes('"North",2027,1,0,1,1'));
+  await act("sample");
+  await equal(".total", 34);
+  await act("girl");
+  await act("settings");
+  await act("real");
+  await equal(".total", 1);
+  for (const width of [320, 375, 390, 430, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const screen of ["History", "Workplaces", "Tally"]) {
+      await act(screen);
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        width,
+      );
+    }
+  }
+  await context.setOffline(true);
+  await page.reload();
+  await equal(".total", 1);
+  await act("girl");
+  await page.reload();
+  await equal(".total", 2);
+  await equal(grand, 24);
+  await context.setOffline(false);
+  // Simulate a second deployment in an isolated server directory.
+  const replace = (file, pattern, text) => {
+    const path = root + "/" + file;
+    writeFileSync(path, readFileSync(path, "utf8").replace(pattern, text));
+  };
+  replace("index.html", "<title>Little Tally", "<title>Release two");
+  replace("sw.js", /const version="\w+"/, 'const version="second"');
+  await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.update();
+  });
+  await page.waitForFunction(async () =>
+    Boolean((await navigator.serviceWorker.ready).waiting),
+  );
+  assert.equal(await page.title(), "Little Tally");
+  await page.close();
+  page = await context.newPage();
+  await page.clock.setFixedTime(new Date("2027-01-01T00:02:00-05:00"));
+  await page.goto(url);
+  assert.equal(await page.title(), "Release two");
+  await equal(".total", 2);
+  await equal(grand, 24);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw Error("Full");
+    };
+  });
+  await act("boy");
+  await equal(".total", 2);
+  await equal(grand, 24);
+  assert.match(await page.textContent("#error"), /Could not save/);
+  assert.deepEqual(errors, []);
+});

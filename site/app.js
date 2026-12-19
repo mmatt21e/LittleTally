@@ -1,0 +1,649 @@
+"use strict";
+const $ = (s) => document.querySelector(s);
+const icons = {
+  pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+  down: "m6 9 6 6 6-6",
+  right: "m9 6 6 6-6 6",
+  expand: "M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5",
+  collapse: "M9 4v5H4m11-5v5h5M4 15h5v5m11-5h-5v5",
+  close: "M6 6l12 12M6 18 18 6",
+  add: "M5 12h14M12 5v14",
+  undo: "m9 4-6 6 6 6M3 10h11q7 0 7 7v2",
+  edit: "m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4",
+  Tally: "M5 4v16M10 4v16M15 4v16M20 4v16M2 17 22 7",
+  History: "M4 5v5h5M4 10a9 9 0 1 1 1 7M12 7v6l4 2",
+  Workplaces: "M4 21V5q0-2 2-2h12q2 0 2 2v16M2 21h20M10 21v-6h4v6M12 6v6M9 9h6",
+  check: "m5 12 5 5L20 6",
+};
+icons.settings =
+  "M10 2h4l.6 2.4 2 .9 2.1-1.2 2.2 3.8-2 1.5.2 2.2 2.4 1-.9 4.1-2.6-.1-1.4 1.7.6 2.4-4 1.3-1.2-2h-2l-1.3 2-4-1.5.7-2.5L4 16.4l-2.4.1-.8-4.1 2.3-.9.3-2.2-2-1.5 2.3-3.7 2.2 1.2 2.4-.9ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0";
+const icon = (name) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+const esc = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const months = Array.from({ length: 12 }, (_, m) =>
+  new Date(2000, m, 1).toLocaleString("en-US", { month: "long" }),
+);
+function current() {
+  const d = new Date();
+  return { year: d.getFullYear(), month: d.getMonth() + 1 };
+}
+let now = current();
+const period = (year, month) => months[month - 1] + " " + year;
+const preview = document.documentElement.hasAttribute("data-preview");
+const portable = document.documentElement.hasAttribute("data-portable");
+const demo =
+  preview ||
+  (location.protocol === "file:" && !portable) ||
+  new URLSearchParams(location.search).has("demo");
+const key = "little-tally.v1." + (demo ? "sample" : "counts");
+const main = $("main"),
+  dialog = $("dialog"),
+  form = $("#form");
+$("#settings").innerHTML = icon("settings");
+$("#exit").innerHTML = icon("close");
+$("#demo").hidden = !demo;
+$("[data-action=close]").innerHTML = icon("close");
+function initial() {
+  const data = { active: 0, places: [], records: [] };
+  if (demo) {
+    data.places = ["Willow Creek Hospital", "St. Anne’s Medical Center"];
+    for (let year = now.year - 2; year <= now.year; year++) {
+      for (
+        let month = 1;
+        month <= (year === now.year ? now.month : 12);
+        month++
+      ) {
+        for (let place = 0; place < 2; place++) {
+          const n = year + month * 7 + place * 4;
+          const latest =
+            place === 0 && year === now.year && month === now.month;
+          data.records.push({
+            place,
+            year,
+            month,
+            girls: latest ? 18 : 6 + (n % 8),
+            boys: latest ? 16 : 5 + (n % 9),
+          });
+        }
+      }
+    }
+  }
+  return data;
+}
+let raw = null,
+  data,
+  temporary = false,
+  blocked = false,
+  view = "Tally",
+  undo = [],
+  timer;
+let filters = { place: "all", year: now.year, month: 0 };
+function fail(message) {
+  const el = dialog.open ? $("#problem") : $("#error");
+  el.hidden = false;
+  el.textContent = message;
+  if (!dialog.open) el.scrollIntoView({ block: "nearest" });
+}
+function read() {
+  try {
+    raw = localStorage.getItem(key);
+    data = raw === null ? initial() : JSON.parse(raw);
+    if (!Array.isArray(data.places) || !Array.isArray(data.records))
+      throw Error();
+  } catch {
+    data = initial();
+    if (demo) {
+      temporary = true;
+      fail("Sample changes will last only until you close this preview.");
+      return;
+    }
+    blocked = true;
+    fail(
+      "Could not open saved counts. Changes are disabled. Check browser storage and reopen the app.",
+    );
+  }
+}
+function save(next) {
+  if (temporary) {
+    data = next;
+    return true;
+  }
+  if (blocked) {
+    fail("Storage unavailable. Changes have not been saved.");
+    return false;
+  }
+  try {
+    if (localStorage.getItem(key) !== raw) {
+      fail("Counts changed in another window. Reopen the app before saving.");
+      return false;
+    }
+    const value = JSON.stringify(next);
+    localStorage.setItem(key, value);
+    data = next;
+    raw = value;
+    $("#error").hidden = true;
+    return true;
+  } catch {
+    fail("Could not save. Check available storage and try again.");
+    return false;
+  }
+}
+function toast(text = "") {
+  clearTimeout(timer);
+  $("#toast").textContent = text;
+  $("#toast").dataset.short = text.split(" · ")[0];
+  timer = setTimeout(() => ($("#toast").textContent = ""), 3200);
+}
+function matches(r, f) {
+  return (
+    (f.place === "all" || r.place === f.place) &&
+    (!f.year || r.year === f.year) &&
+    (!f.month || r.month === f.month)
+  );
+}
+function totals(list) {
+  const girls = list.reduce((a, r) => a + r.girls, 0),
+    boys = list.reduce((a, r) => a + r.boys, 0);
+  return { girls, boys, total: girls + boys };
+}
+const recordsFor = (f) => data.records.filter((r) => matches(r, f));
+function writeCounts(scope, girls, boys) {
+  const records = data.records.filter((r) => !matches(r, scope));
+  if (girls + boys) records.push({ ...scope, girls, boys });
+  return save({ ...data, records });
+}
+function splitCounts(girls, boys) {
+  return `<span class="legend"><span><i class="dot"></i>${girls} girls</span><span><i class="dot blue"></i>${boys} boys</span></span>`;
+}
+function summary(rows, label) {
+  const { girls, boys, total } = totals(rows);
+  return `<section class="summary box">
+ <span class="row"><strong>${label}</strong><span class="sum">${total} total</span></span>
+ <span class="bar" aria-hidden="true"><span style="width:${total ? (100 * girls) / total : 0}%"></span><span style="width:${total ? (100 * boys) / total : 0}%"></span></span>
+ ${splitCounts(girls, boys)}</section>`;
+}
+function tallyRow(rows, action, label, scope) {
+  const { girls, boys, total } = totals(rows);
+  return `<button class="rollup" data-action="${action}" aria-label="${label}, ${scope}, ${total} total, ${girls} girls and ${boys} boys">
+ <span class="breakdown"><strong>${label}</strong><small>${scope}</small>${splitCounts(girls, boys)}</span>
+ <span class="rollup-count">${total.toLocaleString("en-US")}</span>${icon("right")}</button>`;
+}
+function addPlace() {
+  return `<button class="primary" data-action="new">${icon("add")}Add workplace</button>`;
+}
+function tally() {
+  if (!data.places.length)
+    return `<section class="empty"><img src="./stork.svg" alt=""><h2>Start your tally</h2><p>Add a workplace to count babies delivered in ${period(now.year, now.month)}.</p>${addPlace()}<button class="link" data-action="sample">Explore with sample counts ${icon("right")}</button><p class="hint">Counts stay on this device. Use a workplace name or nickname only.</p></section>`;
+  const place = data.active;
+  const count = totals(recordsFor({ place, ...now }));
+  const card = (
+    type,
+  ) => `<button class="card ${type[0]}" data-action="${type}" aria-label="Add ${type}, ${count[type + "s"]} ${type}s">
+ <img src="./${type}.svg" alt=""><span class="label">${type === "girl" ? "Girls" : "Boys"}</span>
+ <span class="number">${count[type + "s"]}</span><span class="add">${icon("add")}Add ${type}</span></button>`;
+  return `<button class="choice" data-action="choose">${icon("pin")}<span>${esc(data.places[place])}</span>${icon("down")}</button>
+ <section class="hero"><div><p class="eyebrow">${period(now.year, now.month)}</p><h2 class="total" ${count.total >= 1000 ? "data-wide" : ""}>${count.total}</h2><p class="caption">Babies delivered</p></div><img src="./stork.svg" alt=""></section>
+ <div class="cards">${card("girl")}${card("boy")}</div>
+ <div class="actions"><button data-action="edit">${icon("edit")}Edit counts</button><button data-action="undo" ${undo.length ? "" : "disabled"}>${icon("undo")}Undo last</button></div>
+ <section class="summary box rollups" aria-label="Delivery totals">
+ ${tallyRow(recordsFor({ place, year: now.year }), "year", "This year", "This workplace")}
+ ${tallyRow(data.records, "grand", "Grand total", "All workplaces")}
+ </section>`;
+}
+function options(values, selected) {
+  return values
+    .map(
+      ([id, label]) =>
+        `<option value="${id}" ${selected === id ? "selected" : ""}>${esc(label)}</option>`,
+    )
+    .join("");
+}
+const places = () => data.places.map((name, i) => [i, name]);
+const monthList = () => months.map((name, i) => [i + 1, name]);
+// Each page contains only complete rows. Preserve the current item when the
+// browser toolbar, orientation or window size changes the space available.
+function pages(rows) {
+  return `<div class="pages"><div class="items">${rows}</div>
+ <div class="pager" hidden>
+ <button type="button" data-action="prev">‹ Previous</button>
+ <small aria-live="polite"></small>
+ <button type="button" data-action="next">Next ›</button>
+ </div></div>`;
+}
+function fitPage(box, step = 0) {
+  const items = box.querySelector(".items");
+  const pager = box.querySelector(".pager");
+  const all = Array.from(items.children);
+  const height = parseFloat(
+    getComputedStyle(box).getPropertyValue("--row-height"),
+  );
+  const needsPager = all.length * height > box.clientHeight;
+  pager.hidden = !needsPager;
+  const count = Math.max(
+    1,
+    Math.floor((box.clientHeight - pager.offsetHeight) / height),
+  );
+  const last = Math.max(0, Math.ceil(all.length / count) - 1);
+  const anchor = Number(box.dataset.start || 0);
+  const page = Math.min(last, Math.max(0, Math.floor(anchor / count) + step));
+  const start = page * count;
+  box.dataset.start = start;
+  all.forEach(
+    (row, index) => (row.hidden = index < start || index >= start + count),
+  );
+  pager.firstElementChild.disabled = page === 0;
+  pager.lastElementChild.disabled = page === last;
+  pager.querySelector("small").textContent =
+    `${start + 1}–${Math.min(start + count, all.length)} of ${all.length}`;
+  if (step && document.activeElement?.disabled)
+    pager.querySelector("button:enabled")?.focus({ preventScroll: true });
+}
+const sizes = new ResizeObserver((entries) => {
+  for (const { target } of entries) if (target.isConnected) fitPage(target);
+});
+function watchPages(parent) {
+  const box = parent.querySelector(".pages");
+  if (box) {
+    box.style.setProperty(
+      "--rows",
+      box.querySelector(".items").childElementCount,
+    );
+    sizes.observe(box);
+    fitPage(box);
+  }
+}
+function stopPages(parent) {
+  const box = parent.querySelector(".pages");
+  if (box) sizes.unobserve(box);
+}
+dialog.addEventListener("close", () => stopPages(dialog));
+function historyView() {
+  const rows = recordsFor(filters).sort(
+    (a, b) => b.year - a.year || b.month - a.month || a.place - b.place,
+  );
+  const years = Array.from(
+    new Set([now.year, ...data.records.map((r) => r.year), filters.year]),
+  )
+    .filter(Boolean)
+    .sort((a, b) => b - a);
+  return `<div class="row"><h2>History</h2><button data-action="past" class="link">${icon("add")}Enter counts</button></div>
+ <div class="filters"><label>Workplace<select name="place">${options([["all", "All workplaces"], ...places()], filters.place)}</select></label>
+ <div class="pair"><label>Year<select name="year">${options([[0, "All years"], ...years.map((y) => [y, y])], filters.year)}</select></label>
+ <label>Month<select name="month">${options([[0, "All months"], ...monthList()], filters.month)}</select></label></div></div>
+ ${summary(rows, "Deliveries")}
+ ${pages(rows.map((r) => `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(data.places[r.place])}</small><small>${r.girls} girls · ${r.boys} boys</small></span><strong>${r.girls + r.boys}</strong>${icon("edit")}</button>`).join("") || '<p class="entry hint">No counts for these filters.</p>')}`;
+}
+function workplaces(choose = false) {
+  return `<div class="locations">${pages(
+    places()
+      .map(([i, name]) => {
+        const c = totals(recordsFor({ place: i }));
+        return `<div class="row box"><button class="entry" data-action="select" data-index="${i}"><span>${esc(name)}<small>${c.girls} girls · ${c.boys} boys · ${c.total} total</small></span>${icon(i === data.active ? "check" : "right")}</button>
+ ${choose ? "" : `<button class="round" data-action="rename" data-index="${i}" aria-label="Rename ${esc(name)}">${icon("edit")}</button>`}</div>`;
+      })
+      .join(""),
+  )}${addPlace()}</div>`;
+}
+function render() {
+  const focused = document.activeElement;
+  stopPages(main);
+  main.className = view.toLowerCase();
+  main.innerHTML =
+    view === "Tally"
+      ? tally()
+      : view === "History"
+        ? historyView()
+        : `<h2>Workplaces</h2><p class="hint">All-time counts. Tap a workplace to tally there.</p>${workplaces()}`;
+  $("nav").innerHTML = ["Tally", "History", "Workplaces"]
+    .map(
+      (name) =>
+        `<button data-action="${name}" ${name === view ? 'aria-current="page"' : ""}><span>${icon(name)}</span>${name}</button>`,
+    )
+    .join("");
+  watchPages(main);
+  if (focused && !focused.isConnected) {
+    const target = focused.name
+      ? $('main select[name="' + focused.name + '"]')
+      : focused.dataset.action
+        ? $('[data-action="' + focused.dataset.action + '"]')
+        : null;
+    target?.focus({ preventScroll: true });
+  }
+}
+function navigate(page) {
+  dialog.close();
+  view = page;
+  toast();
+  render();
+  window.scrollTo(0, 0);
+}
+function add(type) {
+  const scope = { place: data.active, ...now };
+  const count = totals(recordsFor(scope));
+  if (count[type + "s"] >= 9999)
+    return fail("Monthly limit reached. Review the counts.");
+  count[type + "s"]++;
+  if (!writeCounts(scope, count.girls, count.boys)) return;
+  undo.push({ scope, type });
+  render();
+  toast(
+    `Added 1 ${type} · ${data.places[scope.place]} · ${period(scope.year, scope.month)}`,
+  );
+}
+function reverse() {
+  const last = undo.at(-1);
+  if (!last) return;
+  const { scope, type } = last;
+  const count = totals(recordsFor(scope));
+  if (!count[type + "s"]) return;
+  count[type + "s"]--;
+  if (!writeCounts(scope, count.girls, count.boys)) return;
+  undo.pop();
+  render();
+  toast(
+    `Undid 1 ${type} · ${data.places[scope.place]} · ${period(scope.year, scope.month)}`,
+  );
+}
+function modal(title, content, submit) {
+  stopPages(dialog);
+  $("#heading").textContent = title;
+  $("#details").innerHTML = content;
+  $("#problem").textContent = "";
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    submit?.(Object.fromEntries(new FormData(form)));
+  };
+  if (!dialog.open) dialog.showModal();
+  watchPages(dialog);
+  dialog.querySelector("input,select")?.focus();
+}
+const buttons = (label) =>
+  `<div class="pair"><button class="secondary" type="button" data-action="close">Cancel</button><button class="primary">${label}</button></div>`;
+function placeForm(i) {
+  const fresh = i === undefined;
+  modal(
+    fresh ? "Add workplace" : "Rename workplace",
+    `<label>Workplace name<input name="place" placeholder="Hospital or nickname" maxlength="50" required value="${esc(data.places[i] || "")}"></label>
+ <p class="hint">Use a workplace label only. Leave out patient information.</p>${buttons(fresh ? "Add" : "Save")}`,
+    ({ place }) => {
+      const label = place.trim();
+      if (!label) return fail("Enter a workplace name.");
+      if (
+        data.places.some(
+          (s, j) => j !== i && s.toLowerCase() === label.toLowerCase(),
+        )
+      )
+        return fail("This name is already in use.");
+      const places = [...data.places];
+      const index = fresh ? places.length : i;
+      places[index] = label;
+      if (save({ ...data, places, active: fresh ? index : data.active }))
+        navigate(fresh ? "Tally" : view);
+    },
+  );
+}
+function past() {
+  if (!data.places.length) return placeForm();
+  modal(
+    "Enter monthly counts",
+    `<label>Workplace<select name="place">${options(places(), filters.place === "all" ? data.active : filters.place)}</select></label>
+ <div class="pair"><label>Year<input type="number" inputmode="numeric" required name="year" min="1900" max="${now.year}" value="${filters.year || now.year}"></label>
+ <label>Month<select name="month">${options(monthList(), filters.month || now.month)}</select></label></div>${buttons("Continue")}`,
+    (v) => {
+      const scope = { place: +v.place, year: +v.year, month: +v.month };
+      if (scope.year === now.year && scope.month > now.month)
+        return fail("Choose this month or an earlier month.");
+      edit(scope, true);
+    },
+  );
+}
+function edit({ place, year, month }, fromPast = false) {
+  const scope = { place, year, month };
+  const c = totals(recordsFor(scope));
+  const field = (k, label) =>
+    `<label>${label}<input type="number" inputmode="numeric" required min="0" max="9999" name="${k}" value="${c[k]}"></label>`;
+  modal(
+    "Edit counts",
+    `<p><strong>${esc(data.places[place])}</strong><br>${period(year, month)}</p>
+ <div class="pair">${field("girls", "Girls")}${field("boys", "Boys")}</div>
+ <p class="hint">Enter monthly totals. Saving replaces this month’s counts at this workplace.</p>${buttons("Save")}`,
+    (v) => {
+      if (!writeCounts(scope, +v.girls, +v.boys)) return;
+      undo = undo.filter((t) => !matches(t.scope, scope));
+      if (fromPast) filters = { place, year, month: 0 };
+      navigate(view);
+      toast("Saved " + period(year, month));
+    },
+  );
+}
+// Manifest fullscreen and the Fullscreen API have independent lifetimes.
+// Only the API session can be ended with document.exitFullscreen().
+const fullButton = $("#fullscreen");
+const fullDisplay = matchMedia("(display-mode: fullscreen)");
+function reflectDisplay() {
+  const active = Boolean(document.fullscreenElement);
+  fullButton.hidden =
+    !active &&
+    (fullDisplay.matches ||
+      !document.fullscreenEnabled ||
+      !document.documentElement.requestFullscreen);
+  fullButton.title = active ? "Exit full screen" : "Enter full screen";
+  fullButton.setAttribute("aria-label", fullButton.title);
+  fullButton.innerHTML = icon(active ? "collapse" : "expand");
+}
+document.addEventListener("fullscreenchange", reflectDisplay);
+fullDisplay.addEventListener("change", reflectDisplay);
+reflectDisplay();
+
+async function toggleDisplay() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else
+      await document.documentElement.requestFullscreen({
+        navigationUI: "hide",
+      });
+  } catch {
+    modal(
+      "Full screen unavailable",
+      `<p>This browser could not switch display modes. You can keep using Little Tally here.</p><button type="button" class="primary" data-action="close">Continue</button>`,
+    );
+  }
+  reflectDisplay();
+}
+
+function confirmExit() {
+  const note = temporary
+    ? "These temporary demo changes will be lost when the tab closes."
+    : blocked
+      ? "Storage is unavailable."
+      : "Saved counts will stay on this device.";
+  modal(
+    "Close Little Tally?",
+    `<p>${note}</p><div class="pair">
+    <button type="button" class="secondary" data-action="close">Cancel</button>
+    <button type="button" class="primary" data-action="quit">Close app</button></div>`,
+  );
+  dialog.querySelector(".secondary").focus();
+}
+function quit() {
+  // Browsers may ignore close() for a manually opened tab. Keep saved
+  // data untouched and restore browser controls if this page survives.
+  if (window.top === window) window.close();
+  if (window.closed) return;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  dialog.classList.add("paused");
+  modal(
+    "Little Tally paused",
+    `<p>Close this tab in your browser, or use your phone’s app switcher to close Little Tally.</p>
+  <button type="button" class="primary" data-action="close">Resume Little Tally</button>`,
+  );
+  dialog.querySelector(".primary").focus();
+}
+dialog.addEventListener("close", () => dialog.classList.remove("paused"));
+let installPrompt;
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+});
+window.addEventListener("beforeinstallprompt", (e) => {
+  installPrompt = e;
+});
+function settings() {
+  const local = preview || portable || location.protocol === "file:";
+  modal(
+    demo ? "Demo settings" : "Settings",
+    `
+ ${!local && installPrompt ? '<button type="button" class="primary" data-action="install">Install Little Tally</button>' : ""}
+ ${demo ? `<p>Sample counts are separate from your personal tally.</p>${local && !portable ? '<p class="hint">This is the interactive mockup. Open the hosted app for installation and personal use.</p>' : '<button type="button" class="primary" data-action="real">Open my tally</button>'}` : '<button type="button" class="secondary" data-action="sample">Explore demo</button>'}
+ <h3 class="divider">Storage</h3><p class="hint">Only this browser on this device saves your counts. Clearing site data can erase them. No account or cloud sync.</p>
+ ${portable ? '<p class="hint">This copy runs from a file. Export regularly. Moving or renaming the file can make saved counts inaccessible. Installation and automatic updates require the hosted app.</p>' : ""}
+ ${data.records.length ? '<button class="secondary" type="button" data-action="export">Download counts (CSV)</button>' : ""}
+ ${
+   local
+     ? ""
+     : `<h3 class="divider">Install &amp; updates</h3>
+ <p class="hint">Use your browser’s Install app or Add to Home Screen option. The installed app checks for updates when opened online. Close and reopen it to use a new version.</p>
+`
+ }`,
+  );
+}
+function download() {
+  const csv = [
+    "Workplace,Year,Month,Girls,Boys,Total",
+    ...data.records.map((r) => {
+      let n = data.places[r.place].replaceAll('"', '""');
+      if (/^[=+@-]/.test(n)) n = "'" + n;
+      return [
+        '"' + n + '"',
+        r.year,
+        r.month,
+        r.girls,
+        r.boys,
+        r.girls + r.boys,
+      ].join(",");
+    }),
+  ].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }),
+  );
+  a.download = "little-tally" + (demo ? "-demo" : "") + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+main.addEventListener("change", (e) => {
+  if (e.target.matches("select")) {
+    filters[e.target.name] = e.target.value === "all" ? "all" : +e.target.value;
+    render();
+  }
+});
+function rollover() {
+  const date = current();
+  if (date.year !== now.year || date.month !== now.month) {
+    now = date;
+    render();
+  }
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("button[data-action]");
+  if (!el) return;
+  const a = el.dataset.action,
+    i = Number(el.dataset.index);
+  rollover();
+  switch (a) {
+    case "prev":
+    case "next":
+      return fitPage(el.closest(".pages"), a === "next" ? 1 : -1);
+    case "Tally":
+    case "Workplaces":
+    case "History":
+      return navigate(a);
+    case "girl":
+    case "boy":
+      return add(a);
+    case "undo":
+      return reverse();
+    case "grand":
+      filters = { place: "all", year: 0, month: 0 };
+      return navigate("History");
+    case "year":
+      filters = { place: data.active, year: now.year, month: 0 };
+      return navigate("History");
+    case "choose":
+      return modal("Count at", workplaces(true));
+    case "select":
+      if (save({ ...data, active: i })) navigate("Tally");
+      return;
+    case "new":
+      return placeForm();
+    case "rename":
+      return placeForm(i);
+    case "past":
+      return past();
+    case "edit":
+      return edit({ place: data.active, ...now });
+    case "record":
+      return edit(data.records[i]);
+    case "close":
+      return dialog.close();
+    case "fullscreen":
+      return toggleDisplay();
+    case "exit":
+      return confirmExit();
+    case "quit":
+      return quit();
+    case "settings":
+      return settings();
+    case "sample":
+      location.search = "?demo";
+      return;
+    case "real":
+      location.search = "";
+      return;
+    case "export":
+      return download();
+    case "install":
+      installPrompt
+        ?.prompt()
+        .catch(() =>
+          modal(
+            "Install Little Tally",
+            "<p>Use Install app or Add to Home Screen in your browser menu.</p>",
+          ),
+        );
+      installPrompt = null;
+      dialog.close();
+      return;
+  }
+});
+window.addEventListener("storage", (e) => {
+  if ((e.key === key || !e.key) && !dialog.open) {
+    read();
+    undo = [];
+    render();
+  }
+});
+read();
+render();
+document.addEventListener("visibilitychange", rollover);
+setInterval(rollover, 30000);
+if (
+  !preview &&
+  !portable &&
+  location.protocol !== "file:" &&
+  "serviceWorker" in navigator
+) {
+  navigator.serviceWorker
+    .register("./sw.js", { updateViaCache: "none" })
+    .then((reg) => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) check();
+      });
+    })
+    .catch(() => fail("Offline mode is unavailable. Reopen online to retry."));
+}

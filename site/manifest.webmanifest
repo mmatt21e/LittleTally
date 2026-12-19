@@ -1,0 +1,16 @@
+{
+  "name":"Little Tally",
+  "short_name":"Little Tally",
+  "description":"Count deliveries by workplace, year and month.",
+  "start_url":"./",
+  "id":"./",
+  "scope":"./",
+  "display":"fullscreen",
+  "background_color":"#fffbf5",
+  "theme_color":"#fffbf5",
+  "icons":[
+    {"src":"./icons/192.png","type":"image/png","sizes":"192x192"},
+    {"src":"./icons/512.png","type":"image/png","sizes":"512x512"},
+    {"src":"./icons/maskable.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+  ]
+}
