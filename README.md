@@ -10,7 +10,7 @@ Count deliveries by workplace, year and month. The app stores totals on your dev
 
 | Tally | History | Badges | Workplaces |
 | --- | --- | --- | --- |
-| ![December tally with Add twins](preview/Tally.png) | ![Delivery history by workplace, year and month](preview/History.png) | ![Milestone badges](preview/Badges.png) | ![Workplaces with all-time counts](preview/Workplaces.png) |
+| ![December tally with Add multiples](preview/Tally.png) | ![Delivery history by workplace, year and month](preview/History.png) | ![Milestone badges](preview/Badges.png) | ![Workplaces with all-time counts](preview/Workplaces.png) |
 
 ## Screen layout
 
@@ -25,18 +25,29 @@ Little Tally adapts to the visible Chrome window when you resize it or rotate yo
 ## Count deliveries
 
 1. Add a workplace using its name or a nickname. Verify the workplace at the top before tapping.
-2. Tap **Add girl** or **Add boy** once per baby. For twins, use **Add twins** and choose **Two girls**, **Girl and boy** or **Two boys**. This adds two babies and one twin pair. The phone’s local calendar determines the month.
-3. **Undo** reverses the most recent addition in this session, including both babies in a pair. **Edit** replaces the month’s totals for that workplace. If twins are already counted, enter their pair in the twin fields and leave the baby totals unchanged.
+2. Tap **Add girl** or **Add boy** once per baby. For a multiple birth, tap **Add multiples**, select **Twins**, **Triplets** or **Quadruplets**, then choose the number of girls and boys. For example, **2 girls + 1 boy** adds three babies and one triplet set. The phone’s calendar determines the month.
+3. **Undo** reverses the most recent addition in this session, including the whole set. **Edit** replaces the month’s totals for that workplace. If the babies are already counted, expand the appropriate group and enter the number of sets. Leave the baby totals unchanged. The combined sets must fit within the girls’ and boys’ totals.
 4. On Tally, **This year** shows the selected workplace’s yearly counts. **Grand total** includes every workplace and every year, with separate counts for girls and boys. Tap either row to open its breakdown in **History**. Changing History filters leaves the active tally workplace unchanged.
-5. Choose **Enter counts** in History to fill in earlier months. Tap a saved month to correct it. Setting all counts, including twin pairs, to zero removes the row.
+5. In **History**, tap the set count next to **Share** to see a breakdown for the selected workplace and period. Choose **Enter counts** to fill in earlier months. Tap a saved month to correct it. Setting all counts, including all sets, to zero removes the row.
 
 ## Badges and sharing
 
-Open **Badges** to see milestones for babies, twin pairs and active months across all workplaces. A month with at least one baby counts once, even across workplaces. The months can be nonconsecutive. Badges reflect current counts, including past entries, corrections, undo and restored history.
+Open **Badges** to explore six collections of nine illustrations each. A check mark means earned. Tap a locked badge to see its name and progress. [View all 54 illustrations](preview/BadgeCollection.png).
 
-Tap an earned badge to preview its card. **Share stats** shows all-time numbers. For a specific workplace, year or month, set the filters in **History** and tap **Share**. Choose a total, a breakdown, twin pairs, girls or boys. The preview omits workplace names. Consider whether small counts and time periods could identify anyone before you share.
+| Collection | Milestone targets |
+| --- | --- |
+| Babies | 1, 10, 25, 50, 100, 250, 500, 1,000, 2,500 |
+| Twins | 1, 5, 10, 25, 50, 100, 150, 200, 250 pairs |
+| Triplets | 1, 2, 3, 5, 10, 15, 20, 25, 50 sets |
+| Quadruplets | 1, 2, 3, 4, 5, 6, 8, 10, 15 sets |
+| Months | 1, 3, 6, 12, 24, 36, 60, 120, 240 active months |
+| Workplaces | 1, 2, 3, 4, 5, 7, 10, 15, 20 workplaces with recorded babies |
 
-Use **Share** on supported devices, **Save image** for a square PNG, or **Copy text**. The app never posts automatically. Demo cards are labeled. CSV exports include workplace names and twin counts and should stay private.
+Each calendar month with at least one baby counts once across workplaces. Months can be nonconsecutive. Empty workplaces don’t count. Badges reflect current counts, including past entries, corrections, undo and restored history.
+
+Tap an earned badge to preview its illustrated card. **Share stats** shows all-time numbers. For a specific workplace, year or month, set the filters in **History** and tap **Share**. Choose a total, a breakdown, girls, boys, twin pairs, triplet sets or quadruplet sets. The preview omits workplace names. Consider whether small counts and time periods could identify anyone, especially for rare deliveries.
+
+Use **Share** on supported devices, **Save image** for a square PNG, or **Copy text**. The app never posts automatically. Demo cards are labeled. CSV exports include workplace names and the breakdown of all multiples and should stay private.
 
 ## Keep your data
 
@@ -44,7 +55,7 @@ Aggregate counts, workplace labels and the selected workplace are saved locally.
 
 ### Optional Google Drive backup
 
-The web app reads earlier backups. Backups with twin pairs require the updated web app. On other devices, open **Settings → Check for updates** before restoring them.
+The web app reads earlier backups. Backups with triplets or quadruplets use a new format. The updated web app also reads older tallies with twins. On other devices, open **Settings → Check for updates** before restoring them.
 
 1. In the hosted web app, select **Settings → Connect Google Drive**. Choose a personal account and approve access to Little Tally’s hidden application folder. If the browser blocks the sign-in window, allow it and tap Connect again. The downloadable files and sample counts stay offline.
 2. Edits save locally immediately. After five seconds without another change, Little Tally backs up the current tally while open, online and authorized. Check the small badge on Settings or open Settings for the last confirmed backup. **Back up now** checks immediately. Unchanged data does not use another version.

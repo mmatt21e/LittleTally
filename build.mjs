@@ -82,6 +82,8 @@ if (!process.env.TALLY_OUT) {
     (_, path) => "url(" + embed(path) + ")",
   );
   const js =
+    read("site/badge-art.js") +
+    "\n" +
     read("site/milestones.js") +
     "\n" +
     read("site/app.js")
@@ -97,6 +99,7 @@ if (!process.env.TALLY_OUT) {
   const html = htmlSource
     .replace("<html ", "<html data-preview ")
     .replace(/<link .*?>/g, "")
+    .replace('<script src="./badge-art.js" defer></script>', "")
     .replace('<script src="./milestones.js" defer></script>', "")
     .replace(
       /<script src="\.\/(?:backup-store|drive-[\w-]+)\.js" defer><\/script>/g,

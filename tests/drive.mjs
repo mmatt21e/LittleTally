@@ -108,7 +108,11 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
         assert.equal(meta.appProperties.tally, "web-v1");
         assert.equal(
           snap.version,
-          snap.data.records.some((r) => r.twins) ? 2 : 1,
+          snap.data.records.some((r) => r.triplets || r.quads)
+            ? 3
+            : snap.data.records.some((r) => r.twins)
+              ? 2
+              : 1,
         );
         if (delayWrite) await delayWrite;
         return respond(metadata(add(snap.data)));
@@ -128,7 +132,11 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
       }
       assert.equal(u.searchParams.get("alt"), "media");
       return respond({
-        version: file.data.records.some((r) => r.twins) ? 2 : 1,
+        version: file.data.records.some((r) => r.triplets || r.quads)
+          ? 3
+          : file.data.records.some((r) => r.twins)
+            ? 2
+            : 1,
         data: file.data,
       });
     } catch (e) {
@@ -290,12 +298,26 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
   await status("synced");
   assert.equal(files.length, 10);
   await close();
-  await a("twins");
-  await a("gb");
+  await a("multiples");
+  await p.locator("[data-set=gb]").click();
   await a("settings");
   await d("backup");
   await status("synced");
   assert.deepEqual(files[0].data.records[0].twins, { gg: 0, gb: 1, bb: 0 });
+  await close();
+  for (const [i, type] of [
+    [1, "ggb"],
+    [2, "gbbb"],
+  ]) {
+    await a("multiples");
+    await p.locator(".group-tabs button").nth(i).click();
+    await p.locator("[data-set=" + type + "]").click();
+  }
+  await a("settings");
+  await d("backup");
+  await status("synced");
+  assert.equal(files[0].data.records[0].triplets.ggb, 1);
+  assert.equal(files[0].data.records[0].quads.gbbb, 1);
   await d("disconnect");
   await d("confirm-disconnect");
   assert.equal(await p.locator(".drive-badge").count(), 0);
@@ -309,8 +331,8 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
   await d("history");
   await d("preview");
   await d("restore");
-  assert.equal(await tally(), String(Number(local) + 5));
-  assert.match(await p.textContent('[data-action="twins"]'), /\(1\)/);
+  assert.equal(await tally(), String(Number(local) + 12));
+  assert.match(await p.textContent('[data-action="multiples"]'), /\(3\)/);
   await a("settings");
   await d("backup");
   await status("synced");

@@ -127,10 +127,11 @@
     heading.focus({ preventScroll: true });
   }
   function summary(data) {
-    const { girls, boys, total, pairs } = totals(data.records);
+    const c = totals(data.records);
+    const { girls, boys, total } = c;
     const n = data.places.length;
     return `<span class="drive-count">${total} total · ${n} workplace${n === 1 ? "" : "s"}</span>
-      <span class="drive-breakdown">${girls} girl${girls === 1 ? "" : "s"} · ${boys} boy${boys === 1 ? "" : "s"}${pairs ? " · " + pairLabel(pairs) : ""}</span>`;
+      <span class="drive-breakdown">${girls} girl${girls === 1 ? "" : "s"} · ${boys} boy${boys === 1 ? "" : "s"}${c.sets ? " · " + setLabel(c) : ""}</span>`;
   }
   function history(items) {
     const rows = items

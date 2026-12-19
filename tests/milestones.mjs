@@ -5,7 +5,7 @@ import { server } from "../serve.mjs";
 import { once } from "node:events";
 import { readFileSync, mkdirSync } from "node:fs";
 
-test("Twin entries, corrections, badges and private sharing in mobile Chrome", async (t) => {
+test("Multiple births, corrections, badges and private sharing in mobile Chrome", async (t) => {
   mkdirSync("test-results", { recursive: true });
   const http = server("site").listen(0, "127.0.0.1");
   t.after(() => http.close());
@@ -64,22 +64,29 @@ test("Twin entries, corrections, badges and private sharing in mobile Chrome", a
   const snap = (name) =>
     p.screenshot({ path: "test-results/" + name + ".png" });
   await place("Private North");
-  await click("twins");
+  const addSet = async (type) => {
+    await click("multiples");
+    await p
+      .locator(".group-tabs button")
+      .nth(type.length - 2)
+      .click();
+    await p.locator("[data-set=" + type + "]").click();
+  };
+  await click("multiples");
   await snap("twins");
-  await click("gb");
+  await p.locator("[data-set=gb]").click();
   await total(2);
   assert.match(await p.textContent("#toast"), /badge/);
   await click("undo");
   await total(0);
   await click("Badges");
-  assert.equal(await p.locator(".medals button:has(svg)").count(), 0);
+  assert.equal(await p.locator(".medals button.earned").count(), 0);
   await badge(0).click();
   assert.equal(await p.locator("#send-card").count(), 0);
   await click("close");
   await click("Tally");
   for (const type of ["gg", "bb", "gb"]) {
-    await click("twins");
-    await click(type);
+    await addSet(type);
   }
   await click("girl");
   await total(7);
@@ -156,5 +163,75 @@ test("Twin entries, corrections, badges and private sharing in mobile Chrome", a
   await click("Badges");
   await group(0);
   assert.match(await badge(1).getAttribute("aria-label"), /locked/);
+  await group(5);
+  assert.equal(await p.textContent(".progress strong"), "2 workplaces");
+  await click("Tally");
+  for (const type of [
+    "ggg",
+    "ggb",
+    "gbb",
+    "bbb",
+    "gggg",
+    "gggb",
+    "ggbb",
+    "gbbb",
+    "bbbb",
+  ]) {
+    await addSet(type);
+    await total(3 + type.length);
+    assert.equal(
+      await p.textContent(".g .number"),
+      String(type.split("g").length - 1),
+    );
+    assert.equal(
+      await p.textContent(".b .number"),
+      String(3 + type.split("b").length - 1),
+    );
+    await click("undo");
+    await total(3);
+  }
+  await addSet("ggb");
+  await addSet("ggbb");
+  await p.reload();
+  await total(10);
+  await click("edit");
+  await p.fill("[name=girls]", "3");
+  await save();
+  assert.match(await p.textContent("#problem"), /at least 4 girls and 3 boys/);
+  await p.fill("[name=girls]", "4");
+  await p.locator(".set-editor summary").nth(2).click();
+  await p.fill("[name=ggbb]", "0");
+  await p.fill("[name=gbbb]", "1");
+  await save();
+  await total(10);
+  await click("grand");
+  await click("sets");
+  assert.match(await p.textContent("#details"), /1 girl \+ 3 boys/);
+  await click("close");
+  await click("Badges");
+  for (const [track, label] of [
+    [3, "triplet"],
+    [4, "quadruplet"],
+  ]) {
+    await group(track);
+    assert.equal(
+      await p.textContent(".progress strong"),
+      "1 " + label + " set",
+    );
+    await badge(0).click();
+    await p.locator("#save-card:enabled").waitFor();
+    await p.click("#copy-card");
+    assert.ok((await output()).includes("1 " + label + " set"));
+    assert.doesNotMatch(
+      await output(),
+      /North|South|Private|Secret|girls|boys/,
+    );
+    await click("close");
+  }
+  await click("Workplaces");
+  await place("Empty");
+  await click("Badges");
+  await group(5);
+  assert.equal(await p.textContent(".progress strong"), "2 workplaces");
   assert.deepEqual(errors, []);
 });

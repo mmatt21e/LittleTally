@@ -1,29 +1,55 @@
 "use strict";
 const milestones = (() => {
   const tracks = [
-    { label: "Babies", goals: [1, 10, 25, 50, 100, 250, 500, 1000, 2500] },
-    { label: "Twin pairs", goals: [1, 5, 10, 25, 50, 100, 150, 200, 250] },
-    { label: "Months", goals: [1, 3, 6, 12, 24, 36, 60, 120, 240] },
+    {
+      label: "Babies",
+      unit: "baby",
+      plural: "babies",
+      goals: [1, 10, 25, 50, 100, 250, 500, 1000, 2500],
+      hint: "Every baby across all workplaces counts toward this badge.",
+    },
+    {
+      label: "Twins",
+      unit: "twin pair",
+      goals: [1, 5, 10, 25, 50, 100, 150, 200, 250],
+    },
+    {
+      label: "Months",
+      unit: "active month",
+      goals: [1, 3, 6, 12, 24, 36, 60, 120, 240],
+      hint: "Each calendar month with at least one baby counts once across all workplaces. Months needn’t be consecutive.",
+    },
+    {
+      label: "Triplets",
+      unit: "triplet set",
+      goals: [1, 2, 3, 5, 10, 15, 20, 25, 50],
+    },
+    {
+      label: "Quadruplets",
+      unit: "quadruplet set",
+      goals: [1, 2, 3, 4, 5, 6, 8, 10, 15],
+    },
+    {
+      label: "Workplaces",
+      unit: "workplace",
+      goals: [1, 2, 3, 4, 5, 7, 10, 15, 20],
+      hint: "Each workplace with at least one baby counted earns credit once. Empty workplaces don’t count.",
+    },
   ];
   const format = (n) => n.toLocaleString("en-US");
-  const caption = (track, n) =>
-    track === 0
-      ? n === 1
-        ? "baby"
-        : "babies"
-      : track === 1
-        ? n === 1
-          ? "twin pair"
-          : "twin pairs"
-        : n === 1
-          ? "active month"
-          : "active months";
+  function caption(track, n) {
+    const { unit, plural } = tracks[track];
+    return n === 1 ? unit : plural || unit + "s";
+  }
   function counts() {
-    const { total, pairs } = totals(data.records);
+    const { total, counts } = totals(data.records);
     return [
       total,
-      pairs,
+      counts[0],
       new Set(data.records.map((r) => r.year * 12 + r.month)).size,
+      counts[1],
+      counts[2],
+      new Set(data.records.map((r) => r.place)).size,
     ];
   }
   function earned() {
@@ -35,14 +61,17 @@ const milestones = (() => {
   let selected = 0;
   function notify(before, message) {
     const after = earned();
-    const unlocked = after.findIndex((n, i) => n > before[i]);
+    const unlocked = [4, 3, 1, 0, 5, 2].find((i) => after[i] > before[i]) ?? -1;
     if (unlocked !== -1) {
       selected = unlocked;
-      toast("New badge! · " + message + " · View in Badges");
+      toast(message + " · New badge! View in Badges");
+      document
+        .querySelector('[data-action="Badges"] span')
+        ?.classList.add("new-badge");
     } else toast(message);
   }
 
-  // Each medal is self-contained so it also renders offline on the share canvas.
+  // Backgrounds for share previews and downloadable cards.
   const colors = [
     ["#ad385d", "#f99f9d", "#fff1e7"],
     ["#266e6a", "#81cfb2", "#e3fff1"],
@@ -54,41 +83,6 @@ const milestones = (() => {
     ["#784298", "#c794e4", "#fff1fb"],
     ["#984721", "#efaa46", "#fff4cf"],
   ];
-  function emblem(track, index, value, locked = false) {
-    const [ink, mid, paper] = locked
-      ? ["#78717c", "#c8c0c8", "#f7f3ef"]
-      : colors[index];
-    const gold = locked ? "#dcd5d4" : "#ffda87";
-    const heart = '<path d="M0 6C-17-4-5-11 0-5C5-11 17-4 0 6"/>';
-    const symbol = [
-      heart,
-      '<g transform="translate(-6) scale(.72)">' +
-        heart +
-        '</g><g transform="translate(6) scale(.72)">' +
-        heart +
-        "</g>",
-      '<path d="M0-9 2.6-3 9-2 4 2 5 8 0 5-5 8-4 2-9-2-2.6-3Z"/>',
-    ][track];
-    const repeat = (n, fn) =>
-      Array.from({ length: n }, (_, i) => fn(i)).join("");
-    const text = format(value);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 132" width="600" height="660">
-      <defs><linearGradient id="enamel" x1=".15" y1="0" x2=".7" y2="1"><stop stop-color="${mid}"/><stop offset="1" stop-color="${ink}"/></linearGradient></defs>
-      <g stroke="${ink}" stroke-width="1.6" stroke-linejoin="round">
-        <path fill="${mid}" d="M35 73 14 123 35 117 45 131 60 90 75 131 85 117 106 123 85 73Z"/>
-        <path fill="${ink}" d="M40 83 26 119 35 116 49 87 71 87 85 116 94 119 80 83Z"/>
-      </g>
-      <g transform="translate(60 55)">
-        <g fill="${ink}">${repeat(16, (i) => `<circle transform="rotate(${i * 22.5})" cy="-44" r="11"/>`)}</g>
-        <circle r="50" fill="url(#enamel)"/>
-        <circle r="45" fill="none" stroke="${gold}" stroke-width="3" stroke-dasharray="1 4.89" stroke-linecap="round"/>
-        <circle r="40" fill="${paper}" stroke="${ink}" stroke-width="2"/>
-        <g fill="${ink}" transform="translate(0 -24)">${symbol}</g>
-        <text y="10" text-anchor="middle" fill="${ink}" font-family="Georgia,serif" font-size="${[0, 39, 35, 30, 25, 23][text.length] || Math.min(21, 115 / text.length)}" font-weight="bold">${text}</text>
-        ${[-1, 1].map((sign) => `<g transform="scale(${sign} 1)" fill="${ink}"><path d="M3 29Q20 26 29 14Q24 26 3 30"/><path d="M9 28Q7 19 4 20Q1 24 9 28M17 25Q16 16 12 17Q10 21 17 25M23 22Q26 15 23 14Q19 16 23 22M13 28Q21 35 24 28Q21 24 13 28"/></g>`).join("")}
-      </g></svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
   function gallery() {
     const value = counts()[selected],
       { goals } = tracks[selected];
@@ -96,34 +90,40 @@ const milestones = (() => {
       next = goals[n];
     return `<div class="row"><h2>Milestones</h2><button class="link" data-action="share" ${data.records.length ? "" : "disabled"}>${icon("share")}Share stats</button></div>
     <div class="tracks">${tracks.map(({ label }, i) => `<button data-action="category" data-index="${i}" aria-pressed="${i === selected}">${label}</button>`).join("")}</div>
+    <select id="collection" aria-label="Badge collection">${options(
+      tracks.map(({ label }, i) => [i, label]),
+      selected,
+    )}</select>
     <section class="progress"><div class="row"><strong>${format(value)} ${caption(selected, value)}</strong><span>${n} of ${goals.length} earned</span></div>
       <div class="bar"><i style="width:${next ? (100 * value) / next : 100}%"></i></div>
       <p>${next ? `Next badge at ${format(next)} · ${format(next - value)} to go` : "You’ve earned every badge in this set!"}</p></section>
     <div class="medals">${goals
-      .map(
-        (
-          goal,
-          i,
-        ) => `<button data-action="medal" data-index="${i}" aria-label="${format(goal)} ${caption(selected, goal)}, ${i < n ? "earned, preview and share" : "locked"}">
-      <img alt="" src="${emblem(selected, i, goal, i >= n)}">
-      <span>${i < n ? icon("check") + "Earned" : format(goal) + " goal"}</span></button>`,
-      )
+      .map((goal, i) => {
+        const art = badgeArt[selected][i];
+        return `<button data-action="medal" data-index="${i}" class="${i < n ? "earned" : "locked"}" aria-label="${format(goal)} ${caption(selected, goal)}, ${i < n ? "earned, preview and share" : "locked"}, ${art.name}">
+      <img alt="" src="${art.src}"><span>${i < n ? icon("check") : icon("lock")}${format(goal)}</span></button>`;
+      })
       .join("")}</div>`;
   }
   function category(i) {
     selected = i;
     render();
-    main.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    const select = $("#collection");
+    (select.offsetHeight
+      ? select
+      : main.querySelector('[aria-pressed="true"]')
+    ).focus({ preventScroll: true });
   }
   function medal(i) {
     const goal = tracks[selected].goals[i],
       value = counts()[selected];
-    const label = caption(selected, goal);
+    const label = caption(selected, goal),
+      art = badgeArt[selected][i];
     if (value < goal) {
       modal(
-        "Badge goal",
-        `<div class="goal"><img alt="" src="${emblem(selected, i, goal, true)}"><h3>${format(goal)} ${label}</h3><p>${format(value)} of ${format(goal)} so far</p>
-       <p class="hint">${["Every baby across all workplaces counts toward this badge.", "Each set of twins counts as one pair. Use Add twins or mark existing pairs in Edit counts.", "Each calendar month with at least one baby counts once across all workplaces. Months needn’t be consecutive."][selected]}</p></div>`,
+        art.name,
+        `<div class="goal"><img alt="" src="${art.src}"><h3>${format(goal)} ${label}</h3><p>${format(value)} of ${format(goal)} so far</p>
+      <p class="hint">${tracks[selected].hint || "Each set counts once. Use Add multiples or mark previously counted babies in Edit counts."}</p></div>`,
       );
       return;
     }
@@ -132,9 +132,9 @@ const milestones = (() => {
       label,
       track: selected,
       index: i,
-      heading: "Milestone reached",
-      detail: "",
-      text: `I reached a milestone of ${format(goal)} ${label}!`,
+      heading: art.name,
+      detail: "Milestone reached",
+      text: `I reached a milestone of ${format(goal)} ${label}! · ${art.name}`,
     }));
   }
   function stats(filter) {
@@ -155,9 +155,11 @@ const milestones = (() => {
         caption(0, c.total),
         `${format(c.girls)} ${c.girls === 1 ? "girl" : "girls"} · ${format(c.boys)} ${c.boys === 1 ? "boy" : "boys"}`,
       ],
-      ["Twin pairs", c.pairs, caption(1, c.pairs)],
+      ["Twin pairs", c.counts[0], caption(1, c.counts[0])],
       ["Girls only", c.girls, c.girls === 1 ? "girl" : "girls"],
       ["Boys only", c.boys, c.boys === 1 ? "boy" : "boys"],
+      ["Triplet sets", c.counts[1], caption(3, c.counts[1])],
+      ["Quadruplet sets", c.counts[2], caption(4, c.counts[2])],
     ];
     showCard(
       "Share stats",
@@ -168,8 +170,8 @@ const milestones = (() => {
           label,
           detail,
           heading,
-          track: i === 2 ? 1 : 0,
-          index: [2, 2, 1, 0, 4][i],
+          track: [0, 0, 1, 0, 0, 3, 4][i],
+          index: [2, 2, 0, 0, 4, 0, 0][i],
           text: `${heading} · ${format(value)} ${label}${detail ? " · " + detail : ""}`,
         };
       },
@@ -180,7 +182,7 @@ const milestones = (() => {
   async function drawCard(canvas, card) {
     const { value, track, index, label, heading, detail } = card;
     const img = new Image();
-    img.src = emblem(track, index, value);
+    img.src = badgeArt[track][index].src;
     await Promise.all([img.decode(), document.fonts.ready]);
     const ctx = canvas.getContext("2d");
     const [ink, mid, paper] = colors[index];
@@ -217,7 +219,7 @@ const milestones = (() => {
       ctx.fill();
     }
     line(heading, 148, "650 50px DM, sans-serif");
-    ctx.drawImage(img, 310, 185, 460, 506);
+    ctx.drawImage(img, 282, 168, 516, 516);
     line(
       format(value) + " " + label,
       788,
@@ -245,7 +247,7 @@ const milestones = (() => {
           : ""
       }
       <div class="card-preview"></div>
-      <p class="hint">Workplace names are hidden. Check the details before sharing.</p>
+      <p class="hint">Workplace names are hidden. Small counts and dates could still identify someone.</p>
       <button class="primary" type="button" id="send-card">${icon("share")}Share</button>
       <div class="pair"><button type="button" class="secondary" id="save-card">Save image</button><button type="button" class="secondary" id="copy-card">Copy text</button></div>
       <p role="status" class="hint"></p></div>`,

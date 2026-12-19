@@ -33,6 +33,57 @@ try {
   assert.equal(await page.textContent(".total"), "35");
   await page.setViewportSize({ width: 320, height: 640 });
   await page.screenshot({ path: "test-results/small.png" });
+  await page.setViewportSize({ width: 900, height: 1600 });
+  await page.click("[data-action=Badges]");
+  const collections = [];
+  for (const tab of await page.locator("[data-action=category]").all()) {
+    const label = await tab.textContent();
+    await tab.click();
+    const icons = await page.locator(".medals button").evaluateAll((buttons) =>
+      buttons.map((b) => ({
+        src: b.querySelector("img").src,
+        number: b.textContent.trim(),
+        name: b.getAttribute("aria-label").split(", ").at(-1),
+      })),
+    );
+    collections.push({ label, icons });
+  }
+  const art = collections.flatMap((c) => c.icons.map((i) => i.src));
+  assert.equal(new Set(art).size, 54);
+  await page.evaluate(async (collections) => {
+    const style = document.createElement("style");
+    style.textContent =
+      "body{padding:30px 32px;background:#fffbf5;text-align:center}article{display:grid;grid-template-columns:1fr 1fr;gap:18px}section{display:grid;grid-template-columns:repeat(3,1fr);padding:15px 6px 20px;background:white;border:1px solid #eadfdb;border-radius:24px;row-gap:14px}h2{margin-bottom:24px}h3{grid-column:1/-1;color:#64478c}article img{display:block;width:89px;height:89px;margin:auto}article b,article small{display:block;font-size:14px}article small{color:#64478c;font-size:13px}";
+    document.head.append(style);
+    document.body.innerHTML =
+      "<h2>Little Tally · Milestone collection</h2><article>" +
+      collections
+        .map(
+          (c) =>
+            "<section><h3>" +
+            c.label +
+            "</h3>" +
+            c.icons
+              .map(
+                (i) =>
+                  '<div><img src="' +
+                  i.src +
+                  '"><b>' +
+                  i.name +
+                  "</b><small>" +
+                  i.number +
+                  "</small></div>",
+              )
+              .join("") +
+            "</section>",
+        )
+        .join("") +
+      "</article>";
+    await Promise.all([...document.images].map((i) => i.decode()));
+  }, collections);
+  await page
+    .locator("body")
+    .screenshot({ path: "preview/BadgeCollection.png" });
 } finally {
   await chrome.close();
 }

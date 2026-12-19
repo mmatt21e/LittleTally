@@ -82,6 +82,90 @@ test("twin composition changes participate in Drive conflict detection", () => {
   );
 });
 
+const triplets = { ggg: 0, ggb: 1, gbb: 0, bbb: 0 };
+const quads = { gggg: 0, gggb: 0, ggbb: 0, gbbb: 1, bbbb: 0 };
+const withGroups = (groups) => ({
+  ...local,
+  records: [{ ...row, girls: 4, boys: 5, ...groups }, local.records[1]],
+});
+
+test("version 3 round-trips triplets and quads independently and alongside twins", () => {
+  for (const counts of [
+    { triplets },
+    { quads },
+    { twins: { gg: 0, gb: 1, bb: 0 }, triplets, quads },
+  ]) {
+    const data = withGroups(counts);
+    const before = structuredClone(data);
+    const text = encode(data);
+    assert.deepEqual(decode(text), { version: 3, data: before });
+    assert.equal(encode(decode(text).data), text);
+    const copy = validate(data);
+    for (const key of Object.keys(counts))
+      assert.notEqual(copy.records[0][key], counts[key]);
+    assert.deepEqual(data, before);
+    for (const version of [1, 2, 4, "3"])
+      assert.throws(() => decode(JSON.stringify({ version, data })));
+  }
+});
+
+test("all-zero group fields normalize away and cannot bypass legacy version limits", () => {
+  const zero = {
+    triplets: { ...triplets, ggb: 0 },
+    quads: { ...quads, gbbb: 0 },
+  };
+  for (const [version, counts] of [
+    [1, {}],
+    [2, { twins: { gg: 0, gb: 1, bb: 0 } }],
+  ]) {
+    const data = withGroups({ ...counts, ...zero });
+    const remote = withGroups(counts);
+    assert.deepEqual(decode(encode(data)), { version, data: remote });
+    assert.equal(chooseBackup({ local: data, remote }), "same");
+    assert.throws(() => decode(JSON.stringify({ version, data })));
+    assert.throws(() => decode(JSON.stringify({ version: 3, data })));
+  }
+});
+
+test("groups jointly fit each monthly total and require exact integer fields", () => {
+  for (const counts of [
+    { triplets, quads, girls: 2 },
+    { triplets, quads, boys: 3 },
+    { triplets, quads, twins: { gg: 1, gb: 0, bb: 0 } },
+    { triplets, quads, twins: { gg: 0, gb: 0, bb: 1 } },
+    { triplets: null },
+    { triplets: { ggg: 0, ggb: 1, gbb: 0 } },
+    { triplets: { ...triplets, ggb: 0.5 } },
+    { triplets: { ...triplets, bbb: -1 } },
+    { quads: { ...quads, other: 0 } },
+    { quads: { ...quads, gbbb: "1" } },
+    { quads: { ...quads, ggbb: true } },
+    { quads: [] },
+  ]) {
+    const data = withGroups(counts);
+    assert.throws(() => encode(data));
+    assert.throws(() => decode(JSON.stringify({ version: 3, data })));
+  }
+});
+
+test("triplet and quad changes trigger conflict checks regardless of property order", () => {
+  const here = withGroups({ triplets, quads });
+  const reordered = withGroups({
+    quads: { bbbb: 0, gbbb: 1, ggbb: 0, gggb: 0, gggg: 0 },
+    triplets: { bbb: 0, gbb: 0, ggb: 1, ggg: 0 },
+  });
+  assert.equal(chooseBackup({ local: here, remote: reordered }), "same");
+  for (const remote of [
+    withGroups({ triplets }),
+    withGroups({ quads }),
+    withGroups({ triplets: { ...triplets, ggb: 0, gbb: 1 }, quads }),
+    withGroups({ triplets, quads: { ...quads, gbbb: 0, ggbb: 1 } }),
+  ]) {
+    assert.equal(chooseBackup({ local: here, remote }), "conflict");
+    assert.equal(chooseBackup({ local: here, remote, base: true }), "upload");
+  }
+});
+
 test("only accepts well-formed versioned backups without extra fields", () => {
   for (const file of [
     null,

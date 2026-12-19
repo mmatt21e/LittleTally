@@ -24,7 +24,13 @@
   const integer = (value, min, max) =>
     Number.isInteger(value) && value >= min && value <= max;
 
-  function validate(data, version) {
+  const groups = [
+    { name: "twins", since: 2, keys: ["gg", "gb", "bb"] },
+    { name: "triplets", since: 3, keys: ["ggg", "ggb", "gbb", "bbb"] },
+    { name: "quads", since: 3, keys: ["gggg", "gggb", "ggbb", "gbbb", "bbbb"] },
+  ];
+
+  function validate(data, version = 3) {
     fields(data, ["active", "places", "records"]);
     const { active } = data;
     requireValid(Array.isArray(data.places) && Array.isArray(data.records));
@@ -53,9 +59,11 @@
     const months = new Set();
     const keys = ["place", "year", "month", "girls", "boys"];
     for (const row of data.records) {
-      const hasTwins =
-        version !== 1 && row != null && Object.hasOwn(row, "twins");
-      fields(row, hasTwins ? [...keys, "twins"] : keys);
+      requireValid(row != null);
+      const present = groups.filter(
+        ({ name, since }) => version >= since && Object.hasOwn(row, name),
+      );
+      fields(row, [...keys, ...present.map(({ name }) => name)]);
       const { place, year, month, girls, boys } = row;
       requireValid(
         integer(place, 0, places.length - 1) &&
@@ -69,24 +77,35 @@
       requireValid(!months.has(key));
       months.add(key);
       const record = { place, year, month, girls, boys };
-      if (hasTwins) {
-        fields(row.twins, ["gg", "gb", "bb"]);
-        const { gg, gb, bb } = row.twins;
-        // A pair describes two babies already included in this month's counts.
-        requireValid(
-          [gg, gb, bb].every((n) => Number.isInteger(n) && n >= 0) &&
-            2 * gg + gb <= girls &&
-            2 * bb + gb <= boys,
-        );
-        if (gg + gb + bb > 0) record.twins = { gg, gb, bb };
+      // All sets describe babies already counted in the same monthly totals.
+      let groupedGirls = 0,
+        groupedBoys = 0;
+      for (const { name, keys } of present) {
+        fields(row[name], keys);
+        const counts = {};
+        let sets = 0;
+        for (const key of keys) {
+          const count = row[name][key];
+          requireValid(integer(count, 0, 9999));
+          counts[key] = count;
+          sets += count;
+          const girlsPerSet = key.replaceAll("b", "").length;
+          groupedGirls += girlsPerSet * count;
+          groupedBoys += (key.length - girlsPerSet) * count;
+        }
+        if (sets) record[name] = counts;
       }
+      requireValid(groupedGirls <= girls && groupedBoys <= boys);
       records.push(record);
     }
     return { active, places, records };
   }
 
-  // Keep snapshots without twin counts compatible with the original app.
-  const versionFor = (data) => (data.records.some((row) => row.twins) ? 2 : 1);
+  // Use the earliest format that can represent the normalized snapshot.
+  function versionFor(data) {
+    if (data.records.some((row) => row.triplets || row.quads)) return 3;
+    return data.records.some((row) => row.twins) ? 2 : 1;
+  }
 
   function encode(data) {
     const snapshot = validate(data);
@@ -109,6 +128,7 @@
       throw new Error("Cannot read this Little Tally backup.");
     }
     fields(file, ["version", "data"]);
+    requireValid(integer(file.version, 1, 3));
     const data = validate(file.data, file.version);
     requireValid(file.version === versionFor(data));
     return { version: file.version, data };

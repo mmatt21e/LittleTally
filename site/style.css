@@ -1403,25 +1403,25 @@ dialog.paused {
   }
 }
 
-/* Twin counts and milestone collection */
-.twins-options,
+/* Multiple births and milestone collections */
+.set-options,
 .share-panel,
 .goal {
   display: grid;
   gap: 12px;
   min-width: 0;
 }
-.twins-options button {
+.set-options button {
   justify-content: flex-start;
   padding-inline: 18px;
 }
-.twins-options svg {
+.set-options svg {
   margin-left: auto;
 }
-.twins-options i {
+.set-options i {
   margin: 0;
 }
-.twins-fields,
+.set-fields,
 .tracks,
 .medals {
   display: grid;
@@ -1436,9 +1436,10 @@ dialog.paused {
   gap: 4px;
   white-space: nowrap;
 }
-.actions [data-action="twins"] {
+.actions [data-action="multiples"] {
   color: var(--purple);
 }
+.history-sets,
 .history-share {
   min-height: 40px;
   margin-block: -11px;
@@ -1521,7 +1522,7 @@ dialog.paused {
   border: 1px solid var(--line);
   border-radius: 18px;
 }
-.medals button:has(svg) {
+.medals .earned {
   background: white;
   color: var(--purple);
 }
@@ -1563,7 +1564,7 @@ dialog.paused {
 }
 @container (width < 335px) {
   .actions button,
-  .twins-fields label,
+  .set-fields label,
   .tracks button {
     font-size: 12px;
   }
@@ -1684,5 +1685,216 @@ dialog.paused {
   .actions [data-action="edit"] svg,
   .actions [data-action="undo"] svg {
     display: none;
+  }
+}
+
+.set-options {
+  gap: 8px;
+}
+.set-options button {
+  gap: 5px;
+}
+.set-options i:last-of-type {
+  margin-right: 6px;
+}
+.group-tabs {
+  grid-template-columns: 0.85fr 1fr 1.35fr;
+}
+.group-tabs button {
+  font-size: clamp(12px, 3.3vw, 14px);
+}
+#set-edit {
+  min-height: 32px;
+  text-decoration: underline;
+}
+.set-list {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.set-list p {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.set-editor details {
+  border-top: 1px solid var(--line);
+}
+.set-editor summary {
+  padding: 10px 0;
+  color: var(--purple);
+  font-weight: 700;
+  cursor: pointer;
+}
+.set-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-bottom: 12px;
+}
+.set-fields label {
+  font-size: 13px;
+}
+.set-fields input {
+  height: 44px;
+  min-height: 44px;
+  margin-top: 3px;
+}
+.history-sets {
+  gap: 0;
+  font-size: 13px;
+}
+.history-sets svg {
+  width: 14px;
+}
+#collection {
+  display: none;
+  margin: 0;
+}
+.medals .locked img {
+  filter: saturate(0.38);
+  opacity: 0.77;
+}
+.medals .locked svg {
+  stroke-width: 2;
+}
+.medals .earned img {
+  filter: drop-shadow(0 3px 1px #40254215);
+}
+.medals span {
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+.medals .earned span {
+  background: #f2ebfc;
+  border-radius: 20px;
+  padding: 1px 9px;
+}
+.badges .tracks button {
+  font-size: clamp(12px, 3.45vw, 14px);
+}
+.new-badge {
+  position: relative;
+}
+.new-badge::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pink);
+  border: 2px solid var(--paper);
+}
+@container (height < 620px) {
+  .badges .tracks {
+    display: none;
+  }
+  #collection {
+    display: block;
+    height: 40px;
+    min-height: 40px;
+    padding: 4px 10px;
+  }
+  .medals span {
+    font-size: 12px;
+  }
+}
+@media (min-width: 480px) and (max-height: 620px) {
+  .badges .tracks {
+    display: none;
+  }
+  #collection {
+    display: block;
+    height: 40px;
+    min-height: 40px;
+    padding: 4px 10px;
+  }
+  .history-sets {
+    font-size: 11px;
+  }
+}
+@container (height < 490px) {
+  .medals .earned span {
+    padding: 0 4px;
+  }
+  .medals span {
+    font-size: 11px;
+  }
+}
+@container (width < 325px) {
+  .actions button {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .actions [data-action="edit"] svg,
+  .actions [data-action="undo"] svg {
+    display: none;
+  }
+  .history-sets {
+    font-size: 11px;
+  }
+}
+@media (min-width: 480px) and (max-width: 600px) and (max-height: 620px) {
+  .actions [data-action="multiples"] svg {
+    display: none;
+  }
+}
+
+.set-at {
+  display: flex;
+  white-space: nowrap;
+  gap: 5px;
+}
+.set-editor summary {
+  user-select: none;
+}
+@media (max-height: 720px) {
+  #details:has(.set-options) {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .set-options {
+    gap: 5px;
+  }
+  .set-options button {
+    min-height: 44px;
+  }
+  .badges .progress {
+    padding: 0;
+  }
+  .medals button {
+    padding: 4px 2px;
+    gap: 2px;
+  }
+}
+@media (max-height: 560px) {
+  #details:has(.set-options) {
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .set-options button {
+    font-size: 14px;
+  }
+  .set-options {
+    gap: 3px;
+  }
+  .set-options p {
+    display: none;
+  }
+  .group-tabs button {
+    min-height: 36px;
+  }
+}
+@media (max-width: 479px) and (max-height: 490px) {
+  .medals button {
+    flex-direction: column;
+    gap: 0;
+    padding: 1px;
+  }
+  .medals img {
+    height: 0;
+  }
+  .medals span svg {
+    display: block;
+    width: 12px;
+    height: 12px;
   }
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-preview data-version="1.0.0" data-build="ece6823abb295b76" lang="en">
+<html data-preview data-version="1.0.0" data-build="a4fe2065fc773b6a" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Little Tally">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Little Tally</title>
+
 
 
 
@@ -1423,25 +1424,25 @@ dialog.paused {
   }
 }
 
-/* Twin counts and milestone collection */
-.twins-options,
+/* Multiple births and milestone collections */
+.set-options,
 .share-panel,
 .goal {
   display: grid;
   gap: 12px;
   min-width: 0;
 }
-.twins-options button {
+.set-options button {
   justify-content: flex-start;
   padding-inline: 18px;
 }
-.twins-options svg {
+.set-options svg {
   margin-left: auto;
 }
-.twins-options i {
+.set-options i {
   margin: 0;
 }
-.twins-fields,
+.set-fields,
 .tracks,
 .medals {
   display: grid;
@@ -1456,9 +1457,10 @@ dialog.paused {
   gap: 4px;
   white-space: nowrap;
 }
-.actions [data-action="twins"] {
+.actions [data-action="multiples"] {
   color: var(--purple);
 }
+.history-sets,
 .history-share {
   min-height: 40px;
   margin-block: -11px;
@@ -1541,7 +1543,7 @@ dialog.paused {
   border: 1px solid var(--line);
   border-radius: 18px;
 }
-.medals button:has(svg) {
+.medals .earned {
   background: white;
   color: var(--purple);
 }
@@ -1583,7 +1585,7 @@ dialog.paused {
 }
 @container (width < 335px) {
   .actions button,
-  .twins-fields label,
+  .set-fields label,
   .tracks button {
     font-size: 12px;
   }
@@ -1706,6 +1708,217 @@ dialog.paused {
     display: none;
   }
 }
+
+.set-options {
+  gap: 8px;
+}
+.set-options button {
+  gap: 5px;
+}
+.set-options i:last-of-type {
+  margin-right: 6px;
+}
+.group-tabs {
+  grid-template-columns: 0.85fr 1fr 1.35fr;
+}
+.group-tabs button {
+  font-size: clamp(12px, 3.3vw, 14px);
+}
+#set-edit {
+  min-height: 32px;
+  text-decoration: underline;
+}
+.set-list {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.set-list p {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.set-editor details {
+  border-top: 1px solid var(--line);
+}
+.set-editor summary {
+  padding: 10px 0;
+  color: var(--purple);
+  font-weight: 700;
+  cursor: pointer;
+}
+.set-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-bottom: 12px;
+}
+.set-fields label {
+  font-size: 13px;
+}
+.set-fields input {
+  height: 44px;
+  min-height: 44px;
+  margin-top: 3px;
+}
+.history-sets {
+  gap: 0;
+  font-size: 13px;
+}
+.history-sets svg {
+  width: 14px;
+}
+#collection {
+  display: none;
+  margin: 0;
+}
+.medals .locked img {
+  filter: saturate(0.38);
+  opacity: 0.77;
+}
+.medals .locked svg {
+  stroke-width: 2;
+}
+.medals .earned img {
+  filter: drop-shadow(0 3px 1px #40254215);
+}
+.medals span {
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+.medals .earned span {
+  background: #f2ebfc;
+  border-radius: 20px;
+  padding: 1px 9px;
+}
+.badges .tracks button {
+  font-size: clamp(12px, 3.45vw, 14px);
+}
+.new-badge {
+  position: relative;
+}
+.new-badge::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pink);
+  border: 2px solid var(--paper);
+}
+@container (height < 620px) {
+  .badges .tracks {
+    display: none;
+  }
+  #collection {
+    display: block;
+    height: 40px;
+    min-height: 40px;
+    padding: 4px 10px;
+  }
+  .medals span {
+    font-size: 12px;
+  }
+}
+@media (min-width: 480px) and (max-height: 620px) {
+  .badges .tracks {
+    display: none;
+  }
+  #collection {
+    display: block;
+    height: 40px;
+    min-height: 40px;
+    padding: 4px 10px;
+  }
+  .history-sets {
+    font-size: 11px;
+  }
+}
+@container (height < 490px) {
+  .medals .earned span {
+    padding: 0 4px;
+  }
+  .medals span {
+    font-size: 11px;
+  }
+}
+@container (width < 325px) {
+  .actions button {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .actions [data-action="edit"] svg,
+  .actions [data-action="undo"] svg {
+    display: none;
+  }
+  .history-sets {
+    font-size: 11px;
+  }
+}
+@media (min-width: 480px) and (max-width: 600px) and (max-height: 620px) {
+  .actions [data-action="multiples"] svg {
+    display: none;
+  }
+}
+
+.set-at {
+  display: flex;
+  white-space: nowrap;
+  gap: 5px;
+}
+.set-editor summary {
+  user-select: none;
+}
+@media (max-height: 720px) {
+  #details:has(.set-options) {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .set-options {
+    gap: 5px;
+  }
+  .set-options button {
+    min-height: 44px;
+  }
+  .badges .progress {
+    padding: 0;
+  }
+  .medals button {
+    padding: 4px 2px;
+    gap: 2px;
+  }
+}
+@media (max-height: 560px) {
+  #details:has(.set-options) {
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .set-options button {
+    font-size: 14px;
+  }
+  .set-options {
+    gap: 3px;
+  }
+  .set-options p {
+    display: none;
+  }
+  .group-tabs button {
+    min-height: 36px;
+  }
+}
+@media (max-width: 479px) and (max-height: 490px) {
+  .medals button {
+    flex-direction: column;
+    gap: 0;
+    padding: 1px;
+  }
+  .medals img {
+    height: 0;
+  }
+  .medals span svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+  }
+}
 </style>
 </head>
 <body>
@@ -1727,31 +1940,787 @@ dialog.paused {
 <p id="problem" role="alert"></p></form></dialog>
 <noscript>Please enable JavaScript to use Little Tally.</noscript>
 <script>"use strict";
+// Original vector stickers. Each scene has its own silhouette and a 100-unit canvas.
+const badgeArt = (() => {
+  const ink = "#483347",
+    white = "#fffaf0",
+    rose = "#ff8296",
+    coral = "#fa6564",
+    peach = "#ffba91",
+    pink = "#ffd0d6",
+    honey = "#ffce54",
+    orange = "#fc9149",
+    sky = "#92daef",
+    blue = "#6788d9",
+    navy = "#44517e",
+    lilac = "#bd9cf6",
+    green = "#94d87f",
+    mint = "#6bd0bc",
+    teal = "#40998b",
+    cream = "#fff0b9",
+    none = "none";
+  const path = (d, fill = none, stroke = ink, w = 2.4) =>
+    `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
+  const oval = (x, y, a, b, fill, stroke = ink, w = 2.4) =>
+    `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
+  const dot = (x, y, r, fill, stroke = none) => oval(x, y, r, r, fill, stroke);
+  const rect = (x, y, w, h, fill, r = 3, stroke = ink) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>`;
+  const at = (x, y, art, scale = 1, angle = 0) =>
+    `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">${art}</g>`;
+  const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
+  const mirror = (art) =>
+    art + `<g transform="translate(100 0) scale(-1 1)">${art}</g>`;
+  const ring = (n, art) => repeat(n, (i) => at(0, 0, art, 1, (i * 360) / n));
+  const heart = (x, y, s, fill = coral) =>
+    at(x, y, path("M0 10C-23-4-7-17 0-7C7-17 23-4 0 10Z", fill), s);
+  const star = (x, y, s, fill = honey) =>
+    at(
+      x,
+      y,
+      path("M0-17 5-6 17-5 8 4 10 16 0 10-10 16-8 4-17-5-5-6Z", fill),
+      s,
+    );
+  const shine = (x, y, s = 1) =>
+    at(
+      x,
+      y,
+      path("M0-8Q0 0 6 0Q0 0 0 8Q0 0-6 0Q0 0 0-8", honey, "#d68b38", 1),
+      s,
+    );
+  const leaf = (x, y, a = 0) =>
+    at(
+      x,
+      y,
+      path("M0 0Q-18-3-18-18Q-1-18 0 0Z", green) +
+        path("M-9-9 0 0", none, teal, 1.6),
+      1,
+      a,
+    );
+  const face = (x, y, s = 1) =>
+    at(
+      x,
+      y,
+      oval(-10, -1, 2.45, 3.5, ink, none) +
+        oval(10, -1, 2.45, 3.5, ink, none) +
+        oval(-15, 4, 4.4, 2.4, rose, none) +
+        oval(15, 4, 4.4, 2.4, rose, none) +
+        path("M-4 2Q0 8 4 2", none, ink, 2.2),
+      s,
+    );
+  const bloom = (x, y, s, fill) =>
+    at(
+      x,
+      y,
+      ring(6, oval(0, -11, 6.6, 9.8, fill)) + dot(0, 0, 8, honey, ink),
+      s,
+    );
+  const cloud = path(
+    "M-21 10C-36 10-34-10-19-9C-14-30 14-28 15-9C34-14 36 11 20 10Z",
+    white,
+  );
+  const animalHead = (c) =>
+    path("M16 55C16 15 84 15 84 55C95 96 5 96 16 55Z", c);
+  const kittyEars = mirror(
+    path("M17 48 19 14Q20 7 43 30Z", orange) +
+      path("M23 36 24 21 34 30Z", rose, none),
+  );
+  const babies = [
+    [
+      "Pocket Bunny",
+      mirror(
+        at(
+          35,
+          31,
+          oval(0, 0, 10, 25, white) + oval(0, 0, 4.8, 17, pink, none),
+          1,
+          -14,
+        ),
+      ) +
+        oval(50, 62, 34, 27, white) +
+        face(50, 62, 1.45) +
+        bloom(75, 40, 0.56, rose),
+    ],
+    [
+      "Puddle Duck",
+      path(
+        "M15 56Q-1 81 40 88Q87 96 91 52Q80 59 69 55C86 9 19 2 18 40Z",
+        honey,
+      ) +
+        path("M22 39Q-7 47 21 54Q31 55 33 46Z", orange) +
+        dot(38, 36, 4, ink) +
+        oval(40, 46, 6, 3, rose, none) +
+        path("M42 63Q51 54 73 61Q63 84 42 73", cream) +
+        path("M34 17Q33 9 41 15Q41 4 49 16", honey),
+    ],
+    [
+      "Gingersnap",
+      kittyEars +
+        animalHead(orange) +
+        path("M23 62Q50 45 77 62Q80 82 50 83Q18 82 23 62Z", white, none) +
+        mirror(path("M7 54 24 58M9 69 24 65M37 33 40 41", none, ink, 2.8)) +
+        path("M50 31V39") +
+        face(50, 59, 1.3) +
+        heart(50, 89, 0.77),
+    ],
+    [
+      "Bamboo Buddy",
+      mirror(dot(25, 28, 15, navy, ink)) +
+        animalHead(white) +
+        mirror(
+          at(33, 53, oval(0, 0, 11, 14, navy) + dot(2, -3, 3, white), 1, 31) +
+            oval(30, 68, 6, 3, pink, none),
+        ) +
+        path("M46 60Q50 58 54 60L50 64ZM45 68Q50 74 55 68", ink) +
+        leaf(47, 26) +
+        leaf(47, 26, 85),
+    ],
+    [
+      "Maple Fox",
+      mirror(
+        path("M19 52Q8 24 13 12Q30 13 42 30", orange) +
+          path("M21 37 19 21 34 32", cream, none),
+      ) +
+        path("M8 59Q24 22 50 26Q76 22 92 59Q81 75 50 87Q19 75 8 59Z", orange) +
+        mirror(
+          path("M10 59Q34 58 50 76V85Q24 77 10 59", white, none) +
+            path("M25 53Q30 46 36 53"),
+        ) +
+        oval(50, 74, 6, 4, ink) +
+        leaf(64, 30, 100),
+    ],
+    [
+      "Cloud Elephant",
+      mirror(oval(24, 54, 20, 27, sky) + oval(23, 54, 13, 18, pink, none)) +
+        oval(50, 50, 30, 31, sky) +
+        face(50, 52, 1.35) +
+        path("M43 61V75C43 100 75 95 70 77L60 79Q58 85 57 75V61", sky) +
+        path("M43 68H50M43 75H49") +
+        path("M31 23Q50-8 69 23Z", lilac) +
+        dot(50, 10, 5, honey, ink),
+    ],
+    [
+      "Sunny Cub",
+      at(50, 50, ring(12, oval(0, -31, 13, 14, orange))) +
+        dot(50, 50, 33, orange, none) +
+        mirror(dot(29, 33, 11, honey, ink)) +
+        oval(50, 55, 28, 26, honey) +
+        oval(50, 64, 15, 11, cream, none) +
+        face(50, 55, 1.23) +
+        path("M37 29 31 10 44 18 50 6 56 18 69 10 63 29Z", honey) +
+        dot(50, 21, 3, coral),
+    ],
+    [
+      "Moon Unicorn",
+      path("M50 20Q90 7 81 42Q105 55 79 73Q77 97 48 91L37 52Z", lilac) +
+        mirror(path("M24 48Q13 33 18 17L42 34", white)) +
+        animalHead(white) +
+        oval(50, 73, 19, 11, pink, none) +
+        face(50, 60, 1.33) +
+        path("M27 43Q32 14 69 25Q57 47 27 43Z", rose) +
+        path("M42 30 51 4 59 30Z", honey) +
+        path("M46 19 55 15M45 26 56 22") +
+        star(77, 35, 0.55),
+    ],
+    [
+      "Star Dragon",
+      mirror(
+        path("M30 43Q11 48 5 28Q24 25 30 33", mint) +
+          path("M25 30Q13 15 25 6L39 31Z", honey),
+      ) +
+        path("M34 34 39 15 49 24 60 12 68 36Z", lilac) +
+        animalHead(mint) +
+        mirror(path("M28 51Q36 46 39 53") + dot(32, 60, 5, rose)) +
+        oval(50, 72, 25, 16, cream) +
+        mirror(dot(39, 68, 2.5, ink)) +
+        path("M43 76Q50 82 57 76") +
+        star(50, 38, 0.53),
+    ],
+  ];
+
+  const duo = (art) => at(27, 55, art, 1, -12) + at(73, 55, art, 1, 12);
+  const bird = (c) =>
+    oval(0, 2, 20, 25, c) +
+    oval(0, 8, 15, 17, white, none) +
+    path("M-4-1H4L0 5Z", orange) +
+    dot(-8, -6, 2.4, ink) +
+    dot(8, -6, 2.4, ink) +
+    path("M-19 3Q-30 22-14 16", c);
+  const bee =
+    oval(-7, -12, 8, 11, white) +
+    oval(8, -12, 8, 11, white) +
+    oval(0, 1, 21, 15, honey) +
+    path("M-7-12Q-12 1-7 14M5-12Q0 1 5 14", none, ink, 5) +
+    dot(13, 1, 2.3, ink);
+  const mushroom = (c) =>
+    rect(-13, 0, 26, 27, cream, 9) +
+    path("M-20 4C-22-32 22-32 20 4Q0 10-20 4Z", c) +
+    dot(-8, -6, 4, white) +
+    dot(4, -13, 5, white) +
+    dot(12, -3, 3, white) +
+    face(0, 16, 0.55);
+  const sun =
+    at(0, 0, ring(10, path("M0-25V-32", none, orange, 4))) +
+    dot(0, 0, 20, honey, ink) +
+    face(0, 1, 0.9);
+  const moon =
+    path("M7-25A26 26 0 1 0 24 13Q-9 14 7-25Z", cream) +
+    path("M-14 1Q-9 7-5 1") +
+    dot(-12, 9, 3, rose);
+  const fish = (c) =>
+    path("M-13-5-24-14V14L-13 5Z", c) +
+    oval(2, 0, 20, 15, c) +
+    dot(11, -2, 3, ink) +
+    path("M-5-13Q-12 0-5 13", none, white, 5) +
+    path("M-4-1Q-3 7 4 4");
+  const twins = [
+    [
+      "Cherry Chums",
+      path("M27 63Q49 42 52 14Q57 49 73 60", none, teal, 4) +
+        at(50, 16, path("M0 0Q22-10 35 12Q12 20 0 0Z", green)) +
+        mirror(dot(29, 66, 21, coral, ink) + oval(21, 56, 5, 3, white, none)) +
+        face(29, 67, 0.82) +
+        face(71, 67, 0.82),
+    ],
+    [
+      "Cozy Toes",
+      heart(50, 16, 0.75) +
+        mirror(
+          at(
+            29,
+            56,
+            path("M-12-20H13V14C12 37-25 36-25 16Q-25 6-12 5Z", mint) +
+              rect(-16, -28, 33, 12, cream) +
+              path("M-12-8H12M-12 0H12", none, white, 4) +
+              path("M-17 6Q-6 12-10 30Q-27 27-25 16Q-24 8-17 6Z", rose),
+            1,
+            -12,
+          ),
+        ),
+    ],
+    [
+      "Day & Night",
+      at(36, 40, sun) + at(70, 65, moon) + star(79, 23, 0.56) + shine(21, 78),
+    ],
+    [
+      "Coral Cove",
+      at(40, 34, fish(orange), 1.26, -13) +
+        at(59, 69, fish(sky), 1.26, 167) +
+        dot(79, 16, 4, white, blue) +
+        dot(18, 82, 5, white, blue) +
+        dot(14, 69, 3, sky),
+    ],
+    [
+      "Lovebirds",
+      at(29, 54, bird(rose), 1.02, -8) +
+        at(71, 54, bird(sky), 1.02, 8) +
+        heart(50, 17, 0.8) +
+        path("M11 82Q49 78 91 82", none, ink, 4) +
+        leaf(86, 82, 60),
+    ],
+    [
+      "Honeybees",
+      at(31, 39, bee, 1.12, -18) +
+        at(71, 65, bee, 1.1, 161) +
+        bloom(27, 79, 0.64, rose) +
+        bloom(77, 23, 0.54, lilac),
+    ],
+    [
+      "Woodland Pals",
+      at(28, 56, mushroom(coral), 1.09, -11) +
+        at(73, 57, mushroom(orange), 0.85, 14) +
+        bloom(52, 80, 0.54, white) +
+        shine(60, 21),
+    ],
+    ["Night Owls", moonScene()],
+    [
+      "Polar Pals",
+      path("M6 73 32 65 94 74 82 88 20 89Z", sky) +
+        duo(bird(navy)) +
+        mirror(
+          path("M7 44Q20 8 46 36L43 45Z", rose) + dot(26, 24, 5, white, ink),
+        ) +
+        heart(50, 14, 0.74),
+    ],
+  ];
+  function moonScene() {
+    const owl =
+      path("M-20-22-10-16Q0-21 10-16L20-22V5C20 35-20 35-20 5Z", lilac) +
+      dot(-9, -2, 9, white, ink) +
+      dot(9, -2, 9, white, ink) +
+      dot(-8, -2, 4, ink) +
+      dot(8, -2, 4, ink) +
+      path("M-4 6H4L0 12Z", honey);
+    return (
+      duo(owl) +
+      path("M9 82H91", none, ink, 4) +
+      star(49, 16, 0.68) +
+      shine(75, 16, 0.7)
+    );
+  }
+  const trio = (fn, offset = 0) =>
+    at(22, 59, fn(0), 0.77, -14) +
+    at(78, 59, fn(2), 0.77, 14) +
+    at(50, 42 + offset, fn(1), 0.88);
+  const candy = [rose, honey, sky, mint];
+  const boat = (c) =>
+    path("M-24 8H24L16 20H-15Z", c) +
+    path("M-18 2 0-24V2Z", white) +
+    path("M6-18 20 2H6Z", c);
+  const butterfly = (c) => mirrorWings(c) + rect(-2, -8, 4, 19, ink);
+  function mirrorWings(c) {
+    return [-1, 1]
+      .map(
+        (x) =>
+          `<g transform="scale(${x} 1)">${path("M0 0Q6-24 20-18Q30-4 13 1Q26 18 9 18Q1 16 0 0Z", c)}${dot(15, -9, 4, white)}${path("M0 1Q0-11 7-15")}</g>`,
+      )
+      .join("");
+  }
+  const cupcake = (c) =>
+    path("M-17 4  -12 23H12L17 4Z", honey) +
+    path("M-6 10V20M4 10V20") +
+    path("M-17 6C-25 0-18-10-12-9Q-11-20 0-17Q11-20 12-9C19-10 25 0 17 6Z", c) +
+    dot(0, -19, 5, coral, ink);
+  const balloon = (c) =>
+    oval(0, 0, 18, 22, c) +
+    path("M0 21-5 27H5Z", c) +
+    oval(-7, -12, 5, 3, white, none) +
+    face(0, 3, 0.78);
+  const triplets = [
+    [
+      "Three Peas",
+      path("M8 47Q47 0 92 47L78 74H21Z", teal) +
+        repeat(3, (i) =>
+          at(
+            22 + 28 * i,
+            i === 1 ? 40 : 46,
+            dot(0, 0, 15, green, ink) + face(0, 0, 0.61),
+          ),
+        ) +
+        path("M5 47Q51 74 95 47Q78 109 5 47Z", green) +
+        leaf(82, 52, 92),
+    ],
+    [
+      "Wild Bouquet",
+      path("M20 38 50 87 80 38M50 21V85", none, teal, 4) +
+        trio((i) => bloom(0, -20, 1.12, candy[i])) +
+        heart(50, 75, 1.1),
+    ],
+    [
+      "Sky Party",
+      path("M20 46 50 90 80 46M50 30V90") +
+        at(23, 41, balloon(sky), 1, -18) +
+        at(77, 41, balloon(rose), 1, 18) +
+        at(50, 29, balloon(honey)) +
+        heart(50, 83, 0.68),
+    ],
+    [
+      "Nestlings",
+      trio((i) => bird(candy[i])) +
+        path("M7 58Q50 71 93 58Q85 91 50 91Q15 91 7 58Z", peach) +
+        path("M18 69Q52 82 82 65M31 86 70 69") +
+        leaf(88, 64, 91),
+    ],
+    [
+      "Sugar Trio",
+      trio((i) => cupcake([rose, mint, lilac][i]), -7) +
+        shine(19, 22) +
+        shine(77, 23),
+    ],
+    [
+      "Mini Regatta",
+      trio((i) => boat([coral, honey, blue][i]), -10) +
+        path("M9 80Q20 72 31 80T53 80T75 80T92 80", none, teal, 5),
+    ],
+    [
+      "Flutter Friends",
+      trio((i) => butterfly([lilac, orange, rose][i]), -12) +
+        bloom(50, 79, 0.63, white),
+    ],
+    [
+      "Moon Choir",
+      at(50, 75, cloud, 1.33) +
+        trio((i) => star(0, -8, 1.17, candy[i]) + face(0, -6, 0.48), -9) +
+        shine(14, 20),
+    ],
+    [
+      "Treasure Trio",
+      path("M16 60V31Q16 13 31 13H69Q84 13 84 31V60Z", orange) +
+        rect(23, 21, 54, 36, navy) +
+        repeat(3, (i) => star(23 + 27 * i, 47 - (i % 2) * 9, 0.94, candy[i])) +
+        rect(10, 56, 80, 33, orange) +
+        rect(9, 55, 82, 10, honey) +
+        rect(42, 58, 16, 17, honey) +
+        dot(50, 66, 3, ink),
+    ],
+  ];
+
+  const four = (fn) =>
+    repeat(4, (i) => at(i % 2 ? 70 : 30, i < 2 ? 30 : 70, fn(i), 0.84));
+  const diamond = (c) =>
+    path("M-22-5-11-17H11L22-5 0 21Z", c) +
+    path("M-22-5H22M-11-17-6-5 0 21 7-5 11-17M-6-5 0-17 7-5", none, ink, 1.6);
+  const planet = (c) =>
+    dot(0, 0, 16, c, ink) +
+    oval(-5, -8, 4, 2.5, white, none) +
+    path("M-15-4C-48 8 36 13 15-5", none, ink, 6) +
+    path("M-15-4C-48 8 36 13 15-5", none, cream, 3);
+  const quads = [
+    [
+      "Lucky Clover",
+      path("M49 42Q51 76 65 92", none, teal, 5) +
+        at(48, 46, ring(4, heart(0, -21, 1.8, green))) +
+        dot(48, 46, 12, cream, ink) +
+        face(48, 46, 0.54),
+    ],
+    [
+      "Playroom",
+      four(
+        (i) =>
+          rect(-21, -21, 42, 42, candy[i], 7) +
+          [
+            heart(0, 0, 1.1, white),
+            star(0, 0, 0.78, orange),
+            bloom(0, 0, 0.63, white),
+            at(0, 0, cloud, 0.49),
+          ][i],
+      ),
+    ],
+    [
+      "Tulip Parade",
+      repeat(4, (i) =>
+        at(
+          17 + i * 22,
+          i % 2 ? 43 : 33,
+          path("M0 7V39", none, teal, 3) +
+            path("M-10-16-4-9 0-18 6-9 10-16V-2C10 15-10 15-10-2Z", candy[i]) +
+            at(0, 32, leaf(0, 0), 0.63),
+        ),
+      ) +
+        path("M8 70H92L86 90H14Z", peach) +
+        face(50, 79, 0.66),
+    ],
+    [
+      "Duck Crossing",
+      four((i) =>
+        at(
+          0,
+          0,
+          oval(-3, 6, 21, 14, honey) +
+            dot(6, -6, 14, honey, ink) +
+            path("M16-6 25-2 16 2Z", orange) +
+            dot(9, -8, 2.8, ink) +
+            oval(-8, 7, 8, 5, cream, none),
+          0.9,
+          i % 2 ? 10 : -10,
+        ),
+      ),
+    ],
+    [
+      "Heart Mobile",
+      path("M14 28 50 10 86 28M15 28H85") +
+        repeat(4, (i) =>
+          at(
+            17 + 22 * i,
+            28,
+            path(`M0 0V${i % 2 ? 45 : 28}`) +
+              heart(0, i % 2 ? 49 : 32, 0.97, candy[i]),
+          ),
+        ) +
+        star(50, 15, 0.6),
+    ],
+    [
+      "Four Scoops",
+      path("M23 50 50 94 77 50Z", peach) +
+        path("M37 63 61 73M59 63 45 77") +
+        repeat(4, (i) =>
+          dot(i % 2 ? 65 : 35, i < 2 ? 31 : 53, 17, candy[i], ink),
+        ) +
+        face(50, 46, 1.15) +
+        path("M30 25 35 21M61 24H66M28 54 32 56M63 57 68 54", none, white, 3),
+    ],
+    [
+      "Little Orbit",
+      four((i) => at(0, 0, planet(candy[i]), 1, -26)) +
+        shine(50, 49) +
+        shine(51, 8, 0.7),
+    ],
+    [
+      "Royal Gems",
+      path("M10 31 33 45 50 15 67 45 90 31 80 84H20Z", honey) +
+        rect(17, 73, 66, 14, orange) +
+        repeat(4, (i) =>
+          at(26 + 16 * i, 59, diamond([rose, sky, mint, lilac][i]), 0.35),
+        ) +
+        star(50, 18, 0.65),
+    ],
+    [
+      "Star Quartet",
+      at(50, 49, ring(4, at(0, -26, star(0, 0, 1, cream) + face(0, 2, 0.49)))) +
+        dot(50, 49, 11, lilac, ink) +
+        heart(50, 49, 0.55, white) +
+        mirror(shine(20, 19, 0.9) + shine(20, 79, 0.9)),
+    ],
+  ];
+  const months = [
+    [
+      "First Sprout",
+      path("M50 64Q59 28 37 21", none, teal, 4) +
+        at(50, 40, leaf(0, 0), 1.68) +
+        at(51, 51, leaf(0, 0, 88), 1.69) +
+        path("M23 59H77L69 88H31Z", peach) +
+        rect(18, 53, 64, 11, coral) +
+        face(50, 74, 0.89),
+    ],
+    [
+      "Rain Maker",
+      oval(78, 53, 15, 20, sky) +
+        oval(78, 53, 9, 14, white) +
+        path("M37 67 8 33 18 30 37 46Z", mint) +
+        path("M7 44 20 22 26 34 16 45Z", honey) +
+        rect(30, 33, 49, 49, mint, 11) +
+        rect(35, 28, 39, 8, teal) +
+        face(54, 58, 1.06) +
+        path("M12 52 9 60M23 58 20 66", none, blue, 4),
+    ],
+    [
+      "In Bloom",
+      path("M50 42V92", none, teal, 5) +
+        leaf(49, 87) +
+        leaf(52, 79, 90) +
+        bloom(50, 38, 1.55, honey) +
+        dot(50, 38, 16, orange, ink) +
+        face(50, 37, 0.7),
+    ],
+    [
+      "Birthday Wish",
+      rect(16, 41, 68, 43, peach, 8) +
+        path("M17 61H83", none, cream, 8) +
+        path(
+          "M15 49V39Q14 33 25 33H75Q85 33 85 39V48Q77 55 70 47T55 47T39 47T25 47Q19 53 15 49Z",
+          pink,
+        ) +
+        rect(46, 20, 8, 13, sky) +
+        path("M50 20Q39 17 51 5Q62 17 50 20Z", honey) +
+        face(50, 67, 1.07) +
+        rect(9, 82, 82, 6, mint),
+    ],
+    [
+      "Golden Hour",
+      path(
+        "M26 14H74Q73 39 54 49Q73 61 74 84H26Q27 61 46 49Q27 39 26 14Z",
+        sky,
+      ) +
+        path("M35 30H65L50 48 65 74H35L50 48Z", honey, none) +
+        rect(19, 10, 62, 9, peach) +
+        rect(19, 81, 62, 9, peach) +
+        shine(13, 51) +
+        shine(87, 42, 0.8),
+    ],
+    [
+      "Berry Sweet",
+      path("M16 51C9 11 91 11 84 51Q81 75 50 91Q19 75 16 51Z", coral) +
+        path(
+          "M19 32 39 24 29 11 49 22 58 8 62 24 83 22 62 37 51 32 42 41 40 32Z",
+          green,
+        ) +
+        face(50, 55, 1.25) +
+        mirror(
+          dot(33, 42, 2, cream) + dot(42, 72, 2, cream) + dot(27, 61, 2, cream),
+        ),
+    ],
+    [
+      "Up & Away",
+      path("M32 60 42 79H58L68 60", cream) +
+        rect(38, 76, 24, 15, peach) +
+        path("M36 68C-49-9 149-9 64 68Z", rose) +
+        path("M44 68C12-9 88-9 56 68Z", honey) +
+        face(50, 39, 1.2) +
+        at(20, 70, cloud, 0.5),
+    ],
+    [
+      "Stargazer",
+      path("M24 89 51 50 75 89M51 50V88", none, ink, 5) +
+        at(
+          51,
+          41,
+          rect(-39, -6, 76, 13, honey) +
+            rect(-16, -12, 51, 25, lilac) +
+            rect(30, -17, 9, 34, blue),
+          1,
+          -27,
+        ) +
+        star(22, 18, 0.72) +
+        shine(47, 15),
+    ],
+    [
+      "Cosmic Journey",
+      at(50, 51, planet(lilac), 1.85, -22) +
+        face(49, 39, 0.9) +
+        star(18, 23, 0.6) +
+        shine(79, 79) +
+        shine(87, 16, 0.7),
+    ],
+  ];
+  const windowPane = (x, y) => rect(x, y, 10, 13, sky, 2);
+  const house =
+    rect(18, 40, 64, 47, cream) +
+    path("M8 43 50 10 92 43 86 50 50 23 14 50Z", coral) +
+    rect(41, 59, 18, 28, mint, 5) +
+    windowPane(25, 54) +
+    windowPane(66, 54) +
+    heart(50, 42, 0.59);
+  const waves = path("M8 85Q18 78 29 85T50 85T71 85T92 85", none, teal, 5);
+  const places = [
+    ["First Door", house],
+    [
+      "Helping Hands",
+      rect(10, 41, 80, 45, sky) +
+        rect(29, 14, 42, 72, white) +
+        mirror(rect(15, 49, 9, 10, cream) + rect(15, 65, 9, 10, cream)) +
+        path("M44 22H56V31H65V42H56V51H44V42H35V31H44Z", coral) +
+        rect(39, 66, 22, 20, mint) +
+        path("M50 67V85"),
+    ],
+    [
+      "Base Camp",
+      path("M7 82 48 21 93 82Z", orange) +
+        path("M35 82 49 49 65 82Z", cream) +
+        path("M48 22V5L69 13 48 18", mint) +
+        at(23, 30, cloud, 0.5) +
+        star(79, 31, 0.69),
+    ],
+    [
+      "Guiding Light",
+      path("M29 80 39 36H61L71 80Z", white) +
+        path("M35 54 63 44 66 56 32 68Z", coral) +
+        rect(36, 21, 28, 18, honey) +
+        path("M29 22 50 6 71 22Z", coral) +
+        rect(28, 38, 44, 6, sky) +
+        mirror(path("M28 29 9 24M27 34 11 39", none, orange, 4)) +
+        waves,
+    ],
+    [
+      "Tailwind",
+      path("M28 88 39 36 50 20 61 36 72 88Z", peach) +
+        rect(44, 68, 12, 20, teal) +
+        at(50, 44, ring(4, path("M0 0-10-30 4-37Z", white)), 1, 38) +
+        dot(50, 44, 7, honey, ink),
+    ],
+    [
+      "Castle Keep",
+      rect(32, 25, 36, 62, lilac) +
+        mirror(
+          rect(12, 47, 24, 41, pink) +
+            path("M7 47 24 20 41 47Z", blue) +
+            windowPane(19, 56),
+        ) +
+        path("M29 29 50 5 71 29Z", coral) +
+        heart(50, 44, 0.72) +
+        path("M41 88V70Q50 55 59 70V88Z", peach),
+    ],
+    [
+      "City Lights",
+      rect(9, 44, 27, 43, mint) +
+        rect(61, 33, 30, 54, rose) +
+        rect(31, 17, 34, 70, blue) +
+        path("M48 6V17") +
+        repeat(4, (i) => rect(38, 25 + 14 * i, 19, 7, cream, 1)) +
+        mirror(repeat(3, (i) => rect(16, 52 + 11 * i, 8, 5, honey, 1))),
+    ],
+    [
+      "World Traveler",
+      dot(50, 50, 39, sky, ink) +
+        path(
+          "M15 34 31 19 47 17 47 29 34 37 39 49 26 50ZM29 57 48 51 57 61 42 84 37 68ZM74 23 86 42 74 51 81 64 68 76 58 57 62 41 53 30Z",
+          green,
+          teal,
+          1.5,
+        ) +
+        heart(54, 41, 1.06),
+    ],
+    [
+      "New Horizons",
+      at(
+        53,
+        46,
+        path("M-6 29Q-10 43 0 51Q10 43 6 29", honey) +
+          path("M-12 0Q-31 12-24 34L0 20 24 34Q31 12 12 0Z", coral) +
+          path("M-12 29Q-27-8 0-44Q27-8 12 29Z", white) +
+          path("M-12-23 0-44 12-23Z", rose) +
+          dot(0, -3, 10, sky, ink) +
+          dot(-3, -6, 3, white) +
+          rect(-12, 27, 24, 6, blue),
+        1,
+        37,
+      ) +
+        star(21, 19, 0.59) +
+        shine(81, 74),
+    ],
+  ];
+  return [babies, twins, months, triplets, quads, places].map((collection) =>
+    collection.map(([name, scene]) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 100 100"><g stroke-linejoin="round" stroke-linecap="round">${scene}</g></svg>`;
+      return {
+        name,
+        src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg),
+      };
+    }),
+  );
+})();
+
+"use strict";
 const milestones = (() => {
   const tracks = [
-    { label: "Babies", goals: [1, 10, 25, 50, 100, 250, 500, 1000, 2500] },
-    { label: "Twin pairs", goals: [1, 5, 10, 25, 50, 100, 150, 200, 250] },
-    { label: "Months", goals: [1, 3, 6, 12, 24, 36, 60, 120, 240] },
+    {
+      label: "Babies",
+      unit: "baby",
+      plural: "babies",
+      goals: [1, 10, 25, 50, 100, 250, 500, 1000, 2500],
+      hint: "Every baby across all workplaces counts toward this badge.",
+    },
+    {
+      label: "Twins",
+      unit: "twin pair",
+      goals: [1, 5, 10, 25, 50, 100, 150, 200, 250],
+    },
+    {
+      label: "Months",
+      unit: "active month",
+      goals: [1, 3, 6, 12, 24, 36, 60, 120, 240],
+      hint: "Each calendar month with at least one baby counts once across all workplaces. Months needn’t be consecutive.",
+    },
+    {
+      label: "Triplets",
+      unit: "triplet set",
+      goals: [1, 2, 3, 5, 10, 15, 20, 25, 50],
+    },
+    {
+      label: "Quadruplets",
+      unit: "quadruplet set",
+      goals: [1, 2, 3, 4, 5, 6, 8, 10, 15],
+    },
+    {
+      label: "Workplaces",
+      unit: "workplace",
+      goals: [1, 2, 3, 4, 5, 7, 10, 15, 20],
+      hint: "Each workplace with at least one baby counted earns credit once. Empty workplaces don’t count.",
+    },
   ];
   const format = (n) => n.toLocaleString("en-US");
-  const caption = (track, n) =>
-    track === 0
-      ? n === 1
-        ? "baby"
-        : "babies"
-      : track === 1
-        ? n === 1
-          ? "twin pair"
-          : "twin pairs"
-        : n === 1
-          ? "active month"
-          : "active months";
+  function caption(track, n) {
+    const { unit, plural } = tracks[track];
+    return n === 1 ? unit : plural || unit + "s";
+  }
   function counts() {
-    const { total, pairs } = totals(data.records);
+    const { total, counts } = totals(data.records);
     return [
       total,
-      pairs,
+      counts[0],
       new Set(data.records.map((r) => r.year * 12 + r.month)).size,
+      counts[1],
+      counts[2],
+      new Set(data.records.map((r) => r.place)).size,
     ];
   }
   function earned() {
@@ -1763,14 +2732,17 @@ const milestones = (() => {
   let selected = 0;
   function notify(before, message) {
     const after = earned();
-    const unlocked = after.findIndex((n, i) => n > before[i]);
+    const unlocked = [4, 3, 1, 0, 5, 2].find((i) => after[i] > before[i]) ?? -1;
     if (unlocked !== -1) {
       selected = unlocked;
-      toast("New badge! · " + message + " · View in Badges");
+      toast(message + " · New badge! View in Badges");
+      document
+        .querySelector('[data-action="Badges"] span')
+        ?.classList.add("new-badge");
     } else toast(message);
   }
 
-  // Each medal is self-contained so it also renders offline on the share canvas.
+  // Backgrounds for share previews and downloadable cards.
   const colors = [
     ["#ad385d", "#f99f9d", "#fff1e7"],
     ["#266e6a", "#81cfb2", "#e3fff1"],
@@ -1782,41 +2754,6 @@ const milestones = (() => {
     ["#784298", "#c794e4", "#fff1fb"],
     ["#984721", "#efaa46", "#fff4cf"],
   ];
-  function emblem(track, index, value, locked = false) {
-    const [ink, mid, paper] = locked
-      ? ["#78717c", "#c8c0c8", "#f7f3ef"]
-      : colors[index];
-    const gold = locked ? "#dcd5d4" : "#ffda87";
-    const heart = '<path d="M0 6C-17-4-5-11 0-5C5-11 17-4 0 6"/>';
-    const symbol = [
-      heart,
-      '<g transform="translate(-6) scale(.72)">' +
-        heart +
-        '</g><g transform="translate(6) scale(.72)">' +
-        heart +
-        "</g>",
-      '<path d="M0-9 2.6-3 9-2 4 2 5 8 0 5-5 8-4 2-9-2-2.6-3Z"/>',
-    ][track];
-    const repeat = (n, fn) =>
-      Array.from({ length: n }, (_, i) => fn(i)).join("");
-    const text = format(value);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 132" width="600" height="660">
-      <defs><linearGradient id="enamel" x1=".15" y1="0" x2=".7" y2="1"><stop stop-color="${mid}"/><stop offset="1" stop-color="${ink}"/></linearGradient></defs>
-      <g stroke="${ink}" stroke-width="1.6" stroke-linejoin="round">
-        <path fill="${mid}" d="M35 73 14 123 35 117 45 131 60 90 75 131 85 117 106 123 85 73Z"/>
-        <path fill="${ink}" d="M40 83 26 119 35 116 49 87 71 87 85 116 94 119 80 83Z"/>
-      </g>
-      <g transform="translate(60 55)">
-        <g fill="${ink}">${repeat(16, (i) => `<circle transform="rotate(${i * 22.5})" cy="-44" r="11"/>`)}</g>
-        <circle r="50" fill="url(#enamel)"/>
-        <circle r="45" fill="none" stroke="${gold}" stroke-width="3" stroke-dasharray="1 4.89" stroke-linecap="round"/>
-        <circle r="40" fill="${paper}" stroke="${ink}" stroke-width="2"/>
-        <g fill="${ink}" transform="translate(0 -24)">${symbol}</g>
-        <text y="10" text-anchor="middle" fill="${ink}" font-family="Georgia,serif" font-size="${[0, 39, 35, 30, 25, 23][text.length] || Math.min(21, 115 / text.length)}" font-weight="bold">${text}</text>
-        ${[-1, 1].map((sign) => `<g transform="scale(${sign} 1)" fill="${ink}"><path d="M3 29Q20 26 29 14Q24 26 3 30"/><path d="M9 28Q7 19 4 20Q1 24 9 28M17 25Q16 16 12 17Q10 21 17 25M23 22Q26 15 23 14Q19 16 23 22M13 28Q21 35 24 28Q21 24 13 28"/></g>`).join("")}
-      </g></svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
   function gallery() {
     const value = counts()[selected],
       { goals } = tracks[selected];
@@ -1824,34 +2761,40 @@ const milestones = (() => {
       next = goals[n];
     return `<div class="row"><h2>Milestones</h2><button class="link" data-action="share" ${data.records.length ? "" : "disabled"}>${icon("share")}Share stats</button></div>
     <div class="tracks">${tracks.map(({ label }, i) => `<button data-action="category" data-index="${i}" aria-pressed="${i === selected}">${label}</button>`).join("")}</div>
+    <select id="collection" aria-label="Badge collection">${options(
+      tracks.map(({ label }, i) => [i, label]),
+      selected,
+    )}</select>
     <section class="progress"><div class="row"><strong>${format(value)} ${caption(selected, value)}</strong><span>${n} of ${goals.length} earned</span></div>
       <div class="bar"><i style="width:${next ? (100 * value) / next : 100}%"></i></div>
       <p>${next ? `Next badge at ${format(next)} · ${format(next - value)} to go` : "You’ve earned every badge in this set!"}</p></section>
     <div class="medals">${goals
-      .map(
-        (
-          goal,
-          i,
-        ) => `<button data-action="medal" data-index="${i}" aria-label="${format(goal)} ${caption(selected, goal)}, ${i < n ? "earned, preview and share" : "locked"}">
-      <img alt="" src="${emblem(selected, i, goal, i >= n)}">
-      <span>${i < n ? icon("check") + "Earned" : format(goal) + " goal"}</span></button>`,
-      )
+      .map((goal, i) => {
+        const art = badgeArt[selected][i];
+        return `<button data-action="medal" data-index="${i}" class="${i < n ? "earned" : "locked"}" aria-label="${format(goal)} ${caption(selected, goal)}, ${i < n ? "earned, preview and share" : "locked"}, ${art.name}">
+      <img alt="" src="${art.src}"><span>${i < n ? icon("check") : icon("lock")}${format(goal)}</span></button>`;
+      })
       .join("")}</div>`;
   }
   function category(i) {
     selected = i;
     render();
-    main.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    const select = $("#collection");
+    (select.offsetHeight
+      ? select
+      : main.querySelector('[aria-pressed="true"]')
+    ).focus({ preventScroll: true });
   }
   function medal(i) {
     const goal = tracks[selected].goals[i],
       value = counts()[selected];
-    const label = caption(selected, goal);
+    const label = caption(selected, goal),
+      art = badgeArt[selected][i];
     if (value < goal) {
       modal(
-        "Badge goal",
-        `<div class="goal"><img alt="" src="${emblem(selected, i, goal, true)}"><h3>${format(goal)} ${label}</h3><p>${format(value)} of ${format(goal)} so far</p>
-       <p class="hint">${["Every baby across all workplaces counts toward this badge.", "Each set of twins counts as one pair. Use Add twins or mark existing pairs in Edit counts.", "Each calendar month with at least one baby counts once across all workplaces. Months needn’t be consecutive."][selected]}</p></div>`,
+        art.name,
+        `<div class="goal"><img alt="" src="${art.src}"><h3>${format(goal)} ${label}</h3><p>${format(value)} of ${format(goal)} so far</p>
+      <p class="hint">${tracks[selected].hint || "Each set counts once. Use Add multiples or mark previously counted babies in Edit counts."}</p></div>`,
       );
       return;
     }
@@ -1860,9 +2803,9 @@ const milestones = (() => {
       label,
       track: selected,
       index: i,
-      heading: "Milestone reached",
-      detail: "",
-      text: `I reached a milestone of ${format(goal)} ${label}!`,
+      heading: art.name,
+      detail: "Milestone reached",
+      text: `I reached a milestone of ${format(goal)} ${label}! · ${art.name}`,
     }));
   }
   function stats(filter) {
@@ -1883,9 +2826,11 @@ const milestones = (() => {
         caption(0, c.total),
         `${format(c.girls)} ${c.girls === 1 ? "girl" : "girls"} · ${format(c.boys)} ${c.boys === 1 ? "boy" : "boys"}`,
       ],
-      ["Twin pairs", c.pairs, caption(1, c.pairs)],
+      ["Twin pairs", c.counts[0], caption(1, c.counts[0])],
       ["Girls only", c.girls, c.girls === 1 ? "girl" : "girls"],
       ["Boys only", c.boys, c.boys === 1 ? "boy" : "boys"],
+      ["Triplet sets", c.counts[1], caption(3, c.counts[1])],
+      ["Quadruplet sets", c.counts[2], caption(4, c.counts[2])],
     ];
     showCard(
       "Share stats",
@@ -1896,8 +2841,8 @@ const milestones = (() => {
           label,
           detail,
           heading,
-          track: i === 2 ? 1 : 0,
-          index: [2, 2, 1, 0, 4][i],
+          track: [0, 0, 1, 0, 0, 3, 4][i],
+          index: [2, 2, 0, 0, 4, 0, 0][i],
           text: `${heading} · ${format(value)} ${label}${detail ? " · " + detail : ""}`,
         };
       },
@@ -1908,7 +2853,7 @@ const milestones = (() => {
   async function drawCard(canvas, card) {
     const { value, track, index, label, heading, detail } = card;
     const img = new Image();
-    img.src = emblem(track, index, value);
+    img.src = badgeArt[track][index].src;
     await Promise.all([img.decode(), document.fonts.ready]);
     const ctx = canvas.getContext("2d");
     const [ink, mid, paper] = colors[index];
@@ -1945,7 +2890,7 @@ const milestones = (() => {
       ctx.fill();
     }
     line(heading, 148, "650 50px DM, sans-serif");
-    ctx.drawImage(img, 310, 185, 460, 506);
+    ctx.drawImage(img, 282, 168, 516, 516);
     line(
       format(value) + " " + label,
       788,
@@ -1973,7 +2918,7 @@ const milestones = (() => {
           : ""
       }
       <div class="card-preview"></div>
-      <p class="hint">Workplace names are hidden. Check the details before sharing.</p>
+      <p class="hint">Workplace names are hidden. Small counts and dates could still identify someone.</p>
       <button class="primary" type="button" id="send-card">${icon("share")}Share</button>
       <div class="pair"><button type="button" class="secondary" id="save-card">Save image</button><button type="button" class="secondary" id="copy-card">Copy text</button></div>
       <p role="status" class="hint"></p></div>`,
@@ -2047,10 +2992,11 @@ const milestones = (() => {
 "use strict";
 const $ = (s) => document.querySelector(s);
 const icons = {
+  lock: "M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3",
   Badges:
     "M8 14 6 22l6-3 6 3-2-8M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM12 6v6M9 9h6",
   share: "M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2",
-  twins:
+  multiples:
     "M11 9a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm10 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM1 20a6 6 0 0 1 11 0 6 6 0 0 1 11 0",
   pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
   down: "m6 9 6 6 6-6",
@@ -2119,6 +3065,10 @@ function initial() {
             month,
             girls: latest ? 18 : 6 + (n % 8),
             boys: latest ? 16 : 5 + (n % 9),
+            ...(latest ? { triplets: { ggg: 0, ggb: 1, gbb: 0, bbb: 0 } } : {}),
+            ...(year === now.year - 1 && month === 6 && place === 0
+              ? { quads: { gggg: 0, gggb: 0, ggbb: 1, gbbb: 0, bbbb: 0 } }
+              : {}),
             ...(latest || n % 9 === 0
               ? { twins: { gg: 0, gb: 1, bb: 0 } }
               : {}),
@@ -2202,55 +3152,113 @@ function matches(r, f) {
     (!f.month || r.month === f.month)
   );
 }
+// A set is a subset of the monthly baby totals, never an additional baby.
+const groups = [
+  {
+    key: "twins",
+    label: "Twins",
+    unit: "twin pair",
+    types: ["gg", "gb", "bb"],
+  },
+  {
+    key: "triplets",
+    label: "Triplets",
+    unit: "triplet set",
+    types: ["ggg", "ggb", "gbb", "bbb"],
+  },
+  {
+    key: "quads",
+    label: "Quadruplets",
+    unit: "quadruplet set",
+    types: ["gggg", "gggb", "ggbb", "gbbb", "bbbb"],
+  },
+];
+const groupFor = (type) => groups.find((g) => g.types.includes(type));
+function composition(type) {
+  const girls = type.lastIndexOf("g") + 1,
+    boys = type.length - girls;
+  const label = [
+    girls && girls + (girls === 1 ? " girl" : " girls"),
+    boys && boys + (boys === 1 ? " boy" : " boys"),
+  ]
+    .filter(Boolean)
+    .join(" + ");
+  return { girls, boys, label };
+}
+const setsFrom = (read) =>
+  Object.fromEntries(
+    groups.map(({ key, types }) => [
+      key,
+      Object.fromEntries(types.map((t) => [t, read(t)])),
+    ]),
+  );
+const sumSets = (obj) => Object.values(obj).reduce((sum, n) => sum + n, 0);
 function totals(list) {
   let girls = 0,
     boys = 0;
-  const twins = { gg: 0, gb: 0, bb: 0 };
+  const sets = setsFrom(() => 0);
   for (const r of list) {
     girls += r.girls;
     boys += r.boys;
-    if (r.twins) for (const k of Object.keys(twins)) twins[k] += r.twins[k];
+    for (const { key, types } of groups)
+      if (r[key]) for (const t of types) sets[key][t] += r[key][t];
   }
+  const counts = groups.map((g) => sumSets(sets[g.key]));
   return {
     girls,
     boys,
     total: girls + boys,
-    twins,
-    pairs: twins.gg + twins.gb + twins.bb,
+    ...sets,
+    counts,
+    sets: sumSets(counts),
   };
 }
-const pairLabel = (n) => n + (n === 1 ? " twin pair" : " twin pairs");
+function setLabel(c, compact = false) {
+  const labels = groups.flatMap(({ unit }, i) =>
+    c.counts[i]
+      ? [c.counts[i] + " " + unit + (c.counts[i] === 1 ? "" : "s")]
+      : [],
+  );
+  if (compact && labels.length > 1) return c.sets + " sets";
+  return labels.join(" · ");
+}
 const recordsFor = (f) => data.records.filter((r) => matches(r, f));
-function writeCounts(scope, { girls, boys, twins }) {
+function writeCounts(scope, count) {
+  const { girls, boys } = count;
   if (girls > 9999 || boys > 9999) {
     fail("Monthly limit reached. Review the counts.");
     return false;
   }
-  const minGirls = twins.gg * 2 + twins.gb,
-    minBoys = twins.bb * 2 + twins.gb;
+  const row = { ...scope, girls, boys };
+  let minGirls = 0,
+    minBoys = 0;
+  for (const { key, types } of groups) {
+    if (!sumSets(count[key])) continue;
+    row[key] = count[key];
+    for (const t of types) {
+      const parts = composition(t);
+      minGirls += parts.girls * count[key][t];
+      minBoys += parts.boys * count[key][t];
+    }
+  }
   if (minGirls > girls || minBoys > boys) {
     fail(
-      `These pairs require at least ${minGirls} girls and ${minBoys} boys. Adjust the totals or the pairs.`,
+      `These sets require at least ${minGirls} girls and ${minBoys} boys. Adjust the totals or the sets.`,
     );
     return false;
   }
   const records = data.records.filter((r) => !matches(r, scope));
-  if (girls + boys)
-    records.push({
-      ...scope,
-      girls,
-      boys,
-      ...(twins.gg || twins.gb || twins.bb ? { twins } : {}),
-    });
+  if (girls + boys) records.push(row);
   return save({ ...data, records });
 }
 function splitCounts(girls, boys) {
   return `<span class="legend"><span><i class="dot"></i>${girls} girls</span><span><i class="dot blue"></i>${boys} boys</span></span>`;
 }
 function summary(rows) {
-  const { girls, boys, total, pairs } = totals(rows);
+  const c = totals(rows);
+  const { girls, boys, total } = c;
   return `<section class="summary box">
- <span class="row"><button class="link history-share" data-action="share" aria-label="Share filtered statistics" ${total ? "" : "disabled"}>${icon("share")}Share</button><strong>${pairs ? pairLabel(pairs) : ""}</strong><span class="sum">${total} total</span></span>
+ <span class="row"><button class="link history-share" data-action="share" aria-label="Share filtered statistics" ${total ? "" : "disabled"}>${icon("share")}Share</button>${c.sets ? `<button class="link history-sets" data-action="sets">${setLabel(c, true)} ${icon("right")}</button>` : ""}<span class="sum">${total} total</span></span>
  <span class="bar" aria-hidden="true"><span style="width:${total ? (100 * girls) / total : 0}%"></span><span style="width:${total ? (100 * boys) / total : 0}%"></span></span>
  ${splitCounts(girls, boys)}</section>`;
 }
@@ -2276,7 +3284,7 @@ function tally() {
   return `<button class="choice" data-action="choose">${icon("pin")}<span>${esc(data.places[place])}</span>${icon("down")}</button>
  <section class="hero"><div><p class="eyebrow">${period(now.year, now.month)}</p><h2 class="total" ${count.total >= 1000 ? "data-wide" : ""}>${count.total}</h2><p class="caption">Babies delivered</p></div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMzUgMTc0Ij4KPGNpcmNsZSBjeD0iMTI3IiBjeT0iODMiIHI9IjczIiBmaWxsPSIjZmZlOWJkIi8+CjxnIGZpbGw9IiNmZmZhZjIiPjxwYXRoIGQ9Ik03MSAxMDRxLTMtMjAgMTctMTVxMTEtMzEgMzUtNXExOS0yIDE2IDIwIi8+PHBhdGggZD0iTTEzMiAxNDFxLTItMjIgMjEtMThxMTMtMjcgMzEtNHExNi0xIDE4IDEzcTE0LTQgMTcgOSIvPjwvZz4KPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM0NjM3NDQiIHN0cm9rZS13aWR0aD0iMi40Ij4KPHBhdGggZD0iTTE0NyA4NHE0OCA3IDY2IDIxbDktMW0tNzYtMTZxNDYgMTAgNTcgMjNsMTAgMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDU3YzRiIiBzdHJva2Utd2lkdGg9IjMiLz4KPHBhdGggZD0iTTEzMiA2NVExNDcgNiAxNjAgN1ExNjkgMTEgMTYwIDM4UTE4MSAxNCAxNzYgMzRRMTc0IDQ1IDE1NyA2NiIgZmlsbD0iI2ViZTNlZCIvPgo8cGF0aCBkPSJNMTU3IDY5bDQyLTRxMCA3LTEzIDEzcTEyLTIgOCA1bC0zMiA2IiBmaWxsPSIjNTI0ODYyIi8+CjxwYXRoIGQ9Ik01MSA3MmwtMjIgMzQgMzUtMjQiIGZpbGw9IiNmZmE4NTkiLz4KPHBhdGggZD0iTTQ2IDc5QzMyIDQ3IDY5IDMwIDg2IDUyQzExMCA4MSAxNDQgNDIgMTc3IDcxQzE1OSAxMTYgMTA0IDEwMiA3OSA4MlE2OCA3NiA2MiA4M1oiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTU0IDY0cTQtNiA5LTFNNTEgNDhsLTMtOSA5IDYgMS05IDcgOSIgZmlsbD0ibm9uZSIvPgo8ZWxsaXBzZSBjeD0iNjkiIGN5PSI3MiIgcng9IjciIHJ5PSI0IiBmaWxsPSIjZmZiNWFhIiBzdHJva2U9Im5vbmUiLz4KPHBhdGggZD0iTTExMCA3NUMxMTkgNDkgMTA1IDIzIDk1IDExQzEwNSAzIDEyNyAxOSAxMzIgMzVDMTQ4IDIwIDE0MiA1MCAxNDIgNTBDMTU2IDQxIDE1NCA1OCAxNTEgNjJDMTcwIDU1IDE1NiA4MyAxMzEgODUiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTExMSA0MVExMDcgMjUgOTUgMTFRMTEwIDEgMTMyIDM1UTEyNiAzMSAxMjUgNDJRMTE5IDM1IDExMSA0MVoiIGZpbGw9IiM1NDQ3NWYiIHN0cm9rZT0ibm9uZSIvPgo8cGF0aCBkPSJNMTExIDQxcS02LTE3LTE2LTMwYzEwLTggMzIgOCAzNyAyNCIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMzIgMTAycS0xMi0zLTExLTl0MTIgM3E4LTE3IDEyLTh0LTEzIDE0IiBmaWxsPSIjZTc5N2E2Ii8+CjxwYXRoIGQ9Ik0zMiA5OUM0MSAxMTMgNzYgMTExIDcwIDEzN0M2NiAxNjMgMTkgMTYwIDE0IDEzOFExMCAxMjUgMzIgOTlaIiBmaWxsPSIjZmZjYmNmIi8+CjxwYXRoIGQ9Ik0zMyAxMDZxMiAxMCA5IDEzbS0xMi0xMC00IDgiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTQyIDEzMmMtMTAtMTItMjAgMCAwIDExIDIwLTExIDEwLTIzIDAtMTFaIiBmaWxsPSIjY2E1MTZkIiBzdHJva2U9Im5vbmUiLz4KPC9nPgo8cGF0aCBkPSJNMTYxIDE1OVExMDkgMTgyIDg3IDE1MVE3MiAxMjcgOTcgMTMzUTExNSAxNDIgODMgMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNiNDliOTYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtZGFzaGFycmF5PSI0IDYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8ZyBmaWxsPSIjZWJhMzNlIj48cGF0aCBpZD0icyIgZD0iTTI0IDI3cTEgMTAgOSAxMS04IDEtOSAxMS0xLTEwLTktMTEgOC0xIDktMTEiLz48dXNlIGhyZWY9IiNzIiB4PSIxNzgiIHk9Ii02Ii8+PHVzZSBocmVmPSIjcyIgeD0iNTgiIHk9IjczIi8+PGNpcmNsZSBjeD0iMTg2IiBjeT0iNDkiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMTMiIHI9IjIuNSIvPjwvZz4KPHBhdGggZD0iTTE4OCAxMjhjLTktMTItMTkgMSAwIDEwIDE4LTkgOS0yMiAwLTEwIiBmaWxsPSIjZWI4NzkzIi8+Cjwvc3ZnPg0K" alt=""></section>
  <div class="cards">${card("girl")}${card("boy")}</div>
- <div class="actions"><button data-action="twins">${icon("twins")}Add twins${count.pairs ? ` (${count.pairs})` : ""}</button><button data-action="edit">${icon("edit")}Edit</button><button data-action="undo" ${undo.length ? "" : "disabled"}>${icon("undo")}Undo</button></div>
+ <div class="actions"><button data-action="multiples">${icon("multiples")}Add multiples${count.sets ? ` (${count.sets})` : ""}</button><button data-action="edit">${icon("edit")}Edit</button><button data-action="undo" ${undo.length ? "" : "disabled"}>${icon("undo")}Undo</button></div>
  <section class="summary box rollups" aria-label="Delivery totals">
  ${tallyRow(recordsFor({ place, year: now.year }), "year", "This year", "This workplace")}
  ${tallyRow(data.records, "grand", "Grand total", "All workplaces")}
@@ -2363,7 +3371,7 @@ function historyView() {
  <div class="pair"><label>Year<select name="year">${options([[0, "All years"], ...years.map((y) => [y, y])], filters.year)}</select></label>
  <label>Month<select name="month">${options([[0, "All months"], ...monthList()], filters.month)}</select></label></div></div>
  ${summary(rows)}
- ${pages(rows.map((r) => `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(data.places[r.place])}</small><small>${r.girls} girls · ${r.boys} boys${r.twins ? " · " + pairLabel(totals([r]).pairs) : ""}</small></span><strong>${r.girls + r.boys}</strong>${icon("edit")}</button>`).join("") || '<p class="entry hint">No counts for these filters.</p>')}`;
+ ${pages(rows.map((r) => `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(data.places[r.place])}</small><small>${r.girls} girls · ${r.boys} boys${r.twins || r.triplets || r.quads ? " · " + setLabel(totals([r]), true) : ""}</small></span><strong>${r.girls + r.boys}</strong>${icon("edit")}</button>`).join("") || '<p class="entry hint">No counts for these filters.</p>')}`;
 }
 function workplaces(choose = false) {
   return `<div class="locations">${pages(
@@ -2411,43 +3419,74 @@ function navigate(page) {
   render();
   window.scrollTo(0, 0);
 }
-function twinsMenu() {
-  const scope = { place: data.active, ...now };
-  const { pairs } = totals(recordsFor(scope));
+function setsSummary() {
+  const c = totals(recordsFor(filters));
   modal(
-    "Add twins",
-    `<p><strong>${esc(data.places[scope.place])}</strong> · ${period(scope.year, scope.month)}</p>
-    <p class="hint">Choose a pair to add two babies together. Undo removes both.</p>
-    <div class="twins-options">${[
-      ["gg", "Two girls"],
-      ["gb", "Girl and boy"],
-      ["bb", "Two boys"],
-    ]
+    "Multiple births",
+    `<p class="hint">Included in the ${c.total} babies matching your History filters.</p>${groups
       .map(
-        ([type, label]) =>
-          `<button type="button" class="secondary" data-action="${type}"><i class="dot ${type === "bb" ? "blue" : ""}"></i><i class="dot ${type === "gg" ? "" : "blue"}"></i>${label}${icon("add")}</button>`,
+        ({ label, key, types }, i) =>
+          `<section class="set-list"><div class="row"><h3>${label}</h3><strong>${c.counts[i]} ${c.counts[i] === 1 ? "set" : "sets"}</strong></div>${types
+            .filter((t) => c[key][t])
+            .map(
+              (t) =>
+                `<p class="row">${composition(t).label}<strong>${c[key][t]}</strong></p>`,
+            )
+            .join("")}</section>`,
       )
-      .join("")}</div>
-    <p>${pairLabel(pairs)} this month</p>
-    <p class="hint">Already counted the babies? Mark their pair in Edit counts.</p>
-    <button type="button" class="link" data-action="edit">${icon("edit")}Edit counts</button>`,
+      .join("")}`,
   );
+}
+function multiplesMenu() {
+  const scope = { place: data.active, ...now };
+  const c = totals(recordsFor(scope));
+  modal(
+    "Add multiples",
+    `<p class="hint set-at"><strong class="truncate">${esc(data.places[scope.place])}</strong> · ${period(scope.year, scope.month)}</p>
+  <div class="tracks group-tabs">${groups.map(({ label }, i) => `<button type="button" data-group="${i}">${label}</button>`).join("")}</div>
+  <p class="hint" role="status" id="set-hint"></p>
+  <div class="set-options"></div>
+  <p class="hint">Already counted? <button type="button" class="link" id="set-edit">Edit counts</button></p>`,
+  );
+  const tabs = dialog.querySelectorAll("[data-group]");
+  function pick(index) {
+    const { types } = groups[index];
+    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", i === index));
+    $("#set-hint").textContent =
+      `Add ${index + 2} babies. Undo removes all ${index + 2}.`;
+    $(".set-options").innerHTML =
+      types
+        .map(
+          (t) =>
+            `<button type="button" class="secondary" data-set="${t}">${Array.from(t, (x) => `<i class="dot ${x === "b" ? "blue" : ""}"></i>`).join("")}${composition(t).label}${icon("add")}</button>`,
+        )
+        .join("") +
+      `<p class="hint">${c.counts[index]} ${groups[index].unit}${c.counts[index] === 1 ? "" : "s"} this month</p>`;
+  }
+  tabs.forEach((tab, i) => (tab.onclick = () => pick(i)));
+  $(".set-options").onclick = (e) => {
+    const button = e.target.closest("[data-set]");
+    if (button) adjust(button.dataset.set, scope, 1);
+  };
+  $("#set-edit").onclick = () => edit(scope);
+  pick(0);
 }
 function adjust(type, scope, direction) {
   const count = totals(recordsFor(scope));
-  const pair = Object.hasOwn(count.twins, type);
+  const group = groupFor(type);
   const before = milestones.earned();
-  if (pair) {
-    count.twins[type] += direction;
-    count.girls += direction * (type === "gg" ? 2 : type === "gb" ? 1 : 0);
-    count.boys += direction * (type === "bb" ? 2 : type === "gb" ? 1 : 0);
+  if (group) {
+    const { girls, boys } = composition(type);
+    count[group.key][type] += direction;
+    count.girls += direction * girls;
+    count.boys += direction * boys;
   } else count[type + "s"] += direction;
   if (!writeCounts(scope, count)) return;
   if (direction > 0) undo.push({ scope, type });
   else undo.pop();
   dialog.close();
   render();
-  const note = `${direction > 0 ? "Added" : "Undid"} ${pair ? "twins" : "1 " + type}`;
+  const note = `${direction > 0 ? "Added" : "Undid"} ${group ? type.length + " babies" : "1 " + type}`;
   milestones.notify(
     before,
     `${note} · ${data.places[scope.place]} · ${period(scope.year, scope.month)}`,
@@ -2510,14 +3549,14 @@ function edit({ place, year, month }, fromPast = false) {
   const scope = { place, year, month };
   const c = totals(recordsFor(scope));
   const field = (k, label) =>
-    `<label>${label}<input type="number" inputmode="numeric" required min="0" max="9999" name="${k}" value="${c[k] ?? c.twins[k]}"></label>`;
+    `<label>${label}<input type="number" inputmode="numeric" required min="0" max="9999" name="${k}" value="${c[k] ?? c[groupFor(k).key][k]}"></label>`;
   modal(
     "Edit counts",
     `<p><strong>${esc(data.places[place])}</strong><br>${period(year, month)}</p>
  <div class="pair">${field("girls", "Girls")}${field("boys", "Boys")}</div>
- <h3 class="divider">Twin pairs</h3>
- <p class="hint">Both babies must be included in the totals above. If already counted, enter the pair here and leave the totals unchanged.</p>
- <div class="twins-fields">${field("gg", "Two girls")}${field("gb", "Girl + boy")}${field("bb", "Two boys")}</div>
+ <h3 class="divider">Multiple births</h3>
+ <p class="hint">Include every baby in the totals above. If already counted, enter just the sets below.</p>
+ <div class="set-editor">${groups.map(({ label, types }, i) => `<details ${i === 0 ? "open" : ""}><summary>${label} · <span>${c.counts[i]}</span></summary><div class="set-fields">${types.map((t) => field(t, composition(t).label)).join("")}</div></details>`).join("")}</div>
  <p class="hint">Saving replaces this month’s counts at this workplace.</p>${buttons("Save")}`,
     (v) => {
       const before = milestones.earned();
@@ -2525,7 +3564,7 @@ function edit({ place, year, month }, fromPast = false) {
         !writeCounts(scope, {
           girls: +v.girls,
           boys: +v.boys,
-          twins: { gg: +v.gg, gb: +v.gb, bb: +v.bb },
+          ...setsFrom((t) => +v[t]),
         })
       )
         return;
@@ -2535,6 +3574,13 @@ function edit({ place, year, month }, fromPast = false) {
       milestones.notify(before, "Saved " + period(year, month));
     },
   );
+  dialog.querySelectorAll(".set-editor details").forEach((box) => {
+    box.oninput = () => {
+      box.querySelector("span").textContent = Array.from(
+        box.querySelectorAll("input"),
+      ).reduce((sum, input) => sum + Number(input.value), 0);
+    };
+  });
 }
 // Manifest fullscreen and the Fullscreen API have independent lifetimes.
 // Only the API session can be ended with document.exitFullscreen().
@@ -2774,7 +3820,7 @@ function settings(restarted = false) {
 }
 function download() {
   const csv = [
-    "Workplace,Year,Month,Girls,Boys,Total,Twin pairs,Two girls,Girl and boy,Two boys",
+    "Workplace,Year,Month,Girls,Boys,Total,Twin pairs,Two girls,Girl and boy,Two boys,Triplet sets,3 girls,2 girls and 1 boy,1 girl and 2 boys,3 boys,Quadruplet sets,4 girls,3 girls and 1 boy,2 girls and 2 boys,1 girl and 3 boys,4 boys",
     ...data.records.map((r) => {
       let n = data.places[r.place].replaceAll('"', '""');
       if (/^[=+@-]/.test(n)) n = "'" + n;
@@ -2785,10 +3831,10 @@ function download() {
         r.girls,
         r.boys,
         r.girls + r.boys,
-        totals([r]).pairs,
-        r.twins?.gg || 0,
-        r.twins?.gb || 0,
-        r.twins?.bb || 0,
+        ...groups.flatMap(({ key, types }) => [
+          sumSets(r[key] || {}),
+          ...types.map((t) => r[key]?.[t] || 0),
+        ]),
       ].join(",");
     }),
   ].join("\r\n");
@@ -2801,6 +3847,7 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 main.addEventListener("change", (e) => {
+  if (e.target.id === "collection") return milestones.category(+e.target.value);
   if (e.target.matches("select")) {
     filters[e.target.name] = e.target.value === "all" ? "all" : +e.target.value;
     render();
@@ -2830,12 +3877,11 @@ document.addEventListener("click", (e) => {
       return navigate(a);
     case "girl":
     case "boy":
-    case "gg":
-    case "gb":
-    case "bb":
       return adjust(a, { place: data.active, ...now }, 1);
-    case "twins":
-      return twinsMenu();
+    case "multiples":
+      return multiplesMenu();
+    case "sets":
+      return setsSummary();
     case "undo": {
       const last = undo.at(-1);
       if (last) adjust(last.type, last.scope, -1);

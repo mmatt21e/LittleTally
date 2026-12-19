@@ -1,10 +1,11 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 const icons = {
+  lock: "M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3",
   Badges:
     "M8 14 6 22l6-3 6 3-2-8M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM12 6v6M9 9h6",
   share: "M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2",
-  twins:
+  multiples:
     "M11 9a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm10 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM1 20a6 6 0 0 1 11 0 6 6 0 0 1 11 0",
   pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
   down: "m6 9 6 6 6-6",
@@ -73,6 +74,10 @@ function initial() {
             month,
             girls: latest ? 18 : 6 + (n % 8),
             boys: latest ? 16 : 5 + (n % 9),
+            ...(latest ? { triplets: { ggg: 0, ggb: 1, gbb: 0, bbb: 0 } } : {}),
+            ...(year === now.year - 1 && month === 6 && place === 0
+              ? { quads: { gggg: 0, gggb: 0, ggbb: 1, gbbb: 0, bbbb: 0 } }
+              : {}),
             ...(latest || n % 9 === 0
               ? { twins: { gg: 0, gb: 1, bb: 0 } }
               : {}),
@@ -156,55 +161,113 @@ function matches(r, f) {
     (!f.month || r.month === f.month)
   );
 }
+// A set is a subset of the monthly baby totals, never an additional baby.
+const groups = [
+  {
+    key: "twins",
+    label: "Twins",
+    unit: "twin pair",
+    types: ["gg", "gb", "bb"],
+  },
+  {
+    key: "triplets",
+    label: "Triplets",
+    unit: "triplet set",
+    types: ["ggg", "ggb", "gbb", "bbb"],
+  },
+  {
+    key: "quads",
+    label: "Quadruplets",
+    unit: "quadruplet set",
+    types: ["gggg", "gggb", "ggbb", "gbbb", "bbbb"],
+  },
+];
+const groupFor = (type) => groups.find((g) => g.types.includes(type));
+function composition(type) {
+  const girls = type.lastIndexOf("g") + 1,
+    boys = type.length - girls;
+  const label = [
+    girls && girls + (girls === 1 ? " girl" : " girls"),
+    boys && boys + (boys === 1 ? " boy" : " boys"),
+  ]
+    .filter(Boolean)
+    .join(" + ");
+  return { girls, boys, label };
+}
+const setsFrom = (read) =>
+  Object.fromEntries(
+    groups.map(({ key, types }) => [
+      key,
+      Object.fromEntries(types.map((t) => [t, read(t)])),
+    ]),
+  );
+const sumSets = (obj) => Object.values(obj).reduce((sum, n) => sum + n, 0);
 function totals(list) {
   let girls = 0,
     boys = 0;
-  const twins = { gg: 0, gb: 0, bb: 0 };
+  const sets = setsFrom(() => 0);
   for (const r of list) {
     girls += r.girls;
     boys += r.boys;
-    if (r.twins) for (const k of Object.keys(twins)) twins[k] += r.twins[k];
+    for (const { key, types } of groups)
+      if (r[key]) for (const t of types) sets[key][t] += r[key][t];
   }
+  const counts = groups.map((g) => sumSets(sets[g.key]));
   return {
     girls,
     boys,
     total: girls + boys,
-    twins,
-    pairs: twins.gg + twins.gb + twins.bb,
+    ...sets,
+    counts,
+    sets: sumSets(counts),
   };
 }
-const pairLabel = (n) => n + (n === 1 ? " twin pair" : " twin pairs");
+function setLabel(c, compact = false) {
+  const labels = groups.flatMap(({ unit }, i) =>
+    c.counts[i]
+      ? [c.counts[i] + " " + unit + (c.counts[i] === 1 ? "" : "s")]
+      : [],
+  );
+  if (compact && labels.length > 1) return c.sets + " sets";
+  return labels.join(" · ");
+}
 const recordsFor = (f) => data.records.filter((r) => matches(r, f));
-function writeCounts(scope, { girls, boys, twins }) {
+function writeCounts(scope, count) {
+  const { girls, boys } = count;
   if (girls > 9999 || boys > 9999) {
     fail("Monthly limit reached. Review the counts.");
     return false;
   }
-  const minGirls = twins.gg * 2 + twins.gb,
-    minBoys = twins.bb * 2 + twins.gb;
+  const row = { ...scope, girls, boys };
+  let minGirls = 0,
+    minBoys = 0;
+  for (const { key, types } of groups) {
+    if (!sumSets(count[key])) continue;
+    row[key] = count[key];
+    for (const t of types) {
+      const parts = composition(t);
+      minGirls += parts.girls * count[key][t];
+      minBoys += parts.boys * count[key][t];
+    }
+  }
   if (minGirls > girls || minBoys > boys) {
     fail(
-      `These pairs require at least ${minGirls} girls and ${minBoys} boys. Adjust the totals or the pairs.`,
+      `These sets require at least ${minGirls} girls and ${minBoys} boys. Adjust the totals or the sets.`,
     );
     return false;
   }
   const records = data.records.filter((r) => !matches(r, scope));
-  if (girls + boys)
-    records.push({
-      ...scope,
-      girls,
-      boys,
-      ...(twins.gg || twins.gb || twins.bb ? { twins } : {}),
-    });
+  if (girls + boys) records.push(row);
   return save({ ...data, records });
 }
 function splitCounts(girls, boys) {
   return `<span class="legend"><span><i class="dot"></i>${girls} girls</span><span><i class="dot blue"></i>${boys} boys</span></span>`;
 }
 function summary(rows) {
-  const { girls, boys, total, pairs } = totals(rows);
+  const c = totals(rows);
+  const { girls, boys, total } = c;
   return `<section class="summary box">
- <span class="row"><button class="link history-share" data-action="share" aria-label="Share filtered statistics" ${total ? "" : "disabled"}>${icon("share")}Share</button><strong>${pairs ? pairLabel(pairs) : ""}</strong><span class="sum">${total} total</span></span>
+ <span class="row"><button class="link history-share" data-action="share" aria-label="Share filtered statistics" ${total ? "" : "disabled"}>${icon("share")}Share</button>${c.sets ? `<button class="link history-sets" data-action="sets">${setLabel(c, true)} ${icon("right")}</button>` : ""}<span class="sum">${total} total</span></span>
  <span class="bar" aria-hidden="true"><span style="width:${total ? (100 * girls) / total : 0}%"></span><span style="width:${total ? (100 * boys) / total : 0}%"></span></span>
  ${splitCounts(girls, boys)}</section>`;
 }
@@ -230,7 +293,7 @@ function tally() {
   return `<button class="choice" data-action="choose">${icon("pin")}<span>${esc(data.places[place])}</span>${icon("down")}</button>
  <section class="hero"><div><p class="eyebrow">${period(now.year, now.month)}</p><h2 class="total" ${count.total >= 1000 ? "data-wide" : ""}>${count.total}</h2><p class="caption">Babies delivered</p></div><img src="./stork.svg" alt=""></section>
  <div class="cards">${card("girl")}${card("boy")}</div>
- <div class="actions"><button data-action="twins">${icon("twins")}Add twins${count.pairs ? ` (${count.pairs})` : ""}</button><button data-action="edit">${icon("edit")}Edit</button><button data-action="undo" ${undo.length ? "" : "disabled"}>${icon("undo")}Undo</button></div>
+ <div class="actions"><button data-action="multiples">${icon("multiples")}Add multiples${count.sets ? ` (${count.sets})` : ""}</button><button data-action="edit">${icon("edit")}Edit</button><button data-action="undo" ${undo.length ? "" : "disabled"}>${icon("undo")}Undo</button></div>
  <section class="summary box rollups" aria-label="Delivery totals">
  ${tallyRow(recordsFor({ place, year: now.year }), "year", "This year", "This workplace")}
  ${tallyRow(data.records, "grand", "Grand total", "All workplaces")}
@@ -317,7 +380,7 @@ function historyView() {
  <div class="pair"><label>Year<select name="year">${options([[0, "All years"], ...years.map((y) => [y, y])], filters.year)}</select></label>
  <label>Month<select name="month">${options([[0, "All months"], ...monthList()], filters.month)}</select></label></div></div>
  ${summary(rows)}
- ${pages(rows.map((r) => `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(data.places[r.place])}</small><small>${r.girls} girls · ${r.boys} boys${r.twins ? " · " + pairLabel(totals([r]).pairs) : ""}</small></span><strong>${r.girls + r.boys}</strong>${icon("edit")}</button>`).join("") || '<p class="entry hint">No counts for these filters.</p>')}`;
+ ${pages(rows.map((r) => `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(data.places[r.place])}</small><small>${r.girls} girls · ${r.boys} boys${r.twins || r.triplets || r.quads ? " · " + setLabel(totals([r]), true) : ""}</small></span><strong>${r.girls + r.boys}</strong>${icon("edit")}</button>`).join("") || '<p class="entry hint">No counts for these filters.</p>')}`;
 }
 function workplaces(choose = false) {
   return `<div class="locations">${pages(
@@ -365,43 +428,74 @@ function navigate(page) {
   render();
   window.scrollTo(0, 0);
 }
-function twinsMenu() {
-  const scope = { place: data.active, ...now };
-  const { pairs } = totals(recordsFor(scope));
+function setsSummary() {
+  const c = totals(recordsFor(filters));
   modal(
-    "Add twins",
-    `<p><strong>${esc(data.places[scope.place])}</strong> · ${period(scope.year, scope.month)}</p>
-    <p class="hint">Choose a pair to add two babies together. Undo removes both.</p>
-    <div class="twins-options">${[
-      ["gg", "Two girls"],
-      ["gb", "Girl and boy"],
-      ["bb", "Two boys"],
-    ]
+    "Multiple births",
+    `<p class="hint">Included in the ${c.total} babies matching your History filters.</p>${groups
       .map(
-        ([type, label]) =>
-          `<button type="button" class="secondary" data-action="${type}"><i class="dot ${type === "bb" ? "blue" : ""}"></i><i class="dot ${type === "gg" ? "" : "blue"}"></i>${label}${icon("add")}</button>`,
+        ({ label, key, types }, i) =>
+          `<section class="set-list"><div class="row"><h3>${label}</h3><strong>${c.counts[i]} ${c.counts[i] === 1 ? "set" : "sets"}</strong></div>${types
+            .filter((t) => c[key][t])
+            .map(
+              (t) =>
+                `<p class="row">${composition(t).label}<strong>${c[key][t]}</strong></p>`,
+            )
+            .join("")}</section>`,
       )
-      .join("")}</div>
-    <p>${pairLabel(pairs)} this month</p>
-    <p class="hint">Already counted the babies? Mark their pair in Edit counts.</p>
-    <button type="button" class="link" data-action="edit">${icon("edit")}Edit counts</button>`,
+      .join("")}`,
   );
+}
+function multiplesMenu() {
+  const scope = { place: data.active, ...now };
+  const c = totals(recordsFor(scope));
+  modal(
+    "Add multiples",
+    `<p class="hint set-at"><strong class="truncate">${esc(data.places[scope.place])}</strong> · ${period(scope.year, scope.month)}</p>
+  <div class="tracks group-tabs">${groups.map(({ label }, i) => `<button type="button" data-group="${i}">${label}</button>`).join("")}</div>
+  <p class="hint" role="status" id="set-hint"></p>
+  <div class="set-options"></div>
+  <p class="hint">Already counted? <button type="button" class="link" id="set-edit">Edit counts</button></p>`,
+  );
+  const tabs = dialog.querySelectorAll("[data-group]");
+  function pick(index) {
+    const { types } = groups[index];
+    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", i === index));
+    $("#set-hint").textContent =
+      `Add ${index + 2} babies. Undo removes all ${index + 2}.`;
+    $(".set-options").innerHTML =
+      types
+        .map(
+          (t) =>
+            `<button type="button" class="secondary" data-set="${t}">${Array.from(t, (x) => `<i class="dot ${x === "b" ? "blue" : ""}"></i>`).join("")}${composition(t).label}${icon("add")}</button>`,
+        )
+        .join("") +
+      `<p class="hint">${c.counts[index]} ${groups[index].unit}${c.counts[index] === 1 ? "" : "s"} this month</p>`;
+  }
+  tabs.forEach((tab, i) => (tab.onclick = () => pick(i)));
+  $(".set-options").onclick = (e) => {
+    const button = e.target.closest("[data-set]");
+    if (button) adjust(button.dataset.set, scope, 1);
+  };
+  $("#set-edit").onclick = () => edit(scope);
+  pick(0);
 }
 function adjust(type, scope, direction) {
   const count = totals(recordsFor(scope));
-  const pair = Object.hasOwn(count.twins, type);
+  const group = groupFor(type);
   const before = milestones.earned();
-  if (pair) {
-    count.twins[type] += direction;
-    count.girls += direction * (type === "gg" ? 2 : type === "gb" ? 1 : 0);
-    count.boys += direction * (type === "bb" ? 2 : type === "gb" ? 1 : 0);
+  if (group) {
+    const { girls, boys } = composition(type);
+    count[group.key][type] += direction;
+    count.girls += direction * girls;
+    count.boys += direction * boys;
   } else count[type + "s"] += direction;
   if (!writeCounts(scope, count)) return;
   if (direction > 0) undo.push({ scope, type });
   else undo.pop();
   dialog.close();
   render();
-  const note = `${direction > 0 ? "Added" : "Undid"} ${pair ? "twins" : "1 " + type}`;
+  const note = `${direction > 0 ? "Added" : "Undid"} ${group ? type.length + " babies" : "1 " + type}`;
   milestones.notify(
     before,
     `${note} · ${data.places[scope.place]} · ${period(scope.year, scope.month)}`,
@@ -464,14 +558,14 @@ function edit({ place, year, month }, fromPast = false) {
   const scope = { place, year, month };
   const c = totals(recordsFor(scope));
   const field = (k, label) =>
-    `<label>${label}<input type="number" inputmode="numeric" required min="0" max="9999" name="${k}" value="${c[k] ?? c.twins[k]}"></label>`;
+    `<label>${label}<input type="number" inputmode="numeric" required min="0" max="9999" name="${k}" value="${c[k] ?? c[groupFor(k).key][k]}"></label>`;
   modal(
     "Edit counts",
     `<p><strong>${esc(data.places[place])}</strong><br>${period(year, month)}</p>
  <div class="pair">${field("girls", "Girls")}${field("boys", "Boys")}</div>
- <h3 class="divider">Twin pairs</h3>
- <p class="hint">Both babies must be included in the totals above. If already counted, enter the pair here and leave the totals unchanged.</p>
- <div class="twins-fields">${field("gg", "Two girls")}${field("gb", "Girl + boy")}${field("bb", "Two boys")}</div>
+ <h3 class="divider">Multiple births</h3>
+ <p class="hint">Include every baby in the totals above. If already counted, enter just the sets below.</p>
+ <div class="set-editor">${groups.map(({ label, types }, i) => `<details ${i === 0 ? "open" : ""}><summary>${label} · <span>${c.counts[i]}</span></summary><div class="set-fields">${types.map((t) => field(t, composition(t).label)).join("")}</div></details>`).join("")}</div>
  <p class="hint">Saving replaces this month’s counts at this workplace.</p>${buttons("Save")}`,
     (v) => {
       const before = milestones.earned();
@@ -479,7 +573,7 @@ function edit({ place, year, month }, fromPast = false) {
         !writeCounts(scope, {
           girls: +v.girls,
           boys: +v.boys,
-          twins: { gg: +v.gg, gb: +v.gb, bb: +v.bb },
+          ...setsFrom((t) => +v[t]),
         })
       )
         return;
@@ -489,6 +583,13 @@ function edit({ place, year, month }, fromPast = false) {
       milestones.notify(before, "Saved " + period(year, month));
     },
   );
+  dialog.querySelectorAll(".set-editor details").forEach((box) => {
+    box.oninput = () => {
+      box.querySelector("span").textContent = Array.from(
+        box.querySelectorAll("input"),
+      ).reduce((sum, input) => sum + Number(input.value), 0);
+    };
+  });
 }
 // Manifest fullscreen and the Fullscreen API have independent lifetimes.
 // Only the API session can be ended with document.exitFullscreen().
@@ -728,7 +829,7 @@ function settings(restarted = false) {
 }
 function download() {
   const csv = [
-    "Workplace,Year,Month,Girls,Boys,Total,Twin pairs,Two girls,Girl and boy,Two boys",
+    "Workplace,Year,Month,Girls,Boys,Total,Twin pairs,Two girls,Girl and boy,Two boys,Triplet sets,3 girls,2 girls and 1 boy,1 girl and 2 boys,3 boys,Quadruplet sets,4 girls,3 girls and 1 boy,2 girls and 2 boys,1 girl and 3 boys,4 boys",
     ...data.records.map((r) => {
       let n = data.places[r.place].replaceAll('"', '""');
       if (/^[=+@-]/.test(n)) n = "'" + n;
@@ -739,10 +840,10 @@ function download() {
         r.girls,
         r.boys,
         r.girls + r.boys,
-        totals([r]).pairs,
-        r.twins?.gg || 0,
-        r.twins?.gb || 0,
-        r.twins?.bb || 0,
+        ...groups.flatMap(({ key, types }) => [
+          sumSets(r[key] || {}),
+          ...types.map((t) => r[key]?.[t] || 0),
+        ]),
       ].join(",");
     }),
   ].join("\r\n");
@@ -755,6 +856,7 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 main.addEventListener("change", (e) => {
+  if (e.target.id === "collection") return milestones.category(+e.target.value);
   if (e.target.matches("select")) {
     filters[e.target.name] = e.target.value === "all" ? "all" : +e.target.value;
     render();
@@ -784,12 +886,11 @@ document.addEventListener("click", (e) => {
       return navigate(a);
     case "girl":
     case "boy":
-    case "gg":
-    case "gb":
-    case "bb":
       return adjust(a, { place: data.active, ...now }, 1);
-    case "twins":
-      return twinsMenu();
+    case "multiples":
+      return multiplesMenu();
+    case "sets":
+      return setsSummary();
     case "undo": {
       const last = undo.at(-1);
       if (last) adjust(last.type, last.scope, -1);
