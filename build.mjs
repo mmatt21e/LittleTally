@@ -62,15 +62,23 @@ if (!process.env.TALLY_OUT) {
     /url\((.*?)\)/g,
     (_, path) => "url(" + embed(path) + ")",
   );
-  const js = read("site/app.js")
-    .replaceAll("./stork.svg", embed("stork.svg"))
-    .replace(
-      "./${type}.svg",
-      '${type==="girl"?"' + embed("girl.svg") + '":"' + embed("boy.svg") + '"}',
-    );
+  const js =
+    read("site/milestones.js") +
+    "\n" +
+    read("site/app.js")
+      .replaceAll("./stork.svg", embed("stork.svg"))
+      .replace(
+        "./${type}.svg",
+        '${type==="girl"?"' +
+          embed("girl.svg") +
+          '":"' +
+          embed("boy.svg") +
+          '"}',
+      );
   const html = read("site/index.html")
     .replace("<html ", "<html data-preview ")
     .replace(/<link .*?>/g, "")
+    .replace('<script src="./milestones.js" defer></script>', "")
     .replace(
       /<script src="\.\/(?:backup-store|drive-[\w-]+)\.js" defer><\/script>/g,
       "",

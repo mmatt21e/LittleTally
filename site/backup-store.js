@@ -24,7 +24,7 @@
   const integer = (value, min, max) =>
     Number.isInteger(value) && value >= min && value <= max;
 
-  function validate(data) {
+  function validate(data, version) {
     fields(data, ["active", "places", "records"]);
     const { active } = data;
     requireValid(Array.isArray(data.places) && Array.isArray(data.records));
@@ -51,8 +51,11 @@
     const currentYear = today.getFullYear();
     const records = [];
     const months = new Set();
+    const keys = ["place", "year", "month", "girls", "boys"];
     for (const row of data.records) {
-      fields(row, ["place", "year", "month", "girls", "boys"]);
+      const hasTwins =
+        version !== 1 && row != null && Object.hasOwn(row, "twins");
+      fields(row, hasTwins ? [...keys, "twins"] : keys);
       const { place, year, month, girls, boys } = row;
       requireValid(
         integer(place, 0, places.length - 1) &&
@@ -65,13 +68,32 @@
       const key = [place, year, month].join("/");
       requireValid(!months.has(key));
       months.add(key);
-      records.push({ place, year, month, girls, boys });
+      const record = { place, year, month, girls, boys };
+      if (hasTwins) {
+        fields(row.twins, ["gg", "gb", "bb"]);
+        const { gg, gb, bb } = row.twins;
+        // A pair describes two babies already included in this month's counts.
+        requireValid(
+          [gg, gb, bb].every((n) => Number.isInteger(n) && n >= 0) &&
+            2 * gg + gb <= girls &&
+            2 * bb + gb <= boys,
+        );
+        if (gg + gb + bb > 0) record.twins = { gg, gb, bb };
+      }
+      records.push(record);
     }
     return { active, places, records };
   }
 
+  // Keep snapshots without twin counts compatible with the original app.
+  const versionFor = (data) => (data.records.some((row) => row.twins) ? 2 : 1);
+
   function encode(data) {
-    const text = JSON.stringify({ version: 1, data: validate(data) });
+    const snapshot = validate(data);
+    const text = JSON.stringify({
+      version: versionFor(snapshot),
+      data: snapshot,
+    });
     checkSize(text);
     return text;
   }
@@ -87,8 +109,9 @@
       throw new Error("Cannot read this Little Tally backup.");
     }
     fields(file, ["version", "data"]);
-    requireValid(file.version === 1);
-    return { version: 1, data: validate(file.data) };
+    const data = validate(file.data, file.version);
+    requireValid(file.version === versionFor(data));
+    return { version: file.version, data };
   }
 
   function comparable(data) {

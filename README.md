@@ -8,9 +8,9 @@ Count deliveries by workplace, year and month. The app stores totals on your dev
 
 [Open the blank tracker](preview/LittleTally.html) in Chrome or [open the interactive mockup](preview/Mockup.html) to explore two fictional workplaces and three years of sample counts. The files run locally. Keep the tracker at the same file path and export counts regularly. Moving or renaming it can make saved counts inaccessible. The hosted app has separate storage and supports installation and automatic updates.
 
-| Tally | History | Workplaces |
-| --- | --- | --- |
-| ![December tally with buttons for adding a girl or a boy](preview/Tally.png) | ![Delivery history by workplace, year and month](preview/History.png) | ![Workplaces with all-time counts](preview/Workplaces.png) |
+| Tally | History | Badges | Workplaces |
+| --- | --- | --- | --- |
+| ![December tally with Add twins](preview/Tally.png) | ![Delivery history by workplace, year and month](preview/History.png) | ![Milestone badges](preview/Badges.png) | ![Workplaces with all-time counts](preview/Workplaces.png) |
 
 ## Screen layout
 
@@ -25,16 +25,26 @@ Little Tally adapts to the visible Chrome window when you resize it or rotate yo
 ## Count deliveries
 
 1. Add a workplace using its name or a nickname. Verify the workplace at the top before tapping.
-2. Tap **Add girl** or **Add boy** once per baby. For multiples, count each baby separately. The phone’s local calendar determines the month.
-3. Use **Undo last** to reverse the most recent tap in this session, even after switching workplaces. **Edit counts** replaces the selected month’s totals for that workplace.
+2. Tap **Add girl** or **Add boy** once per baby. For twins, use **Add twins** and choose **Two girls**, **Girl and boy** or **Two boys**. This adds two babies and one twin pair. The phone’s local calendar determines the month.
+3. **Undo** reverses the most recent addition in this session, including both babies in a pair. **Edit** replaces the month’s totals for that workplace. If twins are already counted, enter their pair in the twin fields and leave the baby totals unchanged.
 4. On Tally, **This year** shows the selected workplace’s yearly counts. **Grand total** includes every workplace and every year, with separate counts for girls and boys. Tap either row to open its breakdown in **History**. Changing History filters leaves the active tally workplace unchanged.
-5. Choose **Enter counts** in History to fill in earlier months. Tap a saved month to correct it. Setting both counts to zero removes the row.
+5. Choose **Enter counts** in History to fill in earlier months. Tap a saved month to correct it. Setting all counts, including twin pairs, to zero removes the row.
+
+## Badges and sharing
+
+Open **Badges** to see milestones for babies, twin pairs and active months across all workplaces. A month with at least one baby counts once, even across workplaces. The months can be nonconsecutive. Badges reflect current counts, including past entries, corrections, undo and restored history.
+
+Tap an earned badge to preview its card. **Share stats** shows all-time numbers. For a specific workplace, year or month, set the filters in **History** and tap **Share**. Choose a total, a breakdown, twin pairs, girls or boys. The preview omits workplace names. Consider whether small counts and time periods could identify anyone before you share.
+
+Use **Share** on supported devices, **Save image** for a square PNG, or **Copy text**. The app never posts automatically. Demo cards are labeled. CSV exports include workplace names and twin counts and should stay private.
 
 ## Keep your data
 
 Aggregate counts, workplace labels and the selected workplace are saved locally. Use nicknames if preferred. Leave out patient names, dates of birth and other identifying details. Counting works without an account.
 
 ### Optional Google Drive backup
+
+The web app reads earlier backups. Backups with twin pairs require the updated web app. On other devices, open **Settings → Check for updates** before restoring them.
 
 1. In the hosted web app, select **Settings → Connect Google Drive**. Choose a personal account and approve access to Little Tally’s hidden application folder. If the browser blocks the sign-in window, allow it and tap Connect again. The downloadable files and sample counts stay offline.
 2. Edits save locally immediately. After five seconds without another change, Little Tally backs up the current tally while open, online and authorized. Check the small badge on Settings or open Settings for the last confirmed backup. **Back up now** checks immediately. Unchanged data does not use another version.
@@ -61,7 +71,7 @@ npm test
 npm start
 ```
 
-Open [the local app](http://127.0.0.1:4397/LittleTally/) or [the local demo](http://127.0.0.1:4397/LittleTally/?demo). Run `npm run test:layout` to verify the standalone preview across Chrome window sizes. Run `npm run preview` to rebuild the standalone mockup and capture the three screens in Chrome. Edit the files in `site/` and the service worker in `worker.js`. The build produces the deployable `dist/` directory.
+Open [the local app](http://127.0.0.1:4397/LittleTally/) or [the local demo](http://127.0.0.1:4397/LittleTally/?demo). Run `npm run test:layout` to verify the standalone preview across Chrome window sizes. Run `npm run preview` to rebuild the standalone mockup and capture the four screens in Chrome. Edit the files in `site/` and the service worker in `worker.js`. The build produces the deployable `dist/` directory.
 
 ## GitHub Pages
 

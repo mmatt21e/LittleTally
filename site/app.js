@@ -1,6 +1,11 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 const icons = {
+  Badges:
+    "M8 14 6 22l6-3 6 3-2-8M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM12 6v6M9 9h6",
+  share: "M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2",
+  twins:
+    "M11 9a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm10 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM1 20a6 6 0 0 1 11 0 6 6 0 0 1 11 0",
   pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
   down: "m6 9 6 6 6-6",
   right: "m9 6 6 6-6 6",
@@ -68,6 +73,9 @@ function initial() {
             month,
             girls: latest ? 18 : 6 + (n % 8),
             boys: latest ? 16 : 5 + (n % 9),
+            ...(latest || n % 9 === 0
+              ? { twins: { gg: 0, gb: 1, bb: 0 } }
+              : {}),
           });
         }
       }
@@ -149,23 +157,54 @@ function matches(r, f) {
   );
 }
 function totals(list) {
-  const girls = list.reduce((a, r) => a + r.girls, 0),
-    boys = list.reduce((a, r) => a + r.boys, 0);
-  return { girls, boys, total: girls + boys };
+  let girls = 0,
+    boys = 0;
+  const twins = { gg: 0, gb: 0, bb: 0 };
+  for (const r of list) {
+    girls += r.girls;
+    boys += r.boys;
+    if (r.twins) for (const k of Object.keys(twins)) twins[k] += r.twins[k];
+  }
+  return {
+    girls,
+    boys,
+    total: girls + boys,
+    twins,
+    pairs: twins.gg + twins.gb + twins.bb,
+  };
 }
+const pairLabel = (n) => n + (n === 1 ? " twin pair" : " twin pairs");
 const recordsFor = (f) => data.records.filter((r) => matches(r, f));
-function writeCounts(scope, girls, boys) {
+function writeCounts(scope, { girls, boys, twins }) {
+  if (girls > 9999 || boys > 9999) {
+    fail("Monthly limit reached. Review the counts.");
+    return false;
+  }
+  const minGirls = twins.gg * 2 + twins.gb,
+    minBoys = twins.bb * 2 + twins.gb;
+  if (minGirls > girls || minBoys > boys) {
+    fail(
+      `These pairs require at least ${minGirls} girls and ${minBoys} boys. Adjust the totals or the pairs.`,
+    );
+    return false;
+  }
   const records = data.records.filter((r) => !matches(r, scope));
-  if (girls + boys) records.push({ ...scope, girls, boys });
+  if (girls + boys)
+    records.push({
+      ...scope,
+      girls,
+      boys,
+      ...(twins.gg || twins.gb || twins.bb ? { twins } : {}),
+    });
   return save({ ...data, records });
 }
 function splitCounts(girls, boys) {
   return `<span class="legend"><span><i class="dot"></i>${girls} girls</span><span><i class="dot blue"></i>${boys} boys</span></span>`;
 }
-function summary(rows, label) {
-  const { girls, boys, total } = totals(rows);
+function summary(rows) {
+  const { girls, boys, total, pairs } = totals(rows);
   return `<section class="summary box">
- <span class="row"><strong>${label}</strong><span class="sum">${total} total</span></span>
+ <span class="row"><button class="link history-share" data-action="share" aria-label="Share filtered statistics" ${total ? "" : "disabled"}>${icon("share")}Share</button><strong>${pairs ? pairLabel(pairs) : ""}</strong><span class="sum">${total} total</span></span>
  <span class="bar" aria-hidden="true"><span style="width:${total ? (100 * girls) / total : 0}%"></span><span style="width:${total ? (100 * boys) / total : 0}%"></span></span>
  ${splitCounts(girls, boys)}</section>`;
 }
@@ -191,7 +230,7 @@ function tally() {
   return `<button class="choice" data-action="choose">${icon("pin")}<span>${esc(data.places[place])}</span>${icon("down")}</button>
  <section class="hero"><div><p class="eyebrow">${period(now.year, now.month)}</p><h2 class="total" ${count.total >= 1000 ? "data-wide" : ""}>${count.total}</h2><p class="caption">Babies delivered</p></div><img src="./stork.svg" alt=""></section>
  <div class="cards">${card("girl")}${card("boy")}</div>
- <div class="actions"><button data-action="edit">${icon("edit")}Edit counts</button><button data-action="undo" ${undo.length ? "" : "disabled"}>${icon("undo")}Undo last</button></div>
+ <div class="actions"><button data-action="twins">${icon("twins")}Add twins${count.pairs ? ` (${count.pairs})` : ""}</button><button data-action="edit">${icon("edit")}Edit</button><button data-action="undo" ${undo.length ? "" : "disabled"}>${icon("undo")}Undo</button></div>
  <section class="summary box rollups" aria-label="Delivery totals">
  ${tallyRow(recordsFor({ place, year: now.year }), "year", "This year", "This workplace")}
  ${tallyRow(data.records, "grand", "Grand total", "All workplaces")}
@@ -277,8 +316,8 @@ function historyView() {
  <div class="filters"><label>Workplace<select name="place">${options([["all", "All workplaces"], ...places()], filters.place)}</select></label>
  <div class="pair"><label>Year<select name="year">${options([[0, "All years"], ...years.map((y) => [y, y])], filters.year)}</select></label>
  <label>Month<select name="month">${options([[0, "All months"], ...monthList()], filters.month)}</select></label></div></div>
- ${summary(rows, "Deliveries")}
- ${pages(rows.map((r) => `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(data.places[r.place])}</small><small>${r.girls} girls · ${r.boys} boys</small></span><strong>${r.girls + r.boys}</strong>${icon("edit")}</button>`).join("") || '<p class="entry hint">No counts for these filters.</p>')}`;
+ ${summary(rows)}
+ ${pages(rows.map((r) => `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(data.places[r.place])}</small><small>${r.girls} girls · ${r.boys} boys${r.twins ? " · " + pairLabel(totals([r]).pairs) : ""}</small></span><strong>${r.girls + r.boys}</strong>${icon("edit")}</button>`).join("") || '<p class="entry hint">No counts for these filters.</p>')}`;
 }
 function workplaces(choose = false) {
   return `<div class="locations">${pages(
@@ -300,8 +339,10 @@ function render() {
       ? tally()
       : view === "History"
         ? historyView()
-        : `<h2>Workplaces</h2><p class="hint">All-time counts. Tap a workplace to tally there.</p>${workplaces()}`;
-  $("nav").innerHTML = ["Tally", "History", "Workplaces"]
+        : view === "Badges"
+          ? milestones.gallery()
+          : `<h2>Workplaces</h2><p class="hint">All-time counts. Tap a workplace to tally there.</p>${workplaces()}`;
+  $("nav").innerHTML = ["Tally", "History", "Badges", "Workplaces"]
     .map(
       (name) =>
         `<button data-action="${name}" ${name === view ? 'aria-current="page"' : ""}><span>${icon(name)}</span>${name}</button>`,
@@ -324,31 +365,46 @@ function navigate(page) {
   render();
   window.scrollTo(0, 0);
 }
-function add(type) {
+function twinsMenu() {
   const scope = { place: data.active, ...now };
-  const count = totals(recordsFor(scope));
-  if (count[type + "s"] >= 9999)
-    return fail("Monthly limit reached. Review the counts.");
-  count[type + "s"]++;
-  if (!writeCounts(scope, count.girls, count.boys)) return;
-  undo.push({ scope, type });
-  render();
-  toast(
-    `Added 1 ${type} · ${data.places[scope.place]} · ${period(scope.year, scope.month)}`,
+  const { pairs } = totals(recordsFor(scope));
+  modal(
+    "Add twins",
+    `<p><strong>${esc(data.places[scope.place])}</strong> · ${period(scope.year, scope.month)}</p>
+    <p class="hint">Choose a pair to add two babies together. Undo removes both.</p>
+    <div class="twins-options">${[
+      ["gg", "Two girls"],
+      ["gb", "Girl and boy"],
+      ["bb", "Two boys"],
+    ]
+      .map(
+        ([type, label]) =>
+          `<button type="button" class="secondary" data-action="${type}"><i class="dot ${type === "bb" ? "blue" : ""}"></i><i class="dot ${type === "gg" ? "" : "blue"}"></i>${label}${icon("add")}</button>`,
+      )
+      .join("")}</div>
+    <p>${pairLabel(pairs)} this month</p>
+    <p class="hint">Already counted the babies? Mark their pair in Edit counts.</p>
+    <button type="button" class="link" data-action="edit">${icon("edit")}Edit counts</button>`,
   );
 }
-function reverse() {
-  const last = undo.at(-1);
-  if (!last) return;
-  const { scope, type } = last;
+function adjust(type, scope, direction) {
   const count = totals(recordsFor(scope));
-  if (!count[type + "s"]) return;
-  count[type + "s"]--;
-  if (!writeCounts(scope, count.girls, count.boys)) return;
-  undo.pop();
+  const pair = Object.hasOwn(count.twins, type);
+  const before = milestones.earned();
+  if (pair) {
+    count.twins[type] += direction;
+    count.girls += direction * (type === "gg" ? 2 : type === "gb" ? 1 : 0);
+    count.boys += direction * (type === "bb" ? 2 : type === "gb" ? 1 : 0);
+  } else count[type + "s"] += direction;
+  if (!writeCounts(scope, count)) return;
+  if (direction > 0) undo.push({ scope, type });
+  else undo.pop();
+  dialog.close();
   render();
-  toast(
-    `Undid 1 ${type} · ${data.places[scope.place]} · ${period(scope.year, scope.month)}`,
+  const note = `${direction > 0 ? "Added" : "Undid"} ${pair ? "twins" : "1 " + type}`;
+  milestones.notify(
+    before,
+    `${note} · ${data.places[scope.place]} · ${period(scope.year, scope.month)}`,
   );
 }
 function modal(title, content, submit) {
@@ -408,18 +464,29 @@ function edit({ place, year, month }, fromPast = false) {
   const scope = { place, year, month };
   const c = totals(recordsFor(scope));
   const field = (k, label) =>
-    `<label>${label}<input type="number" inputmode="numeric" required min="0" max="9999" name="${k}" value="${c[k]}"></label>`;
+    `<label>${label}<input type="number" inputmode="numeric" required min="0" max="9999" name="${k}" value="${c[k] ?? c.twins[k]}"></label>`;
   modal(
     "Edit counts",
     `<p><strong>${esc(data.places[place])}</strong><br>${period(year, month)}</p>
  <div class="pair">${field("girls", "Girls")}${field("boys", "Boys")}</div>
- <p class="hint">Enter monthly totals. Saving replaces this month’s counts at this workplace.</p>${buttons("Save")}`,
+ <h3 class="divider">Twin pairs</h3>
+ <p class="hint">Both babies must be included in the totals above. If already counted, enter the pair here and leave the totals unchanged.</p>
+ <div class="twins-fields">${field("gg", "Two girls")}${field("gb", "Girl + boy")}${field("bb", "Two boys")}</div>
+ <p class="hint">Saving replaces this month’s counts at this workplace.</p>${buttons("Save")}`,
     (v) => {
-      if (!writeCounts(scope, +v.girls, +v.boys)) return;
+      const before = milestones.earned();
+      if (
+        !writeCounts(scope, {
+          girls: +v.girls,
+          boys: +v.boys,
+          twins: { gg: +v.gg, gb: +v.gb, bb: +v.bb },
+        })
+      )
+        return;
       undo = undo.filter((t) => !matches(t.scope, scope));
       if (fromPast) filters = { place, year, month: 0 };
       navigate(view);
-      toast("Saved " + period(year, month));
+      milestones.notify(before, "Saved " + period(year, month));
     },
   );
 }
@@ -562,7 +629,7 @@ function settings() {
 }
 function download() {
   const csv = [
-    "Workplace,Year,Month,Girls,Boys,Total",
+    "Workplace,Year,Month,Girls,Boys,Total,Twin pairs,Two girls,Girl and boy,Two boys",
     ...data.records.map((r) => {
       let n = data.places[r.place].replaceAll('"', '""');
       if (/^[=+@-]/.test(n)) n = "'" + n;
@@ -573,6 +640,10 @@ function download() {
         r.girls,
         r.boys,
         r.girls + r.boys,
+        totals([r]).pairs,
+        r.twins?.gg || 0,
+        r.twins?.gb || 0,
+        r.twins?.bb || 0,
       ].join(",");
     }),
   ].join("\r\n");
@@ -608,14 +679,29 @@ document.addEventListener("click", (e) => {
     case "next":
       return fitPage(el.closest(".pages"), a === "next" ? 1 : -1);
     case "Tally":
+    case "Badges":
     case "Workplaces":
     case "History":
       return navigate(a);
     case "girl":
     case "boy":
-      return add(a);
-    case "undo":
-      return reverse();
+    case "gg":
+    case "gb":
+    case "bb":
+      return adjust(a, { place: data.active, ...now }, 1);
+    case "twins":
+      return twinsMenu();
+    case "undo": {
+      const last = undo.at(-1);
+      if (last) adjust(last.type, last.scope, -1);
+      return;
+    }
+    case "share":
+      return milestones.stats(view === "History" ? filters : null);
+    case "category":
+      return milestones.category(i);
+    case "medal":
+      return milestones.medal(i);
     case "grand":
       filters = { place: "all", year: 0, month: 0 };
       return navigate("History");

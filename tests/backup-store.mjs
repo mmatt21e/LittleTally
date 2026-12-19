@@ -21,6 +21,67 @@ test("version 1 preserves ordered workplaces, empty locations, active index and 
   }
 });
 
+const withTwins = (twins) => ({
+  ...local,
+  records: [{ ...row, girls: 3, boys: 5, twins }, local.records[1]],
+});
+
+test("version 2 preserves twin pairs alongside ordinary records without changing totals", () => {
+  const data = withTwins({ gg: 1, gb: 1, bb: 2 });
+  const text = encode(data);
+  const restored = decode(text);
+  assert.deepEqual(restored, { version: 2, data });
+  assert.equal(encode(restored.data), text);
+  assert.notEqual(validate(data).records[0].twins, data.records[0].twins);
+  assert.throws(() => decode(JSON.stringify({ version: 1, data })));
+  const max = { ...row, girls: 9999, twins: { gg: 0, gb: 9999, bb: 0 } };
+  assert.deepEqual(decode(encode({ ...local, records: [max] })).data.records, [
+    max,
+  ]);
+});
+
+test("empty twin counts normalize to the original version 1 format", () => {
+  const data = withTwins({ gg: 0, gb: 0, bb: 0 });
+  const plain = {
+    ...local,
+    records: [{ ...row, girls: 3, boys: 5 }, local.records[1]],
+  };
+  assert.equal(encode(data), encode(plain));
+  assert.equal(chooseBackup({ local: data, remote: plain }), "same");
+  assert.throws(() => decode(JSON.stringify({ version: 1, data })));
+});
+
+test("rejects invalid pair counts and pairs exceeding either baby count", () => {
+  for (const twins of [
+    null,
+    {},
+    [],
+    { gg: 1, gb: 1 },
+    { gg: 1, gb: 1, bb: 1, other: 0 },
+    { gg: -1, gb: 1, bb: 0 },
+    { gg: 0, gb: "1", bb: 0 },
+    { gg: 0, gb: 1, bb: 0.5 },
+    { gg: 1, gb: 2, bb: 0 },
+    { gg: 0, gb: 2, bb: 2 },
+    { gg: 0, gb: 4, bb: 0 },
+  ]) {
+    const data = withTwins(twins);
+    assert.throws(() => encode(data));
+    assert.throws(() => decode(JSON.stringify({ version: 2, data })));
+  }
+});
+
+test("twin composition changes participate in Drive conflict detection", () => {
+  const here = withTwins({ gg: 1, gb: 0, bb: 1 });
+  const remote = withTwins({ gg: 0, gb: 2, bb: 0 });
+  assert.equal(chooseBackup({ local: here, remote }), "conflict");
+  assert.equal(chooseBackup({ local: here, remote, base: true }), "upload");
+  assert.equal(
+    chooseBackup({ local: here, remote: withTwins({ bb: 1, gb: 0, gg: 1 }) }),
+    "same",
+  );
+});
+
 test("only accepts well-formed versioned backups without extra fields", () => {
   for (const file of [
     null,

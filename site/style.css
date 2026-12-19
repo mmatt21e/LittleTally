@@ -1373,3 +1373,287 @@ dialog.paused {
     -webkit-user-select: none;
   }
 }
+
+/* Twin counts and milestone collection */
+.twins-options,
+.share-panel,
+.goal {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.twins-options button {
+  justify-content: flex-start;
+  padding-inline: 18px;
+}
+.twins-options svg {
+  margin-left: auto;
+}
+.twins-options i {
+  margin: 0;
+}
+.twins-fields,
+.tracks,
+.medals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.actions {
+  padding: 0;
+  gap: 3px;
+}
+.actions button {
+  gap: 4px;
+  white-space: nowrap;
+}
+.actions [data-action="twins"] {
+  color: var(--purple);
+}
+.history-share {
+  min-height: 40px;
+  margin-block: -11px;
+  gap: 4px;
+}
+@container (height < 680px) and (width < 360px) {
+  nav button {
+    gap: 2px;
+    font-size: 11px;
+  }
+  nav span {
+    width: 25px;
+  }
+}
+.history .summary .row {
+  gap: 4px;
+  font-size: 14px;
+}
+.history .summary strong {
+  font-size: 13px;
+  color: var(--purple);
+}
+.history .summary .sum {
+  font-size: inherit;
+}
+.badges {
+  width: min(100%, 550px);
+  margin-inline: auto;
+}
+.tracks {
+  padding: 4px;
+  background: #efe8f5;
+  border-radius: 16px;
+  gap: 2px;
+}
+.tracks button {
+  font-size: 14px;
+  min-height: 40px;
+  color: var(--purple);
+}
+.tracks [aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #4f376b25;
+}
+.progress {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 8px 2px;
+}
+.progress strong {
+  font: 600 22px/1.1 var(--serif);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.progress .bar {
+  background: #eae2f1;
+  margin: 10px 0 6px;
+  height: 8px;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+  background: #8966ae;
+}
+.medals {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, 1.2cqh, 12px);
+}
+.medals button {
+  flex-direction: column;
+  min-height: 0;
+  gap: 4px;
+  padding: 8px 2px;
+  font-size: 13px;
+  color: var(--muted);
+  background: #f6f1ec;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.medals button:has(svg) {
+  background: white;
+  color: var(--purple);
+}
+.medals img {
+  min-height: 0;
+  flex: 1;
+  width: 100%;
+  object-fit: contain;
+  max-height: 138px;
+}
+.medals span {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.medals svg {
+  height: 15px;
+  width: 15px;
+  stroke-width: 3;
+}
+.goal {
+  text-align: center;
+}
+.goal img {
+  width: min(48%, 175px);
+  margin: auto;
+}
+.share-panel canvas {
+  display: block;
+  width: min(100%, 41dvh);
+  height: auto;
+  margin: auto;
+}
+.share-panel .pair {
+  gap: 8px;
+}
+.share-panel [role="status"]:empty {
+  display: none;
+}
+@container (width < 335px) {
+  .actions button,
+  .twins-fields label,
+  .tracks button {
+    font-size: 12px;
+  }
+  .actions svg {
+    width: 16px;
+  }
+  .progress strong {
+    font-size: 18px;
+  }
+  .badges h2 {
+    font-size: 24px;
+  }
+  .progress,
+  .history .summary .row,
+  .history .summary strong {
+    font-size: 12px;
+  }
+  nav button {
+    font-size: 11px;
+  }
+}
+@container (height < 635px) {
+  .progress {
+    padding: 0;
+  }
+  .progress .bar {
+    margin: 5px 0;
+  }
+  .medals button {
+    padding: 3px 0;
+    font-size: 11px;
+    gap: 1px;
+    border-radius: 12px;
+  }
+  .badges {
+    gap: 5px;
+  }
+  .tracks button,
+  .badges .link {
+    min-height: 35px;
+  }
+}
+@container (height < 490px) {
+  .progress p,
+  .progress .bar {
+    display: none;
+  }
+  .medals button {
+    flex-direction: row;
+  }
+  .medals img {
+    height: 100%;
+    min-width: 0;
+  }
+  .medals span {
+    font-size: 10px;
+    padding-right: 4px;
+  }
+  .medals span svg {
+    display: none;
+  }
+}
+@media (min-width: 480px) and (max-height: 620px) {
+  .badges {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    width: 100%;
+    column-gap: 12px;
+  }
+  .badges .medals {
+    grid-area: 1/2/4/3;
+    height: min(52dvh, 300px);
+    align-self: center;
+  }
+  .badges .row {
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .badges h2,
+  .progress strong {
+    font-size: 18px;
+  }
+  .badges .link,
+  .tracks button,
+  .progress {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .badges .progress p,
+  .badges .progress .bar {
+    display: block;
+  }
+  .actions button {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .actions svg {
+    width: 15px;
+  }
+  .history .summary strong,
+  .history .summary .sum,
+  .history-share {
+    font-size: 11px;
+  }
+}
+@media (min-width: 480px) and (max-width: 670px) and (max-height: 490px) {
+  .medals button {
+    flex-direction: column;
+  }
+  .medals img {
+    height: 0;
+  }
+  .medals span {
+    padding: 0;
+  }
+  .actions [data-action="edit"] svg,
+  .actions [data-action="undo"] svg {
+    display: none;
+  }
+}

@@ -106,7 +106,10 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
           .map((x) => JSON.parse(x));
         assert.deepEqual(meta.parents, ["appDataFolder"]);
         assert.equal(meta.appProperties.tally, "web-v1");
-        assert.equal(snap.version, 1);
+        assert.equal(
+          snap.version,
+          snap.data.records.some((r) => r.twins) ? 2 : 1,
+        );
         if (delayWrite) await delayWrite;
         return respond(metadata(add(snap.data)));
       }
@@ -124,7 +127,10 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
         });
       }
       assert.equal(u.searchParams.get("alt"), "media");
-      return respond({ version: 1, data: file.data });
+      return respond({
+        version: file.data.records.some((r) => r.twins) ? 2 : 1,
+        data: file.data,
+      });
     } catch (e) {
       errors.push(e.message);
       return respond({}, 400);
@@ -283,6 +289,13 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
   await d("confirm-keep");
   await status("synced");
   assert.equal(files.length, 10);
+  await close();
+  await a("twins");
+  await a("gb");
+  await a("settings");
+  await d("backup");
+  await status("synced");
+  assert.deepEqual(files[0].data.records[0].twins, { gg: 0, gb: 1, bb: 0 });
   await d("disconnect");
   await d("confirm-disconnect");
   assert.equal(await p.locator(".drive-badge").count(), 0);
@@ -296,7 +309,8 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
   await d("history");
   await d("preview");
   await d("restore");
-  assert.equal(await tally(), String(Number(local) + 3));
+  assert.equal(await tally(), String(Number(local) + 5));
+  assert.match(await p.textContent('[data-action="twins"]'), /\(1\)/);
   await a("settings");
   await d("backup");
   await status("synced");

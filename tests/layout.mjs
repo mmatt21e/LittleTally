@@ -59,7 +59,7 @@ try {
           ),
         ),
     );
-  for (const action of ["Tally", "History", "Workplaces"]) {
+  for (const action of ["Tally", "History", "Badges", "Workplaces"]) {
     await click(action);
     for (const [width, height] of screens) {
       await page.setViewportSize({ width, height });
@@ -134,7 +134,7 @@ try {
   }
   if (errors.length) console.log(JSON.stringify(errors));
   assert.equal(errors.length, 0);
-  console.log(screens.length * 3 + " layouts passed");
+  console.log(screens.length * 4 + " layouts passed");
 } finally {
   await chrome.close();
 }

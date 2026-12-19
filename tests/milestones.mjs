@@ -1,0 +1,160 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { server } from "../serve.mjs";
+import { once } from "node:events";
+import { readFileSync, mkdirSync } from "node:fs";
+
+test("Twin entries, corrections, badges and private sharing in mobile Chrome", async (t) => {
+  mkdirSync("test-results", { recursive: true });
+  const http = server("site").listen(0, "127.0.0.1");
+  t.after(() => http.close());
+  await once(http, "listening");
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  const p = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: "block",
+  });
+  p.setDefaultTimeout(4500);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.addInitScript(() => {
+    window.outputs = [];
+    Object.defineProperties(navigator, {
+      canShare: { configurable: true, value: () => true },
+      share: {
+        configurable: true,
+        value: async (v) =>
+          window.outputs.push(
+            v.files
+              ? [v.files[0].name, v.files[0].type, v.files[0].size]
+              : v.text,
+          ),
+      },
+      clipboard: {
+        configurable: true,
+        value: { writeText: async (v) => window.outputs.push(v) },
+      },
+    });
+  });
+  await p.goto("http://127.0.0.1:" + http.address().port + "/LittleTally/");
+  const click = (action) =>
+    p
+      .locator('[data-action="' + action + '"]:visible')
+      .first()
+      .click();
+  const save = () => p.locator("dialog button.primary").click();
+  const place = async (name) => {
+    await click("new");
+    await p.fill("dialog input", name);
+    await save();
+  };
+  const row = () =>
+    p.evaluate(
+      () => JSON.parse(localStorage["little-tally.v1.counts"]).records[0],
+    );
+  const total = async (n) =>
+    assert.equal(await p.textContent(".total"), String(n));
+  const badge = (i) => p.locator("[data-action=medal]").nth(i);
+  const group = (i) => p.locator("[data-action=category]").nth(i).click();
+  const output = () => p.evaluate(() => window.outputs.at(-1));
+  const snap = (name) =>
+    p.screenshot({ path: "test-results/" + name + ".png" });
+  await place("Private North");
+  await click("twins");
+  await snap("twins");
+  await click("gb");
+  await total(2);
+  assert.match(await p.textContent("#toast"), /badge/);
+  await click("undo");
+  await total(0);
+  await click("Badges");
+  assert.equal(await p.locator(".medals button:has(svg)").count(), 0);
+  await badge(0).click();
+  assert.equal(await p.locator("#send-card").count(), 0);
+  await click("close");
+  await click("Tally");
+  for (const type of ["gg", "bb", "gb"]) {
+    await click("twins");
+    await click(type);
+  }
+  await click("girl");
+  await total(7);
+  await click("undo");
+  await p.reload();
+  await total(6);
+  assert.deepEqual((await row()).twins, { gg: 1, gb: 1, bb: 1 });
+  await click("edit");
+  await p.fill("[name=boys]", "2");
+  await save();
+  assert.match(await p.textContent("#problem"), /at least 3 girls and 3 boys/);
+  await p.fill("[name=boys]", "3");
+  await p.fill("[name=gg]", "0");
+  await save();
+  await total(6);
+  assert.equal((await row()).twins.gg, 0);
+  await click("Workplaces");
+  await place("Secret South");
+  for (let i = 0; i < 4; i++) await click("boy");
+  await click("Badges");
+  assert.match(await badge(1).getAttribute("aria-label"), /10 babies, earned/);
+  await badge(1).click();
+  await p.click("#send-card");
+  const file = await output();
+  assert.deepEqual(file.slice(0, 2), ["little-tally.png", "image/png"]);
+  assert.ok(file[2] > 10000);
+  await snap("badge-share");
+  const download = p.waitForEvent("download");
+  await p.click("#save-card");
+  const png = readFileSync(await (await download).path());
+  assert.equal(png.readUInt32BE(16), 1080);
+  assert.equal(png.readUInt32BE(20), 1080);
+  await p.click("#copy-card");
+  assert.match(await output(), /10 babies/);
+  await click("close");
+  await group(2);
+  assert.equal(await p.textContent(".progress strong"), "1 active month");
+  await group(1);
+  assert.match(await p.textContent(".progress"), /2 twin pairs/);
+  await click("share");
+  await p.click("#copy-card");
+  assert.equal(await output(), "All time · 10 babies — Little Tally");
+  await click("close");
+  await click("History");
+  await p.selectOption("main [name=place]", "0");
+  await click("share");
+  await p.selectOption("dialog select", "1");
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, "canShare", { value: () => false }),
+  );
+  await p.click("#send-card");
+  assert.match(await output(), /One workplace · 6 babies · 3 girls · 3 boys/);
+  assert.doesNotMatch(await output(), /North|South|Private|Secret/);
+  await snap("stats-share");
+  await p.selectOption("dialog select", "2");
+  await p.click("#copy-card");
+  assert.match(await output(), /2 twin pairs/);
+  await click("close");
+  await click("record");
+  await p.fill("[name=gg]", "1");
+  await save();
+  assert.equal(await p.textContent(".sum"), "6 total");
+  assert.match(await p.textContent(".summary"), /3 twin pairs/);
+  await click("settings");
+  const csv = p.waitForEvent("download");
+  await click("export");
+  assert.match(
+    readFileSync(await (await csv).path(), "utf8"),
+    /,3,3,6,3,1,1,1/,
+  );
+  await click("close");
+  await click("Tally");
+  await click("undo");
+  await click("Badges");
+  await group(0);
+  assert.match(await badge(1).getAttribute("aria-label"), /locked/);
+  assert.deepEqual(errors, []);
+});

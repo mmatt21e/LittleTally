@@ -16,6 +16,7 @@ try {
   for (const [name, action] of [
     ["Tally"],
     ["History", "History"],
+    ["Badges", "Badges"],
     ["Workplaces", "Workplaces"],
   ]) {
     if (action) await page.click('[data-action="' + action + '"]');

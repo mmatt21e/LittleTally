@@ -14,7 +14,7 @@ pre{overflow:auto;background:#edf2f6;padding:16px}code{font-family:Consolas,mono
 blockquote{margin-left:0;border-left:4px solid #7394ad;padding-left:18px;color:#41586a}
 @media(max-width:700px){main{margin:0;border:0;border-radius:0;padding:20px 16px}h1{font-size:1.6rem}}
 @media print{body{background:white}main{margin:0;padding:0;max-width:none;border:0}header{display:none}.table-scroll{overflow:visible}table{font-size:9pt}th,td{min-width:0;padding:5px}img{max-height:8in}h2,h3{break-after:avoid}}</style></head>
-<body><main><header><span>Local document preview</span><a href="README.md">Markdown source</a><span>Source modified: 2026-12-19 16:36 (host local time)</span></header>
+<body><main><header><span>Local document preview</span><a href="README.md">Markdown source</a><span>Source modified: 2026-12-19 17:10 (host local time)</span></header>
 <h1 id="little-tally">Little Tally</h1>
 <p><a href="https://mmatt21e.github.io/LittleTally/"><strong>Open Little Tally</strong></a> · <a href="https://mmatt21e.github.io/LittleTally/?demo">Try the demo</a></p>
 <p>Count deliveries by workplace, year and month. The app stores totals on your device and works offline after the first online visit.</p>
@@ -25,13 +25,15 @@ blockquote{margin-left:0;border-left:4px solid #7394ad;padding-left:18px;color:#
 <tr>
 <th>Tally</th>
 <th>History</th>
+<th>Badges</th>
 <th>Workplaces</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><img src="preview/Tally.png" alt="December tally with buttons for adding a girl or a boy" /></td>
+<td><img src="preview/Tally.png" alt="December tally with Add twins" /></td>
 <td><img src="preview/History.png" alt="Delivery history by workplace, year and month" /></td>
+<td><img src="preview/Badges.png" alt="Milestone badges" /></td>
 <td><img src="preview/Workplaces.png" alt="Workplaces with all-time counts" /></td>
 </tr>
 </tbody>
@@ -47,14 +49,19 @@ blockquote{margin-left:0;border-left:4px solid #7394ad;padding-left:18px;color:#
 <h2 id="count-deliveries">Count deliveries</h2>
 <ol>
 <li>Add a workplace using its name or a nickname. Verify the workplace at the top before tapping.</li>
-<li>Tap <strong>Add girl</strong> or <strong>Add boy</strong> once per baby. For multiples, count each baby separately. The phone’s local calendar determines the month.</li>
-<li>Use <strong>Undo last</strong> to reverse the most recent tap in this session, even after switching workplaces. <strong>Edit counts</strong> replaces the selected month’s totals for that workplace.</li>
+<li>Tap <strong>Add girl</strong> or <strong>Add boy</strong> once per baby. For twins, use <strong>Add twins</strong> and choose <strong>Two girls</strong>, <strong>Girl and boy</strong> or <strong>Two boys</strong>. This adds two babies and one twin pair. The phone’s local calendar determines the month.</li>
+<li><strong>Undo</strong> reverses the most recent addition in this session, including both babies in a pair. <strong>Edit</strong> replaces the month’s totals for that workplace. If twins are already counted, enter their pair in the twin fields and leave the baby totals unchanged.</li>
 <li>On Tally, <strong>This year</strong> shows the selected workplace’s yearly counts. <strong>Grand total</strong> includes every workplace and every year, with separate counts for girls and boys. Tap either row to open its breakdown in <strong>History</strong>. Changing History filters leaves the active tally workplace unchanged.</li>
-<li>Choose <strong>Enter counts</strong> in History to fill in earlier months. Tap a saved month to correct it. Setting both counts to zero removes the row.</li>
+<li>Choose <strong>Enter counts</strong> in History to fill in earlier months. Tap a saved month to correct it. Setting all counts, including twin pairs, to zero removes the row.</li>
 </ol>
+<h2 id="badges-and-sharing">Badges and sharing</h2>
+<p>Open <strong>Badges</strong> to see milestones for babies, twin pairs and active months across all workplaces. A month with at least one baby counts once, even across workplaces. The months can be nonconsecutive. Badges reflect current counts, including past entries, corrections, undo and restored history.</p>
+<p>Tap an earned badge to preview its card. <strong>Share stats</strong> shows all-time numbers. For a specific workplace, year or month, set the filters in <strong>History</strong> and tap <strong>Share</strong>. Choose a total, a breakdown, twin pairs, girls or boys. The preview omits workplace names. Consider whether small counts and time periods could identify anyone before you share.</p>
+<p>Use <strong>Share</strong> on supported devices, <strong>Save image</strong> for a square PNG, or <strong>Copy text</strong>. The app never posts automatically. Demo cards are labeled. CSV exports include workplace names and twin counts and should stay private.</p>
 <h2 id="keep-your-data">Keep your data</h2>
 <p>Aggregate counts, workplace labels and the selected workplace are saved locally. Use nicknames if preferred. Leave out patient names, dates of birth and other identifying details. Counting works without an account.</p>
 <h3 id="optional-google-drive-backup">Optional Google Drive backup</h3>
+<p>The web app reads earlier backups. Backups with twin pairs require the updated web app. On other devices, open <strong>Settings → Check for updates</strong> before restoring them.</p>
 <ol>
 <li>In the hosted web app, select <strong>Settings → Connect Google Drive</strong>. Choose a personal account and approve access to Little Tally’s hidden application folder. If the browser blocks the sign-in window, allow it and tap Connect again. The downloadable files and sample counts stay offline.</li>
 <li>Edits save locally immediately. After five seconds without another change, Little Tally backs up the current tally while open, online and authorized. Check the small badge on Settings or open Settings for the last confirmed backup. <strong>Back up now</strong> checks immediately. Unchanged data does not use another version.</li>
@@ -73,7 +80,7 @@ npm run build
 npm test
 npm start
 </code></pre>
-<p>Open <a href="http://127.0.0.1:4397/LittleTally/">the local app</a> or <a href="http://127.0.0.1:4397/LittleTally/?demo">the local demo</a>. Run <code>npm run test:layout</code> to verify the standalone preview across Chrome window sizes. Run <code>npm run preview</code> to rebuild the standalone mockup and capture the three screens in Chrome. Edit the files in <code>site/</code> and the service worker in <code>worker.js</code>. The build produces the deployable <code>dist/</code> directory.</p>
+<p>Open <a href="http://127.0.0.1:4397/LittleTally/">the local app</a> or <a href="http://127.0.0.1:4397/LittleTally/?demo">the local demo</a>. Run <code>npm run test:layout</code> to verify the standalone preview across Chrome window sizes. Run <code>npm run preview</code> to rebuild the standalone mockup and capture the four screens in Chrome. Edit the files in <code>site/</code> and the service worker in <code>worker.js</code>. The build produces the deployable <code>dist/</code> directory.</p>
 <h2 id="github-pages">GitHub Pages</h2>
 <p>The web OAuth client uses the exact JavaScript origin <code>https://mmatt21e.github.io</code> and only the <code>drive.appdata</code> scope. The web client ID in <code>site/drive-api.js</code> is public. Never put a client secret or access token in this repository. Other origins need their own authorized OAuth configuration. The Chrome test suite simulates Drive and Google authorization locally using fictional data.</p>
 <p>The <a href="https://github.com/mmatt21e/LittleTally">public repository</a> uses GitHub Actions for deployment. The <a href=".github/workflows/pages.yml">Pages workflow</a> builds and deploys on pushes to <code>main</code> and supports manual runs. Only the contents of <code>dist/</code> are deployed. See <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages">GitHub’s custom workflow guide</a>.</p>
