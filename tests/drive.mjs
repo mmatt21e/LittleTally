@@ -332,6 +332,8 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
   await d("preview");
   await d("restore");
   assert.equal(await tally(), String(Number(local) + 12));
+  assert.equal(await p.locator(".reward,.new-badge").count(), 0);
+  assert.doesNotMatch(await p.textContent("#toast"), /badge/i);
   assert.match(await p.textContent('[data-action="multiples"]'), /\(3\)/);
   await a("settings");
   await d("backup");

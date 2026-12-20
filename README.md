@@ -34,6 +34,10 @@ Little Tally adapts to the visible Chrome window when you resize it or rotate yo
 
 Open **Badges** to explore 54 labor and delivery nurse stickers. A check mark means earned. Tap a locked badge to see its name and progress. [View the complete sticker collection](preview/BadgeCollection.png).
 
+When **Add girl**, **Add boy** or **Add multiples** earns a badge, its sticker appears briefly in place of the stork. You can keep counting. If one delivery earns several badges, you’ll see one sticker and the number earned. The sticker appears without animation when your device uses reduced motion. [Watch a sample celebration](preview/BadgeCelebration.gif).
+
+Opening a saved tally, editing counts, entering past totals in **History** and restoring a backup all update badge progress silently.
+
 | Collection | Milestone targets |
 | --- | --- |
 | Babies | 1, 10, 25, 50, 100, 250, 500, 1,000, 2,500 |

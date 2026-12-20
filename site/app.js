@@ -261,7 +261,7 @@ function writeCounts(scope, count) {
   return save({ ...data, records });
 }
 function splitCounts(girls, boys) {
-  return `<span class="legend"><span><i class="dot"></i>${girls} girls</span><span><i class="dot blue"></i>${boys} boys</span></span>`;
+  return `<span class="legend"><span><i class="dot"></i>${girls} ${girls === 1 ? "girl" : "girls"}</span><span><i class="dot blue"></i>${boys} ${boys === 1 ? "boy" : "boys"}</span></span>`;
 }
 function summary(rows) {
   const c = totals(rows);
@@ -393,8 +393,9 @@ function workplaces(choose = false) {
       .join(""),
   )}${addPlace()}</div>`;
 }
-function render() {
+function render(keepReward = false) {
   const focused = document.activeElement;
+  const reward = keepReward && main.querySelector(".reward");
   stopPages(main);
   main.className = view.toLowerCase();
   main.innerHTML =
@@ -411,6 +412,11 @@ function render() {
         `<button data-action="${name}" ${name === view ? 'aria-current="page"' : ""}><span>${icon(name)}</span>${name}</button>`,
     )
     .join("");
+  if (reward) {
+    // Keep the sticker through rapid taps without replaying its entrance.
+    reward.classList.remove("celebrate");
+    milestones.mountReward(reward);
+  }
   watchPages(main);
   if (focused && !focused.isConnected) {
     const target = focused.name
@@ -483,7 +489,8 @@ function multiplesMenu() {
 function adjust(type, scope, direction) {
   const count = totals(recordsFor(scope));
   const group = groupFor(type);
-  const before = milestones.earned();
+  // Only a successful, positive action on Tally can announce a new badge.
+  const before = direction > 0 ? milestones.earned() : null;
   if (group) {
     const { girls, boys } = composition(type);
     count[group.key][type] += direction;
@@ -494,12 +501,11 @@ function adjust(type, scope, direction) {
   if (direction > 0) undo.push({ scope, type });
   else undo.pop();
   dialog.close();
-  render();
+  render(direction > 0);
   const note = `${direction > 0 ? "Added" : "Undid"} ${group ? type.length + " babies" : "1 " + type}`;
-  milestones.notify(
-    before,
-    `${note} · ${data.places[scope.place]} · ${period(scope.year, scope.month)}`,
-  );
+  const message = `${note} · ${data.places[scope.place]} · ${period(scope.year, scope.month)}`;
+  if (before) milestones.counterAdded(before, message);
+  else toast(message);
 }
 function modal(title, content, submit) {
   stopPages(dialog);
@@ -568,7 +574,6 @@ function edit({ place, year, month }, fromPast = false) {
  <div class="set-editor">${groups.map(({ label, types }, i) => `<details ${i === 0 ? "open" : ""}><summary>${label} · <span>${c.counts[i]}</span></summary><div class="set-fields">${types.map((t) => field(t, composition(t).label)).join("")}</div></details>`).join("")}</div>
  <p class="hint">Saving replaces this month’s counts at this workplace.</p>${buttons("Save")}`,
     (v) => {
-      const before = milestones.earned();
       if (
         !writeCounts(scope, {
           girls: +v.girls,
@@ -580,7 +585,7 @@ function edit({ place, year, month }, fromPast = false) {
       undo = undo.filter((t) => !matches(t.scope, scope));
       if (fromPast) filters = { place, year, month: 0 };
       navigate(view);
-      milestones.notify(before, "Saved " + period(year, month));
+      toast("Saved " + period(year, month));
     },
   );
   dialog.querySelectorAll(".set-editor details").forEach((box) => {

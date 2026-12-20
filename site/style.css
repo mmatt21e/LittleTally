@@ -1783,6 +1783,189 @@ dialog.paused {
   background: var(--pink);
   border: 2px solid var(--paper);
 }
+/* Use the stork's space so the count and counter controls remain accessible. */
+.hero:has(.reward) > img {
+  display: none;
+}
+.hero:has(.reward) > div {
+  width: auto;
+  display: block;
+}
+.reward {
+  position: relative;
+  overflow: clip;
+  flex: 1;
+  height: calc(100% - 8px);
+  max-height: 170px;
+  margin-left: 8px;
+  pointer-events: none;
+  container: reward / size;
+  isolation: isolate;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #ffebd4, #ffeff2 50%, #eee4ff);
+  box-shadow: inset 0 0 0 1px #9c547622;
+}
+.reward-art,
+.reward-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+}
+.reward-art {
+  height: min(56cqh, 47cqw);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 3px;
+  translate: -50% 0;
+}
+.reward-art::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  background: #fffdf0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #ffffff70;
+}
+.hero .reward-art img {
+  display: block;
+  position: relative;
+  right: auto;
+  width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 3px 2px #7f423624);
+}
+.reward-copy {
+  inset: auto 4px 0;
+  height: 45%;
+  flex-direction: column;
+  line-height: 1.13;
+  text-align: center;
+  text-wrap: balance;
+}
+.reward-copy b {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 10px;
+  color: #993258;
+}
+.reward-copy strong {
+  font: 650 clamp(14px, 8.9cqw, 19px)/1.1 var(--serif);
+  letter-spacing: -0.025em;
+  color: #482967;
+}
+.reward-copy small {
+  font-size: 12px;
+  color: #6a4668;
+  font-weight: 600;
+}
+.reward-art i {
+  position: absolute;
+  height: 12%;
+  width: 7%;
+  background: #ec6691;
+  border-radius: 2px;
+  opacity: 0;
+  transform: rotate(var(--turn)) translateY(-490%);
+}
+.reward-art i:nth-child(3n) {
+  background: #9260ca;
+  border-radius: 50%;
+}
+.reward-art i:nth-child(3n + 1) {
+  background: #158e86;
+}
+.reward-art i:nth-child(4n + 1),
+.reward-art i:nth-child(4n + 2) {
+  background: #ef9927;
+  clip-path: polygon(
+    50% 0,
+    65% 34%,
+    100% 50%,
+    65% 66%,
+    50% 100%,
+    35% 66%,
+    0 50%,
+    35% 34%
+  );
+  width: 15%;
+  height: 18%;
+}
+@keyframes reward-pop {
+  0% {
+    transform: scale(0.35) rotate(-16deg);
+  }
+  54% {
+    transform: scale(1.14) rotate(7deg);
+  }
+  80% {
+    transform: scale(0.96) rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes reward-sparkle {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-120%) scale(0.5);
+  }
+  32% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-680%) scale(0.7);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .celebrate .reward-art img {
+    animation: reward-pop 0.66s ease-out;
+  }
+  .celebrate .reward-art i {
+    animation: reward-sparkle 1.08s ease-out 0.08s;
+  }
+  .celebrate .reward-art i:nth-child(even) {
+    animation-delay: 0.24s;
+  }
+}
+@container (height < 580px) or (width < 320px) {
+  .hero:has(.reward) :is(.eyebrow, .caption) {
+    display: none;
+  }
+  .hero:has(.reward) .total {
+    font-size: clamp(24px, 8cqw, 36px);
+  }
+}
+@container reward (height < 108px) or (width < 160px) {
+  .reward-art {
+    left: 3px;
+    top: 50%;
+    translate: 0 -50%;
+    height: min(90cqh, 34cqw);
+  }
+  .reward-copy {
+    inset: 0 3px 0 min(93cqh, 36cqw);
+    height: auto;
+  }
+  .reward-copy strong {
+    font-size: clamp(13px, 7cqw, 16px);
+  }
+  .reward-copy small {
+    font-size: 11px;
+  }
+}
+@container reward (height < 55px) {
+  .reward-copy small {
+    display: none;
+  }
+  .reward-copy strong {
+    font-size: 13px;
+  }
+}
 @container (height < 620px) {
   .badges .tracks {
     display: none;

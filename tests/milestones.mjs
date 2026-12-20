@@ -76,9 +76,15 @@ test("Multiple births, corrections, badges and private sharing in mobile Chrome"
   await snap("twins");
   await p.locator("[data-set=gb]").click();
   await total(2);
-  assert.match(await p.textContent("#toast"), /badge/);
+  assert.match(
+    await p.textContent("#toast"),
+    /4 badges earned!.*Two Tiny Hellos.*My First Catch.*Home Unit.*On Birth Watch/,
+  );
+  assert.equal(await p.textContent(".reward strong"), "Two Tiny Hellos");
+  assert.equal(await p.textContent(".reward small"), "1 twin pair");
   await click("undo");
   await total(0);
+  assert.equal(await p.locator(".reward,.new-badge").count(), 0);
   await click("Badges");
   assert.equal(await p.locator(".medals button.earned").count(), 0);
   await badge(0).click();
@@ -93,6 +99,7 @@ test("Multiple births, corrections, badges and private sharing in mobile Chrome"
   await click("undo");
   await p.reload();
   await total(6);
+  assert.equal(await p.locator(".reward,.new-badge").count(), 0);
   assert.deepEqual((await row()).twins, { gg: 1, gb: 1, bb: 1 });
   await click("edit");
   await p.fill("[name=boys]", "2");
@@ -106,6 +113,22 @@ test("Multiple births, corrections, badges and private sharing in mobile Chrome"
   await click("Workplaces");
   await place("Secret South");
   for (let i = 0; i < 4; i++) await click("boy");
+  assert.equal(await p.textContent(".reward strong"), "Tiny Toes Club");
+  assert.equal(await p.textContent(".reward small"), "10 babies");
+  assert.equal(await p.locator(".reward").count(), 1);
+  assert.equal(
+    await p
+      .locator(".reward img")
+      .evaluate((el) =>
+        el.getAnimations().some((a) => a.animationName === "reward-pop"),
+      ),
+    true,
+  );
+  await click("boy");
+  assert.equal(await p.locator(".reward:not(.celebrate)").count(), 1);
+  assert.doesNotMatch(await p.textContent("#toast"), /badge/i);
+  await click("undo");
+  assert.equal(await p.locator(".reward").count(), 0);
   await click("Badges");
   assert.match(await badge(1).getAttribute("aria-label"), /10 babies, earned/);
   await badge(1).click();
@@ -181,6 +204,7 @@ test("Multiple births, corrections, badges and private sharing in mobile Chrome"
   await group(5);
   assert.equal(await p.textContent(".progress strong"), "2 workplaces");
   await click("Tally");
+  await p.emulateMedia({ reducedMotion: "reduce" });
   for (const type of [
     "ggg",
     "ggb",
@@ -193,6 +217,13 @@ test("Multiple births, corrections, badges and private sharing in mobile Chrome"
     "bbbb",
   ]) {
     await addSet(type);
+    assert.equal(await p.locator(".reward").count(), 1);
+    assert.equal(
+      await p
+        .locator(".reward")
+        .evaluate((el) => el.getAnimations({ subtree: true }).length),
+      0,
+    );
     await total(3 + type.length);
     assert.equal(
       await p.textContent(".g .number"),

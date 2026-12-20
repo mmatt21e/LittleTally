@@ -100,6 +100,9 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   assert.equal(await page.locator("dialog").isVisible(), true);
   await field("girls", 10);
   await submit();
+  // Replacing 8 with 10 crosses a badge threshold but is a manual total.
+  assert.equal(await page.locator(".reward,.new-badge").count(), 0);
+  assert.doesNotMatch(await page.textContent("#toast"), /badge/i);
   await act("History");
   await equal(".sum", "11 total");
   await act("past");
@@ -108,6 +111,8 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   await submit();
   await field("boys", 11);
   await submit();
+  assert.equal(await page.locator(".reward,.new-badge").count(), 0);
+  assert.doesNotMatch(await page.textContent("#toast"), /badge/i);
   await equal(".sum", "11 total");
   await page.selectOption("main select[name=year]", "0");
   await equal(".sum", "21 total");
@@ -228,5 +233,6 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   await equal(".total", 2);
   await equal(grand, 24);
   assert.match(await page.textContent("#error"), /Could not save/);
+  assert.equal(await page.locator(".reward,.new-badge").count(), 0);
   assert.deepEqual(errors, []);
 });

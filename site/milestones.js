@@ -59,16 +59,52 @@ const milestones = (() => {
     );
   }
   let selected = 0;
-  function notify(before, message) {
+  function counterAdded(before, message) {
     const after = earned();
-    const unlocked = [4, 3, 1, 0, 5, 2].find((i) => after[i] > before[i]) ?? -1;
-    if (unlocked !== -1) {
-      selected = unlocked;
-      toast(message + " · New badge! View in Badges");
-      document
-        .querySelector('[data-action="Badges"] span')
-        ?.classList.add("new-badge");
-    } else toast(message);
+    const awards = [];
+    // Prefer a multiple-birth badge when one delivery crosses several goals.
+    for (const track of [4, 3, 1, 0, 5, 2]) {
+      for (let i = after[track] - 1; i >= before[track]; i--) {
+        const goal = tracks[track].goals[i];
+        awards.push({
+          track,
+          art: badgeArt[track][i],
+          target: format(goal) + " " + caption(track, goal),
+        });
+      }
+    }
+    if (!awards.length) return toast(message);
+    const { track, art, target } = awards[0];
+    selected = track;
+    const label =
+      awards.length === 1 ? "Badge earned!" : awards.length + " badges earned!";
+    toast(
+      message +
+        " · " +
+        label +
+        " " +
+        awards.map((a) => a.art.name + ", " + a.target).join(". "),
+    );
+    const reward = document.createElement("span");
+    reward.className = "reward celebrate";
+    reward.setAttribute("aria-hidden", "true"); // The polite tally toast announces every award.
+    reward.innerHTML = `<span class="reward-art"><img alt="" src="${art.src}">
+      ${[53, 67, 82, 97, 112, 127]
+        .flatMap((angle) => [angle, -angle])
+        .map((turn) => `<i style="--turn:${turn}deg"></i>`)
+        .join("")}
+      </span><span class="reward-copy"><b>${label}</b><strong>${esc(art.name)}</strong>
+      <small>${target}</small></span>`;
+    mountReward(reward);
+    setTimeout(() => reward.remove(), 4600);
+  }
+  function mountReward(reward) {
+    const hero = document.querySelector(".tally .hero");
+    hero.querySelector(".reward")?.remove();
+    hero.append(reward);
+    document
+      .querySelector('[data-action="Badges"] span')
+      .classList.add("new-badge");
   }
 
   // Backgrounds for share previews and downloadable cards.
@@ -388,5 +424,5 @@ const milestones = (() => {
       }
     };
   }
-  return { earned, notify, gallery, category, medal, stats };
+  return { earned, counterAdded, mountReward, gallery, category, medal, stats };
 })();
