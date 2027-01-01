@@ -30,13 +30,32 @@
     { name: "quads", since: 3, keys: ["gggg", "gggb", "ggbb", "gbbb", "bbbb"] },
   ];
 
-  function validate(data, version = 3) {
-    fields(data, ["active", "places", "records"]);
+  // All-time workplace subtotals describe babies already in unlinked records.
+  // A negative remainder lets the editor detect changes that would overassign them.
+  function workplaceRemainder({ records, workplaceTotals = [] }) {
+    let remaining = 0;
+    for (const row of records) {
+      if (row.place === null)
+        remaining += row.girls + row.boys + (row.unspecified ?? 0);
+    }
+    for (const row of workplaceTotals) remaining -= row.total;
+    return remaining;
+  }
+
+  function validate(data, version = 4) {
+    const hasTotals =
+      version >= 4 && Object.hasOwn(data ?? {}, "workplaceTotals");
+    fields(data, [
+      "active",
+      "places",
+      "records",
+      ...(hasTotals ? ["workplaceTotals"] : []),
+    ]);
     const { active } = data;
     requireValid(Array.isArray(data.places) && Array.isArray(data.records));
     requireValid(integer(active, 0, Math.max(0, data.places.length - 1)));
 
-    // Both active and each record's place refer to this exact array order.
+    // Active and known workplaces refer to this exact array order.
     const places = [];
     const names = new Set();
     for (const name of data.places) {
@@ -56,28 +75,43 @@
     const today = new Date();
     const currentYear = today.getFullYear();
     const records = [];
-    const months = new Set();
+    const scopes = new Set();
     const keys = ["place", "year", "month", "girls", "boys"];
     for (const row of data.records) {
       requireValid(row != null);
       const present = groups.filter(
         ({ name, since }) => version >= since && Object.hasOwn(row, name),
       );
-      fields(row, [...keys, ...present.map(({ name }) => name)]);
+      const hasUnspecified = version >= 4 && Object.hasOwn(row, "unspecified");
+      fields(row, [
+        ...keys,
+        ...(hasUnspecified ? ["unspecified"] : []),
+        ...present.map(({ name }) => name),
+      ]);
       const { place, year, month, girls, boys } = row;
+      const unspecified = hasUnspecified ? row.unspecified : 0;
       requireValid(
-        integer(place, 0, places.length - 1) &&
-          integer(year, 1900, currentYear) &&
-          integer(month, 1, year === currentYear ? today.getMonth() + 1 : 12) &&
+        ((version >= 4 && place === null) ||
+          integer(place, 0, places.length - 1)) &&
+          ((version >= 4 && year === null && month === null) ||
+            integer(year, 1900, currentYear)) &&
+          ((version >= 4 && month === null) ||
+            integer(
+              month,
+              1,
+              year === currentYear ? today.getMonth() + 1 : 12,
+            )) &&
           integer(girls, 0, 9999) &&
           integer(boys, 0, 9999) &&
-          girls + boys > 0,
+          (!hasUnspecified || integer(unspecified, 1, 999999)) &&
+          girls + boys + unspecified > 0,
       );
-      const key = [place, year, month].join("/");
-      requireValid(!months.has(key));
-      months.add(key);
+      const key = JSON.stringify([place, year, month]);
+      requireValid(!scopes.has(key));
+      scopes.add(key);
       const record = { place, year, month, girls, boys };
-      // All sets describe babies already counted in the same monthly totals.
+      if (unspecified) record.unspecified = unspecified;
+      // Sets describe babies already counted in the known breakdown.
       let groupedGirls = 0,
         groupedBoys = 0;
       for (const { name, keys } of present) {
@@ -98,11 +132,39 @@
       requireValid(groupedGirls <= girls && groupedBoys <= boys);
       records.push(record);
     }
-    return { active, places, records };
+    const snapshot = { active, places, records };
+    if (hasTotals) {
+      requireValid(Array.isArray(data.workplaceTotals));
+      const seen = new Set();
+      const workplaceTotals = [];
+      for (const row of data.workplaceTotals) {
+        fields(row, ["place", "total"]);
+        const { place, total } = row;
+        requireValid(
+          integer(place, 0, places.length - 1) &&
+            !seen.has(place) &&
+            integer(total, 1, 999999),
+        );
+        seen.add(place);
+        workplaceTotals.push({ place, total });
+      }
+      if (workplaceTotals.length) {
+        snapshot.workplaceTotals = workplaceTotals;
+        requireValid(workplaceRemainder(snapshot) >= 0);
+      }
+    }
+    return snapshot;
   }
 
   // Use the earliest format that can represent the normalized snapshot.
   function versionFor(data) {
+    if (
+      data.workplaceTotals ||
+      data.records.some(
+        (row) => row.place === null || row.month === null || row.unspecified,
+      )
+    )
+      return 4;
     if (data.records.some((row) => row.triplets || row.quads)) return 3;
     return data.records.some((row) => row.twins) ? 2 : 1;
   }
@@ -128,32 +190,42 @@
       throw new Error("Cannot read this Little Tally backup.");
     }
     fields(file, ["version", "data"]);
-    requireValid(integer(file.version, 1, 3));
+    requireValid(integer(file.version, 1, 4));
     const data = validate(file.data, file.version);
     requireValid(file.version === versionFor(data));
     return { version: file.version, data };
   }
 
   function comparable(data) {
-    // Editing a month moves it to the end. Sort only the validated copy.
+    // Order unknown workplaces separately from workplace index zero.
     data.records.sort(
-      (a, b) => a.place - b.place || a.year - b.year || a.month - b.month,
+      (a, b) =>
+        (a.place ?? -1) - (b.place ?? -1) ||
+        (a.year ?? 0) - (b.year ?? 0) ||
+        (a.month ?? 0) - (b.month ?? 0),
     );
+    data.workplaceTotals?.sort((a, b) => a.place - b.place);
     return JSON.stringify(data);
+  }
+
+  function hasData(data) {
+    return data.places.length > 0 || data.records.length > 0;
   }
 
   function chooseBackup({ local, remote, base }) {
     const here = validate(local);
-    if (remote === null) return here.places.length ? "upload" : "empty";
+    if (remote === null) return hasData(here) ? "upload" : "empty";
     if (comparable(here) === comparable(validate(remote))) return "same";
     // Only an acknowledged remote revision may be superseded automatically.
-    return here.places.length && base === true ? "upload" : "conflict";
+    return hasData(here) && base === true ? "upload" : "conflict";
   }
 
   globalThis.LittleTallyStore = Object.freeze({
     validate,
+    workplaceRemainder,
     encode,
     decode,
+    hasData,
     chooseBackup,
   });
 })();

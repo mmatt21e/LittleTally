@@ -57,6 +57,14 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
     return f;
   }
   const metadata = ({ data, ...file }) => file;
+  function version({ records }) {
+    if (
+      records.some((r) => r.place === null || r.month === null || r.unspecified)
+    )
+      return 4;
+    if (records.some((r) => r.triplets || r.quads)) return 3;
+    return records.some((r) => r.twins) ? 2 : 1;
+  }
   await ctx.route("https://www.googleapis.com/**", async (route) => {
     const req = route.request(),
       u = new URL(req.url()),
@@ -106,14 +114,7 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
           .map((x) => JSON.parse(x));
         assert.deepEqual(meta.parents, ["appDataFolder"]);
         assert.equal(meta.appProperties.tally, "web-v1");
-        assert.equal(
-          snap.version,
-          snap.data.records.some((r) => r.triplets || r.quads)
-            ? 3
-            : snap.data.records.some((r) => r.twins)
-              ? 2
-              : 1,
-        );
+        assert.equal(snap.version, version(snap.data));
         if (delayWrite) await delayWrite;
         return respond(metadata(add(snap.data)));
       }
@@ -131,14 +132,7 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
         });
       }
       assert.equal(u.searchParams.get("alt"), "media");
-      return respond({
-        version: file.data.records.some((r) => r.triplets || r.quads)
-          ? 3
-          : file.data.records.some((r) => r.twins)
-            ? 2
-            : 1,
-        data: file.data,
-      });
+      return respond({ version: version(file.data), data: file.data });
     } catch (e) {
       errors.push(e.message);
       return respond({}, 400);
@@ -359,5 +353,58 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
   await p.reload();
   assert.equal(await p.locator(".drive-badge").count(), 0);
   assert.equal(number, uploads);
+
+  // A tally containing just a year and total can be kept, recovered and
+  // restored on a new installation without creating a workplace.
+  const historical = {
+    active: 0,
+    places: [],
+    records: [
+      {
+        year: 2010,
+        place: null,
+        month: null,
+        girls: 0,
+        boys: 0,
+        unspecified: 127,
+      },
+    ],
+  };
+  const readCounts = () =>
+    p.evaluate(() =>
+      JSON.parse(localStorage.getItem("little-tally.v1.counts")),
+    );
+  await p.evaluate((data) => {
+    localStorage.clear();
+    localStorage.setItem("little-tally.v1.counts", JSON.stringify(data));
+  }, historical);
+  await p.reload();
+  await a("settings");
+  await d("connect");
+  await status("conflict");
+  await d("keep");
+  await d("confirm-keep");
+  await status("synced");
+  assert.deepEqual(files[0].data, historical);
+  await d("history");
+  const versions = p.locator('[data-drive="preview"]');
+  assert.match(await versions.first().innerText(), /127 total · 0 workplaces/);
+  assert.match(await versions.first().innerText(), /127 unspecified/);
+  await versions.nth(1).click();
+  await d("restore");
+  assert.deepEqual(await readCounts(), files[1].data);
+  await a("settings");
+  await d("recovery");
+  await d("restore");
+  assert.deepEqual(await readCounts(), historical);
+  await p.evaluate(() => localStorage.clear());
+  await p.reload();
+  await a("settings");
+  await d("connect");
+  await status("conflict");
+  await d("history");
+  await d("preview");
+  await d("restore");
+  assert.deepEqual(await readCounts(), historical);
   assert.deepEqual(errors, []);
 });

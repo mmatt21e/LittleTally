@@ -129,7 +129,10 @@
       conflict = undefined;
       if (action === "empty") {
         persist({ pending: false, head: "", last: "" });
-        return paint("pending", "Connected. Add a workplace to begin backups.");
+        return paint(
+          "pending",
+          "Connected. Add counts or a workplace to begin backups.",
+        );
       }
       // No uploads when the app is displaying stale or unsaved data.
       if (text !== store.encode(getData())) return;
@@ -310,7 +313,7 @@
         return note("The tally changed. Review the totals again.");
       const old = store.encode(getData());
       const previous = localStorage.getItem(recoveryKey);
-      if (getData().places.length) localStorage.setItem(recoveryKey, old);
+      if (store.hasData(getData())) localStorage.setItem(recoveryKey, old);
       if (!replace(store.validate(item.data))) {
         if (previous) localStorage.setItem(recoveryKey, previous);
         else localStorage.removeItem(recoveryKey);
@@ -374,9 +377,9 @@
           if (preview?.id === id) return restore(preview);
           return;
         case "keep":
-          if (!getData().places.length)
+          if (!store.hasData(getData()))
             return note(
-              "There are no local workplaces yet. Use Review backups to restore a version.",
+              "This device has no counts or workplaces yet. Use Review backups to restore a version.",
             );
           return modal(
             "Keep this tally?",

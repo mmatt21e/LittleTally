@@ -105,6 +105,7 @@ test("Chrome mobile tally, history, offline start and service worker upgrade", a
   assert.doesNotMatch(await page.textContent("#toast"), /badge/i);
   await act("History");
   await equal(".sum", "11 total");
+  await act("import");
   await act("past");
   await field("year", 2025);
   await page.selectOption("dialog select[name=month]", "3");

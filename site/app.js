@@ -39,7 +39,18 @@ function current() {
   return { year: d.getFullYear(), month: d.getMonth() + 1 };
 }
 let now = current();
-const period = (year, month) => months[month - 1] + " " + year;
+const period = (year, month) =>
+  year === null
+    ? "Year unknown"
+    : month === null
+      ? year + " · Year only"
+      : months[month - 1] + " " + year;
+const workplace = (row) =>
+  row.place === null
+    ? data.workplaceTotals
+      ? "Workplace not linked"
+      : "No workplace"
+    : data.places[row.place];
 const preview = document.documentElement.hasAttribute("data-preview");
 const portable = document.documentElement.hasAttribute("data-portable");
 const demo =
@@ -100,7 +111,7 @@ function fail(message) {
   const el = dialog.open ? $("#problem") : $("#error");
   el.hidden = false;
   el.textContent = message;
-  if (!dialog.open) el.scrollIntoView({ block: "nearest" });
+  el.scrollIntoView({ block: "nearest" });
 }
 function read() {
   try {
@@ -157,11 +168,14 @@ function toast(text = "") {
 function matches(r, f) {
   return (
     (f.place === "all" || r.place === f.place) &&
-    (!f.year || r.year === f.year) &&
-    (!f.month || r.month === f.month)
+    (f.year === 0 || f.year === undefined || r.year === f.year) &&
+    (f.month === undefined || f.month === 0 || r.month === f.month)
   );
 }
-// A set is a subset of the monthly baby totals, never an additional baby.
+// Missing details are part of a record's identity. Only filters use wildcards.
+const sameRecord = (a, b) =>
+  a.year === b.year && a.month === b.month && a.place === b.place;
+// A set is a subset of the recorded babies, never an additional baby.
 const groups = [
   {
     key: "twins",
@@ -204,11 +218,13 @@ const setsFrom = (read) =>
 const sumSets = (obj) => Object.values(obj).reduce((sum, n) => sum + n, 0);
 function totals(list) {
   let girls = 0,
-    boys = 0;
+    boys = 0,
+    unspecified = 0;
   const sets = setsFrom(() => 0);
   for (const r of list) {
     girls += r.girls;
     boys += r.boys;
+    unspecified += r.unspecified || 0;
     for (const { key, types } of groups)
       if (r[key]) for (const t of types) sets[key][t] += r[key][t];
   }
@@ -216,7 +232,8 @@ function totals(list) {
   return {
     girls,
     boys,
-    total: girls + boys,
+    unspecified,
+    total: girls + boys + unspecified,
     ...sets,
     counts,
     sets: sumSets(counts),
@@ -231,14 +248,39 @@ function setLabel(c, compact = false) {
   if (compact && labels.length > 1) return c.sets + " sets";
   return labels.join(" · ");
 }
-const recordsFor = (f) => data.records.filter((r) => matches(r, f));
-function writeCounts(scope, count) {
-  const { girls, boys } = count;
-  if (girls > 9999 || boys > 9999) {
-    fail("Monthly limit reached. Review the counts.");
+function recordsFor(f) {
+  const rows = data.records.filter((r) => matches(r, f));
+  // A workplace subtotal describes babies already in the unlinked entries.
+  // Include it only when viewing a single workplace without a date filter.
+  if (
+    typeof f.place === "number" &&
+    (f.year === undefined || f.year === 0) &&
+    !f.month
+  ) {
+    const item = data.workplaceTotals?.find((r) => r.place === f.place);
+    if (item)
+      rows.push({
+        year: null,
+        month: null,
+        place: f.place,
+        girls: 0,
+        boys: 0,
+        unspecified: item.total,
+        subtotal: true,
+      });
+  }
+  return rows;
+}
+function writeCounts(scope, count, original = scope) {
+  const { girls, boys, unspecified = 0 } = count;
+  if (girls > 9999 || boys > 9999 || unspecified > 999999 || unspecified < 0) {
+    fail(
+      "Review the total and breakdown. Girls and boys must fit within the total.",
+    );
     return false;
   }
   const row = { ...scope, girls, boys };
+  if (unspecified) row.unspecified = unspecified;
   let minGirls = 0,
     minBoys = 0;
   for (const { key, types } of groups) {
@@ -256,34 +298,79 @@ function writeCounts(scope, count) {
     );
     return false;
   }
-  const records = data.records.filter((r) => !matches(r, scope));
-  if (girls + boys) records.push(row);
-  return save({ ...data, records });
+  const records = data.records.filter((r) => !sameRecord(r, original));
+  if (girls + boys + unspecified) {
+    if (records.some((r) => sameRecord(r, scope))) {
+      fail(
+        "That period and workplace already have counts. Edit the existing entry in History.",
+      );
+      return false;
+    }
+    records.push(row);
+  }
+  const next = { ...data, records };
+  if (LittleTallyStore.workplaceRemainder(next) < 0) {
+    fail(
+      "The workplace breakdown would exceed the counts without a linked workplace. Reduce the subtotal in History first.",
+    );
+    return false;
+  }
+  return save(next);
 }
-function splitCounts(girls, boys) {
-  return `<span class="legend"><span><i class="dot"></i>${girls} ${girls === 1 ? "girl" : "girls"}</span><span><i class="dot blue"></i>${boys} ${boys === 1 ? "boy" : "boys"}</span></span>`;
+function breakdown({ girls, boys, unspecified }) {
+  const parts = [];
+  if (girls || !unspecified)
+    parts.push(["", girls + (girls === 1 ? " girl" : " girls")]);
+  if (boys || !unspecified)
+    parts.push(["blue", boys + (boys === 1 ? " boy" : " boys")]);
+  if (unspecified) parts.push(["unspecified", unspecified + " unspecified"]);
+  return parts;
+}
+function countText(c) {
+  return breakdown(c)
+    .map(([, text]) => text)
+    .join(" · ");
+}
+function splitCounts(c) {
+  return `<span class="legend${c.unspecified ? " partial" : ""}">${breakdown(c)
+    .map(([color, text]) => `<span><i class="dot ${color}"></i>${text}</span>`)
+    .join("")}</span>`;
 }
 function summary(rows) {
   const c = totals(rows);
-  const { girls, boys, total } = c;
+  const { girls, boys, unspecified, total } = c;
   return `<section class="summary box">
  <span class="row"><button class="link history-share" data-action="share" aria-label="Share filtered statistics" ${total ? "" : "disabled"}>${icon("share")}Share</button>${c.sets ? `<button class="link history-sets" data-action="sets">${setLabel(c, true)} ${icon("right")}</button>` : ""}<span class="sum">${total} total</span></span>
- <span class="bar" aria-hidden="true"><span style="width:${total ? (100 * girls) / total : 0}%"></span><span style="width:${total ? (100 * boys) / total : 0}%"></span></span>
- ${splitCounts(girls, boys)}</section>`;
+ <span class="bar" aria-hidden="true">${[girls, boys, unspecified].map((n) => `<span style="width:${total ? (100 * n) / total : 0}%"></span>`).join("")}</span>
+ ${splitCounts(c)}</section>`;
 }
 function tallyRow(rows, action, label, scope) {
-  const { girls, boys, total } = totals(rows);
-  return `<button class="rollup" data-action="${action}" aria-label="${label}, ${scope}, ${total} total, ${girls} girls and ${boys} boys">
- <span class="breakdown"><strong>${label}</strong><small>${scope}</small>${splitCounts(girls, boys)}</span>
- <span class="rollup-count">${total.toLocaleString("en-US")}</span>${icon("right")}</button>`;
+  const c = totals(rows);
+  return `<button class="rollup" data-action="${action}" aria-label="${label}, ${scope}, ${c.total} total, ${countText(c)}">
+ <span class="breakdown"><strong>${label}</strong><small>${scope}</small>${splitCounts(c)}</span>
+ <span class="rollup-count">${c.total.toLocaleString("en-US")}</span>${icon("right")}</button>`;
 }
 function addPlace() {
   return `<button class="primary" data-action="new">${icon("add")}Add workplace</button>`;
 }
+function thisYear() {
+  const all = data.records.some((r) => r.year === now.year && r.place === null);
+  return { place: all ? "all" : data.active, year: now.year, month: 0 };
+}
 function tally() {
-  if (!data.places.length)
-    return `<section class="empty"><img src="./stork.svg" alt=""><h2>Start your tally</h2><p>Add a workplace to count babies delivered in ${period(now.year, now.month)}.</p>${addPlace()}<button class="link" data-action="sample">Explore with sample counts ${icon("right")}</button><p class="hint">${portable || preview || location.protocol === "file:" ? "Counts are saved locally." : 'Drive restore is in Settings. <a href="./web-privacy.html" target="_blank" rel="noopener">Privacy</a>'} Use a workplace nickname only.</p></section>`;
+  if (!data.places.length) {
+    const saved = data.records.length > 0;
+    return `<section class="empty"><img src="./stork.svg" alt="">
+      <h2>${saved ? "Your tally" : "Start your tally"}</h2>
+      ${saved ? `<section class="summary box rollups">${tallyRow(data.records, "grand", "Grand total", "All years")}</section>` : ""}
+      <p>Add a workplace to start counting or bring over totals from another app.</p>
+      ${addPlace()}
+      <button class="secondary" data-action="import">${icon("History")}Import totals</button>
+      ${saved ? "" : `<button class="link" data-action="sample">Explore with sample counts ${icon("right")}</button>`}
+      <p class="hint">${portable || preview || location.protocol === "file:" ? "Counts are saved locally." : 'Drive restore is in Settings. <a href="./web-privacy.html" target="_blank" rel="noopener">Privacy</a>'} Use workplace nicknames only.</p></section>`;
+  }
   const place = data.active;
+  const yearScope = thisYear();
   const count = totals(recordsFor({ place, ...now }));
   const card = (
     type,
@@ -291,11 +378,11 @@ function tally() {
  <img src="./${type}.svg" alt=""><span class="label">${type === "girl" ? "Girls" : "Boys"}</span>
  <span class="number">${count[type + "s"]}</span><span class="add">${icon("add")}Add ${type}</span></button>`;
   return `<button class="choice" data-action="choose">${icon("pin")}<span>${esc(data.places[place])}</span>${icon("down")}</button>
- <section class="hero"><div><p class="eyebrow">${period(now.year, now.month)}</p><h2 class="total" ${count.total >= 1000 ? "data-wide" : ""}>${count.total}</h2><p class="caption">Babies delivered</p></div><img src="./stork.svg" alt=""></section>
+ <section class="hero"><div><p class="eyebrow">${period(now.year, now.month)}</p><h2 class="total" ${count.total >= 1000 ? "data-wide" : ""}>${count.total}</h2><p class="caption">${count.unspecified ? count.unspecified + " unspecified" : "Babies delivered"}</p></div><img src="./stork.svg" alt=""></section>
  <div class="cards">${card("girl")}${card("boy")}</div>
  <div class="actions"><button data-action="multiples">${icon("multiples")}Add multiples${count.sets ? ` (${count.sets})` : ""}</button><button data-action="edit">${icon("edit")}Edit</button><button data-action="undo" ${undo.length ? "" : "disabled"}>${icon("undo")}Undo</button></div>
  <section class="summary box rollups" aria-label="Delivery totals">
- ${tallyRow(recordsFor({ place, year: now.year }), "year", "This year", "This workplace")}
+ ${tallyRow(recordsFor(yearScope), "year", "This year", yearScope.place === "all" ? "All workplaces" : "This workplace")}
  ${tallyRow(data.records, "grand", "Grand total", "All workplaces")}
  </section>`;
 }
@@ -367,27 +454,54 @@ function stopPages(parent) {
 }
 dialog.addEventListener("close", () => stopPages(dialog));
 function historyView() {
+  const unassigned = data.records.some((r) => r.place === null);
+  if (!unassigned && filters.place === null) filters.place = "all";
+  const undated = data.records.some((r) => r.year === null);
+  if (!undated && filters.year === null) filters.year = 0;
   const rows = recordsFor(filters).sort(
-    (a, b) => b.year - a.year || b.month - a.month || a.place - b.place,
+    (a, b) =>
+      b.year - a.year || b.month - a.month || (a.place ?? -1) - (b.place ?? -1),
   );
   const years = Array.from(
     new Set([now.year, ...data.records.map((r) => r.year), filters.year]),
   )
     .filter(Boolean)
     .sort((a, b) => b - a);
-  return `<div class="row"><h2>History</h2><button data-action="past" class="link">${icon("add")}Enter counts</button></div>
- <div class="filters"><label>Workplace<select name="place">${options([["all", "All workplaces"], ...places()], filters.place)}</select></label>
- <div class="pair"><label>Year<select name="year">${options([[0, "All years"], ...years.map((y) => [y, y])], filters.year)}</select></label>
+  const available = [["all", "All workplaces"], ...places()];
+  if (unassigned)
+    available.push([
+      null,
+      data.workplaceTotals ? "Workplace not linked" : "No workplace",
+    ]);
+  const allocation = data.workplaceTotals?.find(
+    (r) => r.place === filters.place,
+  );
+  const hidden = allocation && (filters.year !== 0 || filters.month);
+  const message = hidden
+    ? `${allocation.total} without a linked date. Choose All years and All months to see them.`
+    : "No counts for these filters.";
+  return `<div class="row"><h2>History</h2><button data-action="import" class="link">${icon("add")}Import totals</button></div>
+ <div class="filters"><label>Workplace<select name="place">${options(available, filters.place)}</select></label>
+ <div class="pair"><label>Year<select name="year">${options([[0, "All years"], ...years.map((y) => [y, y]), ...(undated ? [[null, "Year unknown"]] : [])], filters.year)}</select></label>
  <label>Month<select name="month">${options([[0, "All months"], ...monthList()], filters.month)}</select></label></div></div>
  ${summary(rows)}
- ${pages(rows.map((r) => `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(data.places[r.place])}</small><small>${r.girls} girls · ${r.boys} boys${r.twins || r.triplets || r.quads ? " · " + setLabel(totals([r]), true) : ""}</small></span><strong>${r.girls + r.boys}</strong>${icon("edit")}</button>`).join("") || '<p class="entry hint">No counts for these filters.</p>')}`;
+ ${pages(
+   rows
+     .map((r) => {
+       if (r.subtotal)
+         return `<button class="entry" data-action="edit-subtotal" data-index="${r.place}"><span>Workplace subtotal<small>Year unknown</small><small>Included in grand total</small></span><strong>${r.unspecified}</strong>${icon("edit")}</button>`;
+       const c = totals([r]);
+       return `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(workplace(r))}</small><small>${countText(c)}${c.sets ? " · " + setLabel(c, true) : ""}</small></span><strong>${c.total}</strong>${icon("edit")}</button>`;
+     })
+     .join("") || `<p class="entry hint">${message}</p>`,
+ )}`;
 }
 function workplaces(choose = false) {
   return `<div class="locations">${pages(
     places()
       .map(([i, name]) => {
         const c = totals(recordsFor({ place: i }));
-        return `<div class="row box"><button class="entry" data-action="select" data-index="${i}"><span>${esc(name)}<small>${c.girls} girls · ${c.boys} boys · ${c.total} total</small></span>${icon(i === data.active ? "check" : "right")}</button>
+        return `<div class="row box"><button class="entry" data-action="select" data-index="${i}"><span>${esc(name)}<small>${c.unspecified === c.total && c.total ? "" : countText(c) + " · "}${c.total} total</small></span>${icon(i === data.active ? "check" : "right")}</button>
  ${choose ? "" : `<button class="round" data-action="rename" data-index="${i}" aria-label="Rename ${esc(name)}">${icon("edit")}</button>`}</div>`;
       })
       .join(""),
@@ -512,6 +626,7 @@ function modal(title, content, submit) {
   $("#heading").textContent = title;
   $("#details").innerHTML = content;
   $("#problem").textContent = "";
+  dialog.scrollTop = 0;
   form.onsubmit = (e) => {
     e.preventDefault();
     submit?.(Object.fromEntries(new FormData(form)));
@@ -546,14 +661,18 @@ function placeForm(i) {
   );
 }
 function past() {
-  if (!data.places.length) return placeForm();
+  const selected = filters.place === "all" ? data.active : filters.place;
   modal(
     "Enter monthly counts",
-    `<label>Workplace<select name="place">${options(places(), filters.place === "all" ? data.active : filters.place)}</select></label>
+    `<label>Workplace<select name="place">${options([...places(), [null, "No workplace"]], selected)}</select></label>
  <div class="pair"><label>Year<input type="number" inputmode="numeric" required name="year" min="1900" max="${now.year}" value="${filters.year || now.year}"></label>
  <label>Month<select name="month">${options(monthList(), filters.month || now.month)}</select></label></div>${buttons("Continue")}`,
     (v) => {
-      const scope = { place: +v.place, year: +v.year, month: +v.month };
+      const scope = {
+        place: v.place === "null" ? null : +v.place,
+        year: +v.year,
+        month: +v.month,
+      };
       if (scope.year === now.year && scope.month > now.month)
         return fail("Choose this month or an earlier month.");
       edit(scope, true);
@@ -562,32 +681,80 @@ function past() {
 }
 function edit({ place, year, month }, fromPast = false) {
   const scope = { place, year, month };
-  const c = totals(recordsFor(scope));
+  const c = totals(data.records.filter((r) => sameRecord(r, scope)));
+  const partial = month === null || place === null || c.unspecified > 0;
   const field = (k, label) =>
-    `<label>${label}<input type="number" inputmode="numeric" required min="0" max="9999" name="${k}" value="${c[k] ?? c[groupFor(k).key][k]}"></label>`;
+    `<label>${label}<input type="number" inputmode="numeric" ${partial ? "" : "required"} min="0" max="9999" name="${k}" value="${c[k] ?? c[groupFor(k).key][k]}"></label>`;
   modal(
     "Edit counts",
-    `<p><strong>${esc(data.places[place])}</strong><br>${period(year, month)}</p>
+    `${
+      partial
+        ? `
+ <div class="pair"><label>Year<input type="number" inputmode="numeric" placeholder="Unknown" name="year" min="1900" max="${now.year}" value="${year ?? ""}"></label>
+ <label>Month<select name="month">${options([[null, "No month"], ...monthList()], month)}</select></label></div>
+ <label>Workplace<select name="place">${options([[null, "No workplace"], ...places()], place)}</select></label>
+ <label>Total babies<input type="number" name="total" inputmode="numeric" min="0" max="1019997" value="${c.total || ""}" ${c.total ? "required" : ""}></label>
+ <p class="hint">Include girls and boys in the total. Leave their counts at zero if unknown.</p>`
+        : `<p><strong>${esc(workplace(scope))}</strong><br>${period(year, month)}</p>`
+    }
  <div class="pair">${field("girls", "Girls")}${field("boys", "Boys")}</div>
+ ${partial ? '<p id="remaining" class="hint" role="status"></p>' : ""}
  <h3 class="divider">Multiple births</h3>
  <p class="hint">Include every baby in the totals above. If already counted, enter just the sets below.</p>
- <div class="set-editor">${groups.map(({ label, types }, i) => `<details ${i === 0 ? "open" : ""}><summary>${label} · <span>${c.counts[i]}</span></summary><div class="set-fields">${types.map((t) => field(t, composition(t).label)).join("")}</div></details>`).join("")}</div>
- <p class="hint">Saving replaces this month’s counts at this workplace.</p>${buttons("Save")}`,
+ <div class="set-editor">${groups.map(({ label, types }, i) => `<details ${i === 0 && !partial ? "open" : ""}><summary>${label} · <span>${c.counts[i]}</span></summary><div class="set-fields">${types.map((t) => field(t, composition(t).label)).join("")}</div></details>`).join("")}</div>
+ <p class="hint">Saving replaces this entry. Set all counts to zero to remove it.</p>${buttons("Save")}`,
     (v) => {
+      const next = partial
+        ? {
+            place: v.place === "null" ? null : +v.place,
+            year: +v.year || null,
+            month: v.month === "null" ? null : +v.month,
+          }
+        : scope;
+      if (next.year === null && next.month !== null)
+        return fail("Enter a year for this month or choose No month.");
+      if (next.year === now.year && next.month > now.month)
+        return fail("Choose this month or an earlier month.");
       if (
-        !writeCounts(scope, {
-          girls: +v.girls,
-          boys: +v.boys,
-          ...setsFrom((t) => +v[t]),
-        })
+        !writeCounts(
+          next,
+          {
+            girls: +v.girls,
+            boys: +v.boys,
+            unspecified:
+              partial && v.total !== "" ? +v.total - v.girls - v.boys : 0,
+            ...setsFrom((t) => +v[t]),
+          },
+          scope,
+        )
       )
         return;
-      undo = undo.filter((t) => !matches(t.scope, scope));
-      if (fromPast) filters = { place, year, month: 0 };
+      undo = undo.filter((t) => !sameRecord(t.scope, scope));
+      if (fromPast || !sameRecord(scope, next))
+        filters = {
+          place: next.place ?? "all",
+          year: next.year ?? 0,
+          month: 0,
+        };
       navigate(view);
-      toast("Saved " + period(year, month));
+      toast("Saved " + period(next.year, next.month));
     },
   );
+  if (partial) {
+    const { total, girls, boys } = form.elements;
+    const update = () => {
+      const remaining = +total.value - girls.value - boys.value;
+      $("#problem").textContent = "";
+      $("#remaining").textContent =
+        total.value === ""
+          ? "Enter a total or use the girls and boys counts."
+          : remaining < 0
+            ? "Girls and boys exceed the total."
+            : remaining + " without a breakdown";
+    };
+    for (const field of [total, girls, boys]) field.oninput = update;
+    update();
+  }
   dialog.querySelectorAll(".set-editor details").forEach((box) => {
     box.oninput = () => {
       box.querySelector("span").textContent = Array.from(
@@ -821,6 +988,7 @@ function settings(restarted = false) {
  <h3 class="divider">Storage</h3><p class="hint">Counts are saved on this device. Clearing site data can erase them.</p>
  ${backup?.section() || ""}
  ${portable ? '<p class="hint">This copy runs from a file. Export regularly. Moving or renaming the file can make saved counts inaccessible. Installation and automatic updates require the hosted app.</p>' : ""}
+ <button class="secondary" type="button" data-action="import">Import totals</button>
  ${data.records.length ? '<button class="secondary" type="button" data-action="export">Download counts (CSV)</button>' : ""}
  `,
   );
@@ -833,25 +1001,7 @@ function settings(restarted = false) {
   }
 }
 function download() {
-  const csv = [
-    "Workplace,Year,Month,Girls,Boys,Total,Twin pairs,Two girls,Girl and boy,Two boys,Triplet sets,3 girls,2 girls and 1 boy,1 girl and 2 boys,3 boys,Quadruplet sets,4 girls,3 girls and 1 boy,2 girls and 2 boys,1 girl and 3 boys,4 boys",
-    ...data.records.map((r) => {
-      let n = data.places[r.place].replaceAll('"', '""');
-      if (/^[=+@-]/.test(n)) n = "'" + n;
-      return [
-        '"' + n + '"',
-        r.year,
-        r.month,
-        r.girls,
-        r.boys,
-        r.girls + r.boys,
-        ...groups.flatMap(({ key, types }) => [
-          sumSets(r[key] || {}),
-          ...types.map((t) => r[key]?.[t] || 0),
-        ]),
-      ].join(",");
-    }),
-  ].join("\r\n");
+  const csv = TallyCSV.format(data);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }),
@@ -863,7 +1013,13 @@ function download() {
 main.addEventListener("change", (e) => {
   if (e.target.id === "collection") return milestones.category(+e.target.value);
   if (e.target.matches("select")) {
-    filters[e.target.name] = e.target.value === "all" ? "all" : +e.target.value;
+    const value = e.target.value;
+    filters[e.target.name] =
+      value === "all" ? "all" : value === "null" ? null : +value;
+    if (filters.year === null && filters.month) {
+      if (e.target.name === "month") filters.year = 0;
+      else filters.month = 0;
+    }
     render();
   }
 });
@@ -911,7 +1067,7 @@ document.addEventListener("click", (e) => {
       filters = { place: "all", year: 0, month: 0 };
       return navigate("History");
     case "year":
-      filters = { place: data.active, year: now.year, month: 0 };
+      filters = thisYear();
       return navigate("History");
     case "choose":
       return modal("Count at", workplaces(true));
@@ -922,10 +1078,14 @@ document.addEventListener("click", (e) => {
       return placeForm();
     case "rename":
       return placeForm(i);
+    case "import":
+      return importTotals();
     case "past":
       return past();
     case "edit":
       return edit({ place: data.active, ...now });
+    case "edit-subtotal":
+      return editSubtotal(i);
     case "record":
       return edit(data.records[i]);
     case "close":
@@ -972,6 +1132,8 @@ window.addEventListener("storage", (e) => {
   }
 });
 read();
+if (data.records.length && !data.records.some((r) => r.year === now.year))
+  filters.year = 0;
 render();
 if (
   !demo &&

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-preview data-version="1.0.0" data-build="53648d2a8f53236e" lang="en">
+<html data-preview data-version="1.0.0" data-build="e0e57e9c7f92eb2e" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Little Tally">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Little Tally</title>
+
+
 
 
 
@@ -368,9 +370,13 @@ small {
 .dot {
   background: #e484a4;
 }
-.bar span:last-child,
+.bar span:nth-child(2),
 .dot.blue {
   background: #83a9dd;
+}
+.bar span:nth-child(3),
+.dot.unspecified {
+  background: #ac94c9;
 }
 .bar span[style="width:0%"] {
   display: none;
@@ -2158,6 +2164,285 @@ dialog.paused {
     width: min(100%, 32dvh);
   }
 }
+
+/* Prior totals use the same dialog in a blank tally and in History. */
+.empty {
+  width: min(100%, 450px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(6px, 2.5cqh - 5px, 16px);
+}
+.empty p {
+  max-width: 34ch;
+}
+.empty img {
+  max-height: clamp(70px, 100cqh - 550px, 185px);
+}
+.empty:has(.rollups) img {
+  max-height: clamp(56px, 100cqh - 590px, 155px);
+}
+@container (height < 590px) {
+  .empty img {
+    display: none;
+  }
+  .empty p {
+    font-size: 14px;
+  }
+  .empty .hint {
+    font-size: 12px;
+  }
+  .empty button {
+    min-height: 42px;
+  }
+}
+@media (min-width: 480px) and (max-height: 420px) {
+  .empty {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 10px;
+  }
+  .empty > :is(p, h2, .link, .rollups) {
+    grid-column: 1/-1;
+    max-width: 100%;
+  }
+  .empty h2 {
+    font-size: 23px;
+  }
+  .empty .rollup {
+    padding-block: 0;
+  }
+}
+@media (max-height: 355px) and (min-width: 480px) {
+  .empty p:not(.hint) {
+    display: none;
+  }
+}
+.legend.partial {
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.rollup .legend.partial {
+  flex-wrap: wrap;
+  gap: 0 9px;
+}
+@container (width < 370px) {
+  .legend.partial {
+    font-size: 12px;
+    gap: 0 5px;
+  }
+  .legend.partial .dot {
+    width: 7px;
+    height: 7px;
+    margin-right: 3px;
+  }
+}
+@container (width < 310px) {
+  .rollup .legend.partial {
+    font-size: 11px;
+    gap: 0 4px;
+  }
+}
+@container (width < 270px) {
+  .rollup .legend.partial .dot {
+    display: none;
+  }
+}
+#details:has(#import-input) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#import-input,
+#import-rows,
+#details fieldset,
+.import-row details[open] {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#details fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+#import-input .tracks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#details fieldset.import-row,
+.import-list,
+.csv-example,
+.import-summary,
+.overlap {
+  padding: 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+}
+#details fieldset.import-row {
+  gap: 4px;
+  padding-bottom: 6px;
+}
+.import-row .pair {
+  gap: 10px;
+}
+.import-extra summary,
+.csv-help summary,
+.import-row summary {
+  padding: 11px 0;
+  font-size: 14px;
+  color: var(--purple);
+  cursor: pointer;
+  font-weight: 700;
+}
+.import-row details[open] summary {
+  padding-bottom: 0;
+}
+.import-row details[open] {
+  padding-bottom: 7px;
+}
+#import-input .import-row:only-child .remove-year {
+  display: none;
+}
+#import-input .remove-year {
+  color: #933955;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+#import-input .link {
+  min-height: 38px;
+}
+#file-input input {
+  font-size: 14px;
+  padding: 10px;
+  height: auto;
+}
+.csv-example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.csv-example a {
+  font-size: 14px;
+  color: var(--purple);
+  font-weight: 650;
+  padding-block: 10px;
+}
+.import-summary {
+  background: #efe8fa;
+  border-color: transparent;
+  color: var(--purple);
+}
+.import-summary strong {
+  font: 600 21px/1.2 var(--serif);
+}
+.import-summary p {
+  margin-top: 6px;
+}
+.import-list {
+  max-height: min(36dvh, 330px);
+  overflow-y: auto;
+  font-size: 15px;
+}
+.import-list > div + div {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.overlap {
+  background: #fff2d7;
+  border-color: #ebce9c;
+  color: #76451b;
+  font-size: 14px;
+}
+.overlap p {
+  margin-top: 5px;
+}
+.overlap label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+}
+.overlap input {
+  accent-color: var(--purple);
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  margin: 0;
+}
+
+.import-extra,
+.csv-help {
+  border-top: 1px solid var(--line);
+}
+.import-extra > :is(strong, p),
+.csv-help p {
+  display: block;
+  margin-block: 6px 10px;
+}
+.import-extra > button {
+  width: 100%;
+}
+.allocation {
+  padding: 10px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 5px 0;
+}
+.allocation .pair {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 7px;
+}
+.allocation button {
+  width: 100%;
+  margin-top: 7px;
+}
+.allocated {
+  padding: 12px;
+  background: #e6f5ed;
+  border: 1px solid #c6e4d3;
+  border-radius: 17px;
+  color: #285443;
+  font-size: 14px;
+  max-height: min(35dvh, 320px);
+  overflow-y: auto;
+}
+.allocated .hint {
+  margin: 3px 0 8px;
+  color: #465d55;
+}
+.allocated .row {
+  padding: 3px 0;
+}
+#details:has(.allocated) .import-list {
+  max-height: 24dvh;
+}
+
+.import-list.by-year {
+  padding: 9px 14px;
+}
+.import-list.by-year > div {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr) auto;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+  margin: 0;
+  padding: 5px 0;
+}
+.import-list.by-year span {
+  color: var(--muted);
+}
+#details:has(.allocated) .import-list.by-year {
+  max-height: 29dvh;
+}
+@media (min-width: 361px) {
+  #details:has(.allocated) .import-summary strong {
+    font-size: 18px;
+  }
+}
 </style>
 </head>
 <body>
@@ -2178,7 +2463,968 @@ dialog.paused {
 <div id="details"></div>
 <p id="problem" role="alert"></p></form></dialog>
 <noscript>Please enable JavaScript to use Little Tally.</noscript>
-<script>"use strict";
+<script>(() => {
+  "use strict";
+
+  const maxBytes = 1024 * 1024;
+  function requireValid(condition) {
+    if (!condition) throw new Error("Invalid Little Tally backup.");
+  }
+  function checkSize(text) {
+    if (
+      text.length > maxBytes ||
+      new TextEncoder().encode(text).length > maxBytes
+    )
+      throw new Error("Little Tally backups are limited to 1 MiB.");
+  }
+  function fields(value, keys) {
+    requireValid(
+      value !== null &&
+        typeof value === "object" &&
+        !Array.isArray(value) &&
+        Object.keys(value).length === keys.length &&
+        keys.every((key) => Object.hasOwn(value, key)),
+    );
+  }
+  const integer = (value, min, max) =>
+    Number.isInteger(value) && value >= min && value <= max;
+
+  const groups = [
+    { name: "twins", since: 2, keys: ["gg", "gb", "bb"] },
+    { name: "triplets", since: 3, keys: ["ggg", "ggb", "gbb", "bbb"] },
+    { name: "quads", since: 3, keys: ["gggg", "gggb", "ggbb", "gbbb", "bbbb"] },
+  ];
+
+  // All-time workplace subtotals describe babies already in unlinked records.
+  // A negative remainder lets the editor detect changes that would overassign them.
+  function workplaceRemainder({ records, workplaceTotals = [] }) {
+    let remaining = 0;
+    for (const row of records) {
+      if (row.place === null)
+        remaining += row.girls + row.boys + (row.unspecified ?? 0);
+    }
+    for (const row of workplaceTotals) remaining -= row.total;
+    return remaining;
+  }
+
+  function validate(data, version = 4) {
+    const hasTotals =
+      version >= 4 && Object.hasOwn(data ?? {}, "workplaceTotals");
+    fields(data, [
+      "active",
+      "places",
+      "records",
+      ...(hasTotals ? ["workplaceTotals"] : []),
+    ]);
+    const { active } = data;
+    requireValid(Array.isArray(data.places) && Array.isArray(data.records));
+    requireValid(integer(active, 0, Math.max(0, data.places.length - 1)));
+
+    // Active and known workplaces refer to this exact array order.
+    const places = [];
+    const names = new Set();
+    for (const name of data.places) {
+      requireValid(
+        typeof name === "string" &&
+          name.length > 0 &&
+          name.length <= 50 &&
+          name === name.trim() &&
+          !/[\u0000-\u001f\u007f]/.test(name),
+      );
+      const key = name.toLowerCase();
+      requireValid(!names.has(key));
+      names.add(key);
+      places.push(name);
+    }
+
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const records = [];
+    const scopes = new Set();
+    const keys = ["place", "year", "month", "girls", "boys"];
+    for (const row of data.records) {
+      requireValid(row != null);
+      const present = groups.filter(
+        ({ name, since }) => version >= since && Object.hasOwn(row, name),
+      );
+      const hasUnspecified = version >= 4 && Object.hasOwn(row, "unspecified");
+      fields(row, [
+        ...keys,
+        ...(hasUnspecified ? ["unspecified"] : []),
+        ...present.map(({ name }) => name),
+      ]);
+      const { place, year, month, girls, boys } = row;
+      const unspecified = hasUnspecified ? row.unspecified : 0;
+      requireValid(
+        ((version >= 4 && place === null) ||
+          integer(place, 0, places.length - 1)) &&
+          ((version >= 4 && year === null && month === null) ||
+            integer(year, 1900, currentYear)) &&
+          ((version >= 4 && month === null) ||
+            integer(
+              month,
+              1,
+              year === currentYear ? today.getMonth() + 1 : 12,
+            )) &&
+          integer(girls, 0, 9999) &&
+          integer(boys, 0, 9999) &&
+          (!hasUnspecified || integer(unspecified, 1, 999999)) &&
+          girls + boys + unspecified > 0,
+      );
+      const key = JSON.stringify([place, year, month]);
+      requireValid(!scopes.has(key));
+      scopes.add(key);
+      const record = { place, year, month, girls, boys };
+      if (unspecified) record.unspecified = unspecified;
+      // Sets describe babies already counted in the known breakdown.
+      let groupedGirls = 0,
+        groupedBoys = 0;
+      for (const { name, keys } of present) {
+        fields(row[name], keys);
+        const counts = {};
+        let sets = 0;
+        for (const key of keys) {
+          const count = row[name][key];
+          requireValid(integer(count, 0, 9999));
+          counts[key] = count;
+          sets += count;
+          const girlsPerSet = key.replaceAll("b", "").length;
+          groupedGirls += girlsPerSet * count;
+          groupedBoys += (key.length - girlsPerSet) * count;
+        }
+        if (sets) record[name] = counts;
+      }
+      requireValid(groupedGirls <= girls && groupedBoys <= boys);
+      records.push(record);
+    }
+    const snapshot = { active, places, records };
+    if (hasTotals) {
+      requireValid(Array.isArray(data.workplaceTotals));
+      const seen = new Set();
+      const workplaceTotals = [];
+      for (const row of data.workplaceTotals) {
+        fields(row, ["place", "total"]);
+        const { place, total } = row;
+        requireValid(
+          integer(place, 0, places.length - 1) &&
+            !seen.has(place) &&
+            integer(total, 1, 999999),
+        );
+        seen.add(place);
+        workplaceTotals.push({ place, total });
+      }
+      if (workplaceTotals.length) {
+        snapshot.workplaceTotals = workplaceTotals;
+        requireValid(workplaceRemainder(snapshot) >= 0);
+      }
+    }
+    return snapshot;
+  }
+
+  // Use the earliest format that can represent the normalized snapshot.
+  function versionFor(data) {
+    if (
+      data.workplaceTotals ||
+      data.records.some(
+        (row) => row.place === null || row.month === null || row.unspecified,
+      )
+    )
+      return 4;
+    if (data.records.some((row) => row.triplets || row.quads)) return 3;
+    return data.records.some((row) => row.twins) ? 2 : 1;
+  }
+
+  function encode(data) {
+    const snapshot = validate(data);
+    const text = JSON.stringify({
+      version: versionFor(snapshot),
+      data: snapshot,
+    });
+    checkSize(text);
+    return text;
+  }
+
+  function decode(text) {
+    requireValid(typeof text === "string");
+    checkSize(text);
+    let file;
+    try {
+      file = JSON.parse(text);
+    } catch {
+      // Parser errors may contain private file contents.
+      throw new Error("Cannot read this Little Tally backup.");
+    }
+    fields(file, ["version", "data"]);
+    requireValid(integer(file.version, 1, 4));
+    const data = validate(file.data, file.version);
+    requireValid(file.version === versionFor(data));
+    return { version: file.version, data };
+  }
+
+  function comparable(data) {
+    // Order unknown workplaces separately from workplace index zero.
+    data.records.sort(
+      (a, b) =>
+        (a.place ?? -1) - (b.place ?? -1) ||
+        (a.year ?? 0) - (b.year ?? 0) ||
+        (a.month ?? 0) - (b.month ?? 0),
+    );
+    data.workplaceTotals?.sort((a, b) => a.place - b.place);
+    return JSON.stringify(data);
+  }
+
+  function hasData(data) {
+    return data.places.length > 0 || data.records.length > 0;
+  }
+
+  function chooseBackup({ local, remote, base }) {
+    const here = validate(local);
+    if (remote === null) return hasData(here) ? "upload" : "empty";
+    if (comparable(here) === comparable(validate(remote))) return "same";
+    // Only an acknowledged remote revision may be superseded automatically.
+    return hasData(here) && base === true ? "upload" : "conflict";
+  }
+
+  globalThis.LittleTallyStore = Object.freeze({
+    validate,
+    workplaceRemainder,
+    encode,
+    decode,
+    hasData,
+    chooseBackup,
+  });
+})();
+
+(() => {
+  "use strict";
+
+  // Keep the existing download format. Total includes any babies without a breakdown.
+  const groups = [
+    [
+      "twins",
+      "Twin pairs",
+      { gg: "Two girls", gb: "Girl and boy", bb: "Two boys" },
+    ],
+    [
+      "triplets",
+      "Triplet sets",
+      {
+        ggg: "3 girls",
+        ggb: "2 girls and 1 boy",
+        gbb: "1 girl and 2 boys",
+        bbb: "3 boys",
+      },
+    ],
+    [
+      "quads",
+      "Quadruplet sets",
+      {
+        gggg: "4 girls",
+        gggb: "3 girls and 1 boy",
+        ggbb: "2 girls and 2 boys",
+        gbbb: "1 girl and 3 boys",
+        bbbb: "4 boys",
+      },
+    ],
+  ];
+  const columns = [
+    "Workplace",
+    "Year",
+    "Month",
+    "Girls",
+    "Boys",
+    "Total",
+    ...groups.flatMap(([, label, types]) => [label, ...Object.values(types)]),
+  ];
+  const subtotalColumn = "Workplace subtotal";
+  const withSubtotals = [...columns, subtotalColumn];
+  const headers = new Map([
+    ...withSubtotals.map((name) => [name.toLowerCase(), name]),
+    ["location", "Workplace"],
+    ["hospital", "Workplace"],
+    ["place", "Workplace"],
+    ["count", "Total"],
+    ["babies", "Total"],
+    ["deliveries", "Total"],
+    ["total babies", "Total"],
+    ["girl", "Girls"],
+    ["boy", "Boys"],
+  ]);
+
+  function format({ records, places, workplaceTotals = [] }) {
+    const layout = workplaceTotals.length ? withSubtotals : columns;
+    function workplace(index) {
+      let name = index === null ? "" : places[index];
+      // Escape spreadsheet formulas reversibly, including names already prefixed with '.
+      if (/^'*[=+@-]/.test(name)) name = "'" + name;
+      return '"' + name.replaceAll('"', '""') + '"';
+    }
+    return [
+      layout.join(","),
+      ...records.map((r) => {
+        const fields = [
+          workplace(r.place),
+          r.year,
+          r.month,
+          r.girls,
+          r.boys,
+          r.girls + r.boys + (r.unspecified || 0),
+          ...groups.flatMap(([key, , types]) => {
+            const counts = Object.keys(types).map(
+              (type) => r[key]?.[type] || 0,
+            );
+            return [counts.reduce((a, b) => a + b), ...counts];
+          }),
+        ];
+        if (workplaceTotals.length) fields.push("");
+        return fields.join(",");
+      }),
+      // Lifetime subtotals describe babies already counted in the ordinary rows.
+      ...workplaceTotals.map(({ place, total }) =>
+        [workplace(place), ...Array(columns.length - 1).fill(""), total].join(
+          ",",
+        ),
+      ),
+    ].join("\r\n");
+  }
+
+  const months = Array.from({ length: 12 }, (_, month) =>
+    new Date(2000, month, 1)
+      .toLocaleString("en-US", { month: "long" })
+      .toLowerCase(),
+  );
+
+  // No supported field permits a line break. Match one complete cell at a time.
+  function split(line, fail) {
+    const cell = /(?:[ \t]*"((?:[^"]|"")*)"[ \t]*|([^",]*)),/y;
+    const input = line + ",";
+    const values = [];
+    while (cell.lastIndex < input.length) {
+      const match = cell.exec(input);
+      if (!match) fail("Check quotes and keep each entry on one line.");
+      values.push((match[1]?.replaceAll('""', '"') ?? match[2]).trim());
+    }
+    return values;
+  }
+
+  function parse(text) {
+    const today = new Date();
+    const rows = [];
+    let names, isExport;
+    text
+      .replace(/^\uFEFF/, "")
+      .split(/\r\n?|\n/)
+      .forEach((line, i) => {
+        if (!line.trim()) return;
+        function fail(message) {
+          throw new Error(`Row ${i + 1} — ${message}`);
+        }
+        const cells = split(line, fail);
+        if (!names) {
+          names = cells.map((cell, index) => {
+            const name = headers.get(cell.toLowerCase());
+            if (!name)
+              fail(
+                `Unrecognized column ${index + 1}. Check its heading or remove it.`,
+              );
+            return name;
+          });
+          if (new Set(names).size !== names.length)
+            fail("Use each column only once.");
+          if (names.includes(subtotalColumn) && !names.includes("Workplace"))
+            fail("Include Workplace when using Workplace subtotal.");
+          const subtotalsOnly =
+            names.length === 2 && names.includes(subtotalColumn);
+          if (
+            !subtotalsOnly &&
+            (!names.includes("Year") ||
+              !names.some((n) => ["Total", "Girls", "Boys"].includes(n)))
+          )
+            fail("Include Year and Total, or Year with Girls or Boys.");
+          isExport =
+            names.join(",") ===
+            (names.includes(subtotalColumn) ? withSubtotals : columns).join(
+              ",",
+            );
+          return;
+        }
+        if (cells.length !== names.length)
+          fail(
+            `Expected ${names.length} columns. Leave a blank cell for each missing detail.`,
+          );
+        const values = new Map(names.map((name, j) => [name, cells[j]]));
+        function count(name, max = 9999) {
+          const value = values.get(name);
+          if (!value) return 0;
+          if (!/^\d+$/.test(value) || +value > max)
+            fail(`Use a whole number from 0 to ${max} for ${name}.`);
+          return Number(value);
+        }
+        let place = values.get("Workplace") || null;
+        if (place && isExport) place = place.replace(/^'(?='*[=+@-])/, "");
+        if (place && (place.length > 50 || /[\u0000-\u001f\u007f]/.test(place)))
+          fail(
+            "Use a workplace nickname of up to 50 characters without control characters.",
+          );
+        if (values.get(subtotalColumn)) {
+          if (!place) fail("Enter a workplace for this subtotal.");
+          if (
+            names.some(
+              (name) =>
+                name !== "Workplace" &&
+                name !== subtotalColumn &&
+                values.get(name),
+            )
+          )
+            fail(
+              "Use only Workplace and Workplace subtotal on a subtotal row.",
+            );
+          const subtotal = count(subtotalColumn, 999999);
+          if (!subtotal) fail("Enter a positive workplace subtotal.");
+          rows.push({ place, subtotal });
+          return;
+        }
+        if (!values.has("Year")) fail("Enter a workplace subtotal.");
+        const year = values.get("Year") ? Number(values.get("Year")) : null;
+        if (
+          year !== null &&
+          (!/^\d{4}$/.test(values.get("Year")) ||
+            year < 1900 ||
+            year > today.getFullYear())
+        )
+          fail("Enter a year from 1900 through this year.");
+        let month = null;
+        if (values.get("Month")) {
+          if (year === null) fail("Enter a year or leave Month blank.");
+          const value = values.get("Month").toLowerCase();
+          month = /^\d+$/.test(value)
+            ? Number(value)
+            : months.findIndex((m) => m === value || m.slice(0, 3) === value) +
+              1;
+          if (month < 1 || month > 12)
+            fail("Use a month from 1 to 12 or leave it blank.");
+          if (year === today.getFullYear() && month > today.getMonth() + 1)
+            fail("Use this month or an earlier month.");
+        }
+        const girls = count("Girls"),
+          boys = count("Boys");
+        const total = values.get("Total")
+          ? count("Total", girls + boys + 999999)
+          : girls + boys;
+        if (total < girls + boys)
+          fail("Total must include all girls and boys.");
+        if (!total) fail("Enter a positive total or counts for girls or boys.");
+        const row = { place, year, month, girls, boys };
+        if (total > girls + boys) row.unspecified = total - girls - boys;
+        let groupedGirls = 0,
+          groupedBoys = 0;
+        for (const [key, label, types] of groups) {
+          const sets = {};
+          let sum = 0;
+          for (const [type, name] of Object.entries(types)) {
+            const n = count(name);
+            sets[type] = n;
+            sum += n;
+            const g = type.lastIndexOf("g") + 1;
+            groupedGirls += g * n;
+            groupedBoys += (type.length - g) * n;
+          }
+          if (values.get(label) && count(label) !== sum)
+            fail(`The breakdown for ${label} must add up to the set count.`);
+          if (sum) row[key] = sets;
+        }
+        if (groupedGirls > girls || groupedBoys > boys)
+          fail(
+            "Include all babies from multiple births in the Girls and Boys counts.",
+          );
+        rows.push(row);
+      });
+    if (!rows.length)
+      throw new Error(
+        "Include column headings and at least one row of counts.",
+      );
+    return rows;
+  }
+
+  globalThis.TallyCSV = Object.freeze({ format, parse });
+})();
+
+"use strict";
+
+// Both import paths stage names and counts in memory. A single save commits
+// the new workplaces and records after review, preserving the active index.
+function planImport(rows, lifetime = null) {
+  const places = [...data.places];
+  const names = new Map(places.map((name, i) => [name.toLowerCase(), i]));
+  const scope = (r) => JSON.stringify([r.year, r.month, r.place]);
+  const saved = LittleTallyStore.validate(data).records;
+  const workplaceTotals = [...(data.workplaceTotals || [])];
+  const subtotals = [];
+  const existing = new Map(saved.map((r) => [scope(r), r]));
+  const seen = new Set();
+  const incoming = [];
+  rows.forEach((row, index) => {
+    let place = null;
+    if (row.place !== null) {
+      const key = row.place.toLowerCase();
+      if (!names.has(key)) {
+        names.set(key, places.length);
+        places.push(row.place);
+      }
+      place = names.get(key);
+    }
+    if (row.subtotal !== undefined) {
+      const key = "workplace-" + place;
+      if (seen.has(key))
+        throw Error("Enter just one workplace subtotal for " + row.place + ".");
+      seen.add(key);
+      const prior = workplaceTotals.find((item) => item.place === place);
+      if (prior && prior.total !== row.subtotal)
+        throw Error(
+          row.place +
+            " already has a different subtotal. Choose that workplace and All years in History to edit it.",
+        );
+      if (!prior) {
+        const item = { place, total: row.subtotal };
+        subtotals.push(item);
+        workplaceTotals.push(item);
+      }
+      return;
+    }
+    const record = { ...row, place };
+    const key = scope(record);
+    if (seen.has(key))
+      throw Error(
+        `Entry ${index + 1} repeats ${period(row.year, row.month)} at ${row.place ?? "no workplace"}. Use one total for each period and workplace.`,
+      );
+    seen.add(key);
+    incoming.push(record);
+  });
+  const normalized = LittleTallyStore.validate({
+    active: data.active,
+    places,
+    records: incoming,
+  });
+  const additions = normalized.records.filter((row) => {
+    const prior = existing.get(scope(row));
+    if (!prior) return true;
+    if (JSON.stringify(row) === JSON.stringify(prior)) return false;
+    throw Error(
+      `${period(row.year, row.month)} · ${places[row.place] ?? "No workplace"} already has ${totals([prior]).total} saved with different counts. Edit it in History or remove that entry from this import.`,
+    );
+  });
+  const skipped = rows.length - additions.length - subtotals.length;
+  if (lifetime !== null) {
+    const counted = totals(saved).total + totals(additions).total;
+    const difference = lifetime - counted;
+    if (difference < 0)
+      throw Error(
+        "The lifetime total is below the " +
+          counted +
+          " babies already covered by saved and new entries.",
+      );
+    if (difference) {
+      const balance = {
+        place: null,
+        year: null,
+        month: null,
+        girls: 0,
+        boys: 0,
+        unspecified: difference,
+      };
+      if (existing.has(scope(balance)) || seen.has(scope(balance)))
+        throw Error(
+          "There is already an entry without a year or workplace. Edit that total instead of adding another balance.",
+        );
+      additions.push(balance);
+    }
+  }
+  if (!additions.length && !subtotals.length)
+    throw Error("These totals are already in History. Nothing was added.");
+  const next = { ...data, places, records: [...data.records, ...additions] };
+  if (workplaceTotals.length) next.workplaceTotals = workplaceTotals;
+  const remainder = LittleTallyStore.workplaceRemainder(next);
+  if (remainder < 0)
+    throw Error(
+      `Workplace subtotals exceed the available counts by ${-remainder}. Include only babies who don’t already have a workplace on their entry.`,
+    );
+  // Check the same size and validity requirements used by Drive backups.
+  LittleTallyStore.encode(next);
+
+  // A known month at one workplace is disjoint from another known month
+  // or workplace. Missing details can make totals for the same year overlap.
+  const years = new Map();
+  for (const row of [...saved, ...additions]) {
+    if (!years.has(row.year))
+      years.set(row.year, { saved: 0, added: 0, rows: [] });
+    const y = years.get(row.year);
+    const added = !existing.has(scope(row));
+    if (added && !y.overlap)
+      y.overlap = y.rows.some(
+        (r) =>
+          (r.month === null || row.month === null || r.month === row.month) &&
+          (r.place === null || row.place === null || r.place === row.place),
+      );
+    y[added ? "added" : "saved"] +=
+      row.girls + row.boys + (row.unspecified || 0);
+    y.rows.push(row);
+  }
+  const undated = years.get(null);
+  // Undated additions could overlap any previously saved year. Show the
+  // reconciliation once, independently of collisions within individual years.
+  const checkDates =
+    undated &&
+    ((undated.added && saved.length) ||
+      (undated.saved && additions.length) ||
+      (undated.added &&
+        years.size > 1 &&
+        lifetime === null &&
+        (!subtotals.length || remainder !== 0)));
+  return {
+    next,
+    additions,
+    skipped,
+    subtotals,
+    checkDates,
+    overlaps: [...years].filter(([, y]) => y.overlap),
+  };
+}
+
+function importTotals() {
+  modal(
+    "Import totals",
+    `
+    <div id="import-input">
+      <div class="tracks pair" role="group" aria-label="Import method">
+        <button type="button" id="manual-tab" aria-pressed="true">Enter manually</button>
+        <button type="button" id="file-tab" aria-pressed="false">CSV file</button>
+      </div>
+      <fieldset id="manual-input">
+        <p class="hint">Enter a year and a total. Include only babies you haven’t counted here.</p>
+        <datalist id="workplace-list">${data.places.map((name) => `<option value="${esc(name)}"></option>`).join("")}</datalist>
+        <div id="import-rows"></div>
+        <button class="link" id="add-year" type="button">${icon("add")}Add another year</button>
+        <details class="import-extra">
+          <summary>Lifetime total &amp; workplaces</summary>
+          <label>Lifetime total (optional)<input type="number" name="lifetime" inputmode="numeric" min="1" max="999999" placeholder="All babies so far"></label>
+          <p class="hint">Include the years above and any counts already saved. Only the difference goes under Year unknown.</p>
+          <strong>Workplace breakdown</strong>
+          <p class="hint">These babies are already counted. Use subtotals when you can’t link workplaces to specific years.</p>
+          <div id="subtotal-rows"></div>
+          <button type="button" id="add-subtotal" class="link">${icon("add")}Add workplace subtotal</button>
+        </details>
+      </fieldset>
+      <fieldset id="file-input" disabled hidden>
+        <p class="hint">Choose a Little Tally export or a CSV with headings and one total per row.</p>
+        <div class="csv-example"><div><strong>Year,Total</strong><br>${now.year - 2},85<br>${now.year - 1},112</div>
+          <a href="data:text/csv;charset=utf-8,Year%2CTotal%0D%0A" download="little-tally-template.csv">Download template</a></div>
+        <p class="hint">Optional columns include Month, Workplace, Girls and Boys. Leave unknown details blank. Use workplace nicknames only.</p>
+        <details class="csv-help"><summary>Have overlapping workplace totals?</summary><p class="hint">For babies already counted in the yearly rows, use separate rows with only Workplace and Workplace subtotal. These amounts won’t increase the grand total.</p></details>
+        <label>CSV file<input type="file" accept=".csv,text/csv" required></label>
+        <p class="hint">Up to 1 MiB. Your file is read on this device.</p>
+      </fieldset>
+      <button class="primary" id="review-totals">Review totals</button>
+      <button type="button" class="link" data-action="past">Enter monthly counts and sets ${icon("right")}</button>
+    </div>
+    <fieldset hidden disabled id="import-review"></fieldset>`,
+    submit,
+  );
+  const inputs = $("#import-input"),
+    manual = $("#manual-input"),
+    csv = $("#file-input"),
+    rows = $("#import-rows"),
+    review = $("#import-review"),
+    file = csv.querySelector("input"),
+    reviewButton = $("#review-totals");
+  let plan;
+  inputs.oninput = () => {
+    $("#problem").textContent = "";
+  };
+  function switchMethod(useCSV) {
+    manual.hidden = manual.disabled = useCSV;
+    csv.hidden = csv.disabled = !useCSV;
+    $("#manual-tab").setAttribute("aria-pressed", !useCSV);
+    $("#file-tab").setAttribute("aria-pressed", useCSV);
+    $("#problem").textContent = "";
+  }
+  $("#manual-tab").onclick = () => switchMethod(false);
+  $("#file-tab").onclick = () => switchMethod(true);
+  function addRow() {
+    const last = rows.lastElementChild?.querySelector("[name=year]");
+    const year = last
+      ? +last.value - 1
+      : filters.year && filters.year < now.year
+        ? filters.year
+        : now.year - 1;
+    const box = document.createElement("fieldset");
+    box.className = "import-row";
+    box.innerHTML = `
+      <div class="pair">
+        <label>Year<input name="year" type="number" inputmode="numeric" min="1900" max="${now.year}" value="${year >= 1900 && year <= now.year ? year : ""}" placeholder="Unknown"></label>
+        <label>Total babies<input name="total" type="number" inputmode="numeric" min="1" max="999999" placeholder="Total"></label>
+      </div>
+      <details>
+        <summary>Optional details</summary>
+        <label>Month<select name="month">${options([["", "No month"], ...monthList()], "")}</select></label>
+        <label>Workplace nickname<input name="place" type="text" list="workplace-list" autocomplete="off" maxlength="50" placeholder="Leave blank if unknown"></label>
+        <div class="pair">
+          <label>Girls<input name="girls" type="number" inputmode="numeric" min="0" max="9999"></label>
+          <label>Boys<input name="boys" type="number" inputmode="numeric" min="0" max="9999"></label>
+        </div>
+        <p class="hint" role="status"></p>
+      </details>
+      <button type="button" class="link remove-year">Remove entry</button>`;
+    rows.append(box);
+    const get = (name) => box.querySelector(`[name="${name}"]`);
+    const update = () => {
+      const split = +get("girls").value + +get("boys").value;
+      get("total").placeholder = split ? String(split) : "Total";
+      const remaining = get("total").value ? +get("total").value - split : 0;
+      box.querySelector("p").textContent =
+        remaining < 0
+          ? "Girls and boys exceed the total."
+          : remaining + " without a breakdown";
+      box.setAttribute("aria-label", "Totals for " + get("year").value);
+    };
+    box.oninput = update;
+    update();
+    box.querySelector(".remove-year").onclick = () => {
+      box.remove();
+      $("#problem").textContent = "";
+      $("#add-year").focus();
+    };
+    if (last) get("total").focus();
+  }
+  $("#add-year").onclick = addRow;
+  addRow();
+  $("#manual-tab").focus({ preventScroll: true });
+
+  const allocations = $("#subtotal-rows");
+  $("#add-subtotal").onclick = () => {
+    const box = document.createElement("div");
+    box.className = "allocation";
+    box.innerHTML = `<div class="pair"><label>Workplace<input list="workplace-list" name="nickname" placeholder="Nickname" maxlength="50" required></label>
+    <label>Subtotal<input type="number" name="subtotal" min="1" max="999999" inputmode="numeric" required></label></div>
+    <button type="button" class="link remove-year">Remove subtotal</button>`;
+    box.querySelector("button").onclick = () => {
+      box.remove();
+      $("#problem").textContent = "";
+      $("#add-subtotal").focus();
+    };
+    allocations.append(box);
+    box.querySelector("input").focus();
+  };
+  function typedRows(lifetime) {
+    const entries = Array.from(rows.children, (box, i) => {
+      const value = (name) => box.querySelector(`[name="${name}"]`).value;
+      const place = value("place").trim() || null,
+        year = +value("year") || null,
+        month = +value("month") || null,
+        girls = +value("girls"),
+        boys = +value("boys");
+      const unspecified = value("total") ? +value("total") - girls - boys : 0;
+      const prefix = `Entry ${i + 1} (${year ?? "Year unknown"}) — `;
+      if (!value("total") && !girls && !boys) {
+        if (
+          !place &&
+          !month &&
+          rows.children.length === 1 &&
+          (lifetime || allocations.children.length)
+        )
+          return null;
+        throw Error(prefix + "Enter a total or a girls and boys breakdown.");
+      }
+      if (year === null && month !== null)
+        throw Error(prefix + "Enter a year or choose No month.");
+      if (year === now.year && month > now.month)
+        throw Error(prefix + "Choose this month or an earlier month.");
+      if (unspecified < 0)
+        throw Error(prefix + "Girls and boys must fit within the total.");
+      if (place && /[\u0000-\u001f\u007f]/.test(place))
+        throw Error(prefix + "Check the workplace nickname.");
+      return {
+        place,
+        year,
+        month,
+        girls,
+        boys,
+        ...(unspecified ? { unspecified } : {}),
+      };
+    }).filter(Boolean);
+    for (const box of allocations.children) {
+      const place = box.querySelector("[name=nickname]").value.trim();
+      if (!place || /[\u0000-\u001f\u007f]/.test(place))
+        throw Error("Enter a workplace nickname for each subtotal.");
+      entries.push({
+        place,
+        subtotal: +box.querySelector("[name=subtotal]").value,
+      });
+    }
+    return entries;
+  }
+
+  function showReview() {
+    const { additions, skipped, overlaps, next, subtotals, checkDates } = plan;
+    const count = totals(additions).total;
+    const before = totals(data.records).total;
+    const n = additions.length;
+    const undated = totals(additions.filter((r) => r.year === null)).total;
+    const allocated = subtotals.reduce((sum, item) => sum + item.total, 0);
+    const format = (n) => n.toLocaleString("en-US");
+    const simple =
+      n > 2 &&
+      additions.every(
+        (r) =>
+          r.place === null &&
+          r.month === null &&
+          !r.twins &&
+          !r.triplets &&
+          !r.quads,
+      );
+    review.innerHTML = `
+      <div class="import-summary">
+        <strong>${n ? `${format(count)} ${count === 1 ? "baby" : "babies"} in ${n} new ${n === 1 ? "entry" : "entries"}` : "Workplace breakdown only"}</strong>
+        ${undated ? `<p class="hint">${format(count - undated)} by year + ${format(undated)} with no year</p>` : ""}
+        <p>Grand total &nbsp; ${before.toLocaleString("en-US")} → ${(before + count).toLocaleString("en-US")}</p>
+      </div>
+      ${skipped ? `<p class="hint">Already saved and skipped · ${skipped}</p>` : ""}
+      <div class="import-list${simple ? " by-year" : ""}" tabindex="0" role="region" aria-label="New entries" ${n ? "" : "hidden"}>${additions
+        .map((r) => {
+          const c = totals([r]);
+          if (simple)
+            return `<div><b>${r.year ?? "No year"}</b><span>${c.unspecified === c.total ? "No breakdown" : countText(c)}</span><b>${format(c.total)}</b></div>`;
+          return `<div><strong>${period(r.year, r.month)} · ${c.total} total</strong>
+          <p class="hint">${esc(next.places[r.place] ?? (next.workplaceTotals ? "Workplace not linked" : "No workplace"))}</p>
+          <p class="hint">${countText(c)}${c.sets ? " · " + setLabel(c) : ""}</p></div>`;
+        })
+        .join("")}</div>
+      ${
+        subtotals.length
+          ? `<div class="allocated" tabindex="0" role="region" aria-label="Workplace subtotals">
+        <strong>Workplaces · ${format(allocated)} already counted</strong>
+        <p class="hint">These subtotals don’t increase the grand total.</p>
+        ${subtotals.map((item) => `<p class="row">${esc(next.places[item.place])}<b>${format(item.total)}</b></p>`).join("")}
+      </div>`
+          : ""
+      }
+      ${
+        overlaps.length || checkDates
+          ? `<div class="overlap">
+        <strong>Check for double counting</strong>
+        <p>${checkDates ? "Some counts have no year. Check that they aren’t already included in the dated entries." : "Some entries lack a month or workplace. Make sure their totals cover different babies."}</p>
+        ${overlaps.map(([year, y]) => `<p><b>${year ?? "Year unknown"}</b> · ${y.saved} saved + ${y.added} new = ${y.saved + y.added}</p>`).join("")}
+        <label><input type="checkbox" required>These counts are separate.</label>
+      </div>`
+          : ""
+      }
+      <div class="pair"><button type="button" class="secondary" id="back-import">Back</button>
+      <button class="primary" id="save-import">Import totals</button></div>`;
+    setReview(true);
+    $("#back-import").onclick = () => {
+      plan = null;
+      setReview(false);
+    };
+  }
+  function setReview(visible) {
+    inputs.hidden = visible;
+    manual.disabled = visible || manual.hidden;
+    csv.disabled = visible || csv.hidden;
+    review.hidden = review.disabled = !visible;
+    $("#problem").textContent = "";
+    const title = $("#heading");
+    title.textContent = visible ? "Review totals" : "Import totals";
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+    dialog.scrollTop = 0;
+  }
+  async function submit() {
+    if (!review.hidden) {
+      if (!save(plan.next)) return;
+      const year = plan.additions[0]?.year;
+      filters = {
+        place: "all",
+        year: year && plan.additions.every((r) => r.year === year) ? year : 0,
+        month: 0,
+      };
+      navigate(plan.additions.length ? "History" : "Workplaces");
+      const count = totals(plan.additions).total;
+      toast(
+        count
+          ? "Imported " +
+              count.toLocaleString("en-US") +
+              (count === 1 ? " baby" : " babies")
+          : "Saved subtotals",
+      );
+      return;
+    }
+    if (reviewButton.disabled) return;
+    reviewButton.disabled = true;
+    try {
+      let entries,
+        lifetime = null;
+      if (!csv.hidden) {
+        const selected = file.files[0];
+        if (!selected || selected.size > 1024 * 1024)
+          throw Error("Choose a CSV file up to 1 MiB.");
+        const bytes = await selected.arrayBuffer();
+        if (
+          !dialog.open ||
+          !csv.isConnected ||
+          csv.hidden ||
+          selected !== file.files[0]
+        )
+          return;
+        let text;
+        try {
+          text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        } catch {
+          throw Error("Save the file as UTF-8 CSV and try again.");
+        }
+        entries = TallyCSV.parse(text);
+      } else {
+        lifetime = +manual.querySelector("[name=lifetime]").value || null;
+        entries = typedRows(lifetime);
+      }
+      plan = planImport(entries, lifetime);
+      showReview();
+    } catch (error) {
+      if (dialog.open && inputs.isConnected) fail(error.message);
+    } finally {
+      reviewButton.disabled = false;
+    }
+  }
+}
+
+function editSubtotal(place) {
+  const item = data.workplaceTotals.find((r) => r.place === place);
+  const max = Math.min(
+    999999,
+    item.total + LittleTallyStore.workplaceRemainder(data),
+  );
+  modal(
+    "Workplace subtotal",
+    `
+    <p><strong>${esc(data.places[place])}</strong></p>
+    <p class="hint">This subtotal describes babies already in your grand total. Changing it won’t add or remove babies.</p>
+    <label>Subtotal<input type="number" name="subtotal" min="0" max="${max}" required inputmode="numeric" value="${item.total}"></label>
+    <p class="hint">Up to ${max} babies are available for this workplace. Enter zero to remove the subtotal.</p>
+    ${buttons("Save")}`,
+    ({ subtotal }) => {
+      const next = { ...data };
+      next.workplaceTotals = data.workplaceTotals.filter(
+        (r) => r.place !== place,
+      );
+      if (+subtotal) next.workplaceTotals.push({ place, total: +subtotal });
+      if (!next.workplaceTotals.length) delete next.workplaceTotals;
+      if (save(next)) {
+        navigate("History");
+        toast("Subtotal saved");
+      }
+    },
+  );
+}
+
+"use strict";
 // Original vector stickers. Each scene has its own silhouette and a 100-unit canvas.
 const badgeArt = (() => {
   const ink = "#483347",
@@ -2954,10 +4200,17 @@ const milestones = (() => {
     return [
       total,
       counts[0],
-      new Set(data.records.map((r) => r.year * 12 + r.month)).size,
+      new Set(
+        data.records
+          .filter((r) => r.month !== null)
+          .map((r) => r.year * 12 + r.month),
+      ).size,
       counts[1],
       counts[2],
-      new Set(data.records.map((r) => r.place)).size,
+      new Set([
+        ...data.records.filter((r) => r.place !== null).map((r) => r.place),
+        ...(data.workplaceTotals || []).map((r) => r.place),
+      ]).size,
     ];
   }
   function earned() {
@@ -3087,17 +4340,29 @@ const milestones = (() => {
     const when = scope.month
       ? months[scope.month - 1] +
         (scope.year ? " " + scope.year : " · All years")
-      : scope.year
-        ? String(scope.year)
-        : "All time";
-    const heading = when + (scope.place === "all" ? "" : " · One workplace");
+      : scope.year === null
+        ? "Year unknown"
+        : scope.year
+          ? String(scope.year)
+          : "All time";
+    const heading =
+      when +
+      (scope.place === "all"
+        ? ""
+        : scope.place === null
+          ? data.workplaceTotals
+            ? " · Workplace not linked"
+            : " · No workplace"
+          : " · One workplace");
     const choices = [
       ["Total only", c.total, caption(0, c.total)],
       [
-        "Girls and boys",
+        c.unspecified ? "Breakdown" : "Girls and boys",
         c.total,
         caption(0, c.total),
-        `${format(c.girls)} ${c.girls === 1 ? "girl" : "girls"} · ${format(c.boys)} ${c.boys === 1 ? "boy" : "boys"}`,
+        c.unspecified
+          ? countText(c)
+          : `${format(c.girls)} ${c.girls === 1 ? "girl" : "girls"} · ${format(c.boys)} ${c.boys === 1 ? "boy" : "boys"}`,
       ],
       ["Twin pairs", c.counts[0], caption(1, c.counts[0])],
       ["Girls only", c.girls, c.girls === 1 ? "girl" : "girls"],
@@ -3119,7 +4384,9 @@ const milestones = (() => {
           text: `${heading} · ${format(value)} ${label}${detail ? " · " + detail : ""}`,
         };
       },
-      choices.map(([label]) => label),
+      choices.map(([label], i) =>
+        c.unspecified && !choices[i][1] ? null : label,
+      ),
     );
   }
 
@@ -3237,7 +4504,7 @@ const milestones = (() => {
       ${
         choices
           ? `<label>What to share<select name="metric">${options(
-              choices.map((s, i) => [i, s]),
+              choices.flatMap((s, i) => (s ? [[i, s]] : [])),
               0,
             )}</select></label>`
           : `<div class="sticker-choice" role="group" aria-label="Image format">
@@ -3376,7 +4643,18 @@ function current() {
   return { year: d.getFullYear(), month: d.getMonth() + 1 };
 }
 let now = current();
-const period = (year, month) => months[month - 1] + " " + year;
+const period = (year, month) =>
+  year === null
+    ? "Year unknown"
+    : month === null
+      ? year + " · Year only"
+      : months[month - 1] + " " + year;
+const workplace = (row) =>
+  row.place === null
+    ? data.workplaceTotals
+      ? "Workplace not linked"
+      : "No workplace"
+    : data.places[row.place];
 const preview = document.documentElement.hasAttribute("data-preview");
 const portable = document.documentElement.hasAttribute("data-portable");
 const demo =
@@ -3437,7 +4715,7 @@ function fail(message) {
   const el = dialog.open ? $("#problem") : $("#error");
   el.hidden = false;
   el.textContent = message;
-  if (!dialog.open) el.scrollIntoView({ block: "nearest" });
+  el.scrollIntoView({ block: "nearest" });
 }
 function read() {
   try {
@@ -3494,11 +4772,14 @@ function toast(text = "") {
 function matches(r, f) {
   return (
     (f.place === "all" || r.place === f.place) &&
-    (!f.year || r.year === f.year) &&
-    (!f.month || r.month === f.month)
+    (f.year === 0 || f.year === undefined || r.year === f.year) &&
+    (f.month === undefined || f.month === 0 || r.month === f.month)
   );
 }
-// A set is a subset of the monthly baby totals, never an additional baby.
+// Missing details are part of a record's identity. Only filters use wildcards.
+const sameRecord = (a, b) =>
+  a.year === b.year && a.month === b.month && a.place === b.place;
+// A set is a subset of the recorded babies, never an additional baby.
 const groups = [
   {
     key: "twins",
@@ -3541,11 +4822,13 @@ const setsFrom = (read) =>
 const sumSets = (obj) => Object.values(obj).reduce((sum, n) => sum + n, 0);
 function totals(list) {
   let girls = 0,
-    boys = 0;
+    boys = 0,
+    unspecified = 0;
   const sets = setsFrom(() => 0);
   for (const r of list) {
     girls += r.girls;
     boys += r.boys;
+    unspecified += r.unspecified || 0;
     for (const { key, types } of groups)
       if (r[key]) for (const t of types) sets[key][t] += r[key][t];
   }
@@ -3553,7 +4836,8 @@ function totals(list) {
   return {
     girls,
     boys,
-    total: girls + boys,
+    unspecified,
+    total: girls + boys + unspecified,
     ...sets,
     counts,
     sets: sumSets(counts),
@@ -3568,14 +4852,39 @@ function setLabel(c, compact = false) {
   if (compact && labels.length > 1) return c.sets + " sets";
   return labels.join(" · ");
 }
-const recordsFor = (f) => data.records.filter((r) => matches(r, f));
-function writeCounts(scope, count) {
-  const { girls, boys } = count;
-  if (girls > 9999 || boys > 9999) {
-    fail("Monthly limit reached. Review the counts.");
+function recordsFor(f) {
+  const rows = data.records.filter((r) => matches(r, f));
+  // A workplace subtotal describes babies already in the unlinked entries.
+  // Include it only when viewing a single workplace without a date filter.
+  if (
+    typeof f.place === "number" &&
+    (f.year === undefined || f.year === 0) &&
+    !f.month
+  ) {
+    const item = data.workplaceTotals?.find((r) => r.place === f.place);
+    if (item)
+      rows.push({
+        year: null,
+        month: null,
+        place: f.place,
+        girls: 0,
+        boys: 0,
+        unspecified: item.total,
+        subtotal: true,
+      });
+  }
+  return rows;
+}
+function writeCounts(scope, count, original = scope) {
+  const { girls, boys, unspecified = 0 } = count;
+  if (girls > 9999 || boys > 9999 || unspecified > 999999 || unspecified < 0) {
+    fail(
+      "Review the total and breakdown. Girls and boys must fit within the total.",
+    );
     return false;
   }
   const row = { ...scope, girls, boys };
+  if (unspecified) row.unspecified = unspecified;
   let minGirls = 0,
     minBoys = 0;
   for (const { key, types } of groups) {
@@ -3593,34 +4902,79 @@ function writeCounts(scope, count) {
     );
     return false;
   }
-  const records = data.records.filter((r) => !matches(r, scope));
-  if (girls + boys) records.push(row);
-  return save({ ...data, records });
+  const records = data.records.filter((r) => !sameRecord(r, original));
+  if (girls + boys + unspecified) {
+    if (records.some((r) => sameRecord(r, scope))) {
+      fail(
+        "That period and workplace already have counts. Edit the existing entry in History.",
+      );
+      return false;
+    }
+    records.push(row);
+  }
+  const next = { ...data, records };
+  if (LittleTallyStore.workplaceRemainder(next) < 0) {
+    fail(
+      "The workplace breakdown would exceed the counts without a linked workplace. Reduce the subtotal in History first.",
+    );
+    return false;
+  }
+  return save(next);
 }
-function splitCounts(girls, boys) {
-  return `<span class="legend"><span><i class="dot"></i>${girls} ${girls === 1 ? "girl" : "girls"}</span><span><i class="dot blue"></i>${boys} ${boys === 1 ? "boy" : "boys"}</span></span>`;
+function breakdown({ girls, boys, unspecified }) {
+  const parts = [];
+  if (girls || !unspecified)
+    parts.push(["", girls + (girls === 1 ? " girl" : " girls")]);
+  if (boys || !unspecified)
+    parts.push(["blue", boys + (boys === 1 ? " boy" : " boys")]);
+  if (unspecified) parts.push(["unspecified", unspecified + " unspecified"]);
+  return parts;
+}
+function countText(c) {
+  return breakdown(c)
+    .map(([, text]) => text)
+    .join(" · ");
+}
+function splitCounts(c) {
+  return `<span class="legend${c.unspecified ? " partial" : ""}">${breakdown(c)
+    .map(([color, text]) => `<span><i class="dot ${color}"></i>${text}</span>`)
+    .join("")}</span>`;
 }
 function summary(rows) {
   const c = totals(rows);
-  const { girls, boys, total } = c;
+  const { girls, boys, unspecified, total } = c;
   return `<section class="summary box">
  <span class="row"><button class="link history-share" data-action="share" aria-label="Share filtered statistics" ${total ? "" : "disabled"}>${icon("share")}Share</button>${c.sets ? `<button class="link history-sets" data-action="sets">${setLabel(c, true)} ${icon("right")}</button>` : ""}<span class="sum">${total} total</span></span>
- <span class="bar" aria-hidden="true"><span style="width:${total ? (100 * girls) / total : 0}%"></span><span style="width:${total ? (100 * boys) / total : 0}%"></span></span>
- ${splitCounts(girls, boys)}</section>`;
+ <span class="bar" aria-hidden="true">${[girls, boys, unspecified].map((n) => `<span style="width:${total ? (100 * n) / total : 0}%"></span>`).join("")}</span>
+ ${splitCounts(c)}</section>`;
 }
 function tallyRow(rows, action, label, scope) {
-  const { girls, boys, total } = totals(rows);
-  return `<button class="rollup" data-action="${action}" aria-label="${label}, ${scope}, ${total} total, ${girls} girls and ${boys} boys">
- <span class="breakdown"><strong>${label}</strong><small>${scope}</small>${splitCounts(girls, boys)}</span>
- <span class="rollup-count">${total.toLocaleString("en-US")}</span>${icon("right")}</button>`;
+  const c = totals(rows);
+  return `<button class="rollup" data-action="${action}" aria-label="${label}, ${scope}, ${c.total} total, ${countText(c)}">
+ <span class="breakdown"><strong>${label}</strong><small>${scope}</small>${splitCounts(c)}</span>
+ <span class="rollup-count">${c.total.toLocaleString("en-US")}</span>${icon("right")}</button>`;
 }
 function addPlace() {
   return `<button class="primary" data-action="new">${icon("add")}Add workplace</button>`;
 }
+function thisYear() {
+  const all = data.records.some((r) => r.year === now.year && r.place === null);
+  return { place: all ? "all" : data.active, year: now.year, month: 0 };
+}
 function tally() {
-  if (!data.places.length)
-    return `<section class="empty"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMzUgMTc0Ij4KPGNpcmNsZSBjeD0iMTI3IiBjeT0iODMiIHI9IjczIiBmaWxsPSIjZmZlOWJkIi8+CjxnIGZpbGw9IiNmZmZhZjIiPjxwYXRoIGQ9Ik03MSAxMDRxLTMtMjAgMTctMTVxMTEtMzEgMzUtNXExOS0yIDE2IDIwIi8+PHBhdGggZD0iTTEzMiAxNDFxLTItMjIgMjEtMThxMTMtMjcgMzEtNHExNi0xIDE4IDEzcTE0LTQgMTcgOSIvPjwvZz4KPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM0NjM3NDQiIHN0cm9rZS13aWR0aD0iMi40Ij4KPHBhdGggZD0iTTE0NyA4NHE0OCA3IDY2IDIxbDktMW0tNzYtMTZxNDYgMTAgNTcgMjNsMTAgMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDU3YzRiIiBzdHJva2Utd2lkdGg9IjMiLz4KPHBhdGggZD0iTTEzMiA2NVExNDcgNiAxNjAgN1ExNjkgMTEgMTYwIDM4UTE4MSAxNCAxNzYgMzRRMTc0IDQ1IDE1NyA2NiIgZmlsbD0iI2ViZTNlZCIvPgo8cGF0aCBkPSJNMTU3IDY5bDQyLTRxMCA3LTEzIDEzcTEyLTIgOCA1bC0zMiA2IiBmaWxsPSIjNTI0ODYyIi8+CjxwYXRoIGQ9Ik01MSA3MmwtMjIgMzQgMzUtMjQiIGZpbGw9IiNmZmE4NTkiLz4KPHBhdGggZD0iTTQ2IDc5QzMyIDQ3IDY5IDMwIDg2IDUyQzExMCA4MSAxNDQgNDIgMTc3IDcxQzE1OSAxMTYgMTA0IDEwMiA3OSA4MlE2OCA3NiA2MiA4M1oiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTU0IDY0cTQtNiA5LTFNNTEgNDhsLTMtOSA5IDYgMS05IDcgOSIgZmlsbD0ibm9uZSIvPgo8ZWxsaXBzZSBjeD0iNjkiIGN5PSI3MiIgcng9IjciIHJ5PSI0IiBmaWxsPSIjZmZiNWFhIiBzdHJva2U9Im5vbmUiLz4KPHBhdGggZD0iTTExMCA3NUMxMTkgNDkgMTA1IDIzIDk1IDExQzEwNSAzIDEyNyAxOSAxMzIgMzVDMTQ4IDIwIDE0MiA1MCAxNDIgNTBDMTU2IDQxIDE1NCA1OCAxNTEgNjJDMTcwIDU1IDE1NiA4MyAxMzEgODUiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTExMSA0MVExMDcgMjUgOTUgMTFRMTEwIDEgMTMyIDM1UTEyNiAzMSAxMjUgNDJRMTE5IDM1IDExMSA0MVoiIGZpbGw9IiM1NDQ3NWYiIHN0cm9rZT0ibm9uZSIvPgo8cGF0aCBkPSJNMTExIDQxcS02LTE3LTE2LTMwYzEwLTggMzIgOCAzNyAyNCIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMzIgMTAycS0xMi0zLTExLTl0MTIgM3E4LTE3IDEyLTh0LTEzIDE0IiBmaWxsPSIjZTc5N2E2Ii8+CjxwYXRoIGQ9Ik0zMiA5OUM0MSAxMTMgNzYgMTExIDcwIDEzN0M2NiAxNjMgMTkgMTYwIDE0IDEzOFExMCAxMjUgMzIgOTlaIiBmaWxsPSIjZmZjYmNmIi8+CjxwYXRoIGQ9Ik0zMyAxMDZxMiAxMCA5IDEzbS0xMi0xMC00IDgiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTQyIDEzMmMtMTAtMTItMjAgMCAwIDExIDIwLTExIDEwLTIzIDAtMTFaIiBmaWxsPSIjY2E1MTZkIiBzdHJva2U9Im5vbmUiLz4KPC9nPgo8cGF0aCBkPSJNMTYxIDE1OVExMDkgMTgyIDg3IDE1MVE3MiAxMjcgOTcgMTMzUTExNSAxNDIgODMgMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNiNDliOTYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtZGFzaGFycmF5PSI0IDYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8ZyBmaWxsPSIjZWJhMzNlIj48cGF0aCBpZD0icyIgZD0iTTI0IDI3cTEgMTAgOSAxMS04IDEtOSAxMS0xLTEwLTktMTEgOC0xIDktMTEiLz48dXNlIGhyZWY9IiNzIiB4PSIxNzgiIHk9Ii02Ii8+PHVzZSBocmVmPSIjcyIgeD0iNTgiIHk9IjczIi8+PGNpcmNsZSBjeD0iMTg2IiBjeT0iNDkiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMTMiIHI9IjIuNSIvPjwvZz4KPHBhdGggZD0iTTE4OCAxMjhjLTktMTItMTkgMSAwIDEwIDE4LTkgOS0yMiAwLTEwIiBmaWxsPSIjZWI4NzkzIi8+Cjwvc3ZnPg0K" alt=""><h2>Start your tally</h2><p>Add a workplace to count babies delivered in ${period(now.year, now.month)}.</p>${addPlace()}<button class="link" data-action="sample">Explore with sample counts ${icon("right")}</button><p class="hint">${portable || preview || location.protocol === "file:" ? "Counts are saved locally." : 'Drive restore is in Settings. <a href="./web-privacy.html" target="_blank" rel="noopener">Privacy</a>'} Use a workplace nickname only.</p></section>`;
+  if (!data.places.length) {
+    const saved = data.records.length > 0;
+    return `<section class="empty"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMzUgMTc0Ij4KPGNpcmNsZSBjeD0iMTI3IiBjeT0iODMiIHI9IjczIiBmaWxsPSIjZmZlOWJkIi8+CjxnIGZpbGw9IiNmZmZhZjIiPjxwYXRoIGQ9Ik03MSAxMDRxLTMtMjAgMTctMTVxMTEtMzEgMzUtNXExOS0yIDE2IDIwIi8+PHBhdGggZD0iTTEzMiAxNDFxLTItMjIgMjEtMThxMTMtMjcgMzEtNHExNi0xIDE4IDEzcTE0LTQgMTcgOSIvPjwvZz4KPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM0NjM3NDQiIHN0cm9rZS13aWR0aD0iMi40Ij4KPHBhdGggZD0iTTE0NyA4NHE0OCA3IDY2IDIxbDktMW0tNzYtMTZxNDYgMTAgNTcgMjNsMTAgMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDU3YzRiIiBzdHJva2Utd2lkdGg9IjMiLz4KPHBhdGggZD0iTTEzMiA2NVExNDcgNiAxNjAgN1ExNjkgMTEgMTYwIDM4UTE4MSAxNCAxNzYgMzRRMTc0IDQ1IDE1NyA2NiIgZmlsbD0iI2ViZTNlZCIvPgo8cGF0aCBkPSJNMTU3IDY5bDQyLTRxMCA3LTEzIDEzcTEyLTIgOCA1bC0zMiA2IiBmaWxsPSIjNTI0ODYyIi8+CjxwYXRoIGQ9Ik01MSA3MmwtMjIgMzQgMzUtMjQiIGZpbGw9IiNmZmE4NTkiLz4KPHBhdGggZD0iTTQ2IDc5QzMyIDQ3IDY5IDMwIDg2IDUyQzExMCA4MSAxNDQgNDIgMTc3IDcxQzE1OSAxMTYgMTA0IDEwMiA3OSA4MlE2OCA3NiA2MiA4M1oiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTU0IDY0cTQtNiA5LTFNNTEgNDhsLTMtOSA5IDYgMS05IDcgOSIgZmlsbD0ibm9uZSIvPgo8ZWxsaXBzZSBjeD0iNjkiIGN5PSI3MiIgcng9IjciIHJ5PSI0IiBmaWxsPSIjZmZiNWFhIiBzdHJva2U9Im5vbmUiLz4KPHBhdGggZD0iTTExMCA3NUMxMTkgNDkgMTA1IDIzIDk1IDExQzEwNSAzIDEyNyAxOSAxMzIgMzVDMTQ4IDIwIDE0MiA1MCAxNDIgNTBDMTU2IDQxIDE1NCA1OCAxNTEgNjJDMTcwIDU1IDE1NiA4MyAxMzEgODUiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTExMSA0MVExMDcgMjUgOTUgMTFRMTEwIDEgMTMyIDM1UTEyNiAzMSAxMjUgNDJRMTE5IDM1IDExMSA0MVoiIGZpbGw9IiM1NDQ3NWYiIHN0cm9rZT0ibm9uZSIvPgo8cGF0aCBkPSJNMTExIDQxcS02LTE3LTE2LTMwYzEwLTggMzIgOCAzNyAyNCIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMzIgMTAycS0xMi0zLTExLTl0MTIgM3E4LTE3IDEyLTh0LTEzIDE0IiBmaWxsPSIjZTc5N2E2Ii8+CjxwYXRoIGQ9Ik0zMiA5OUM0MSAxMTMgNzYgMTExIDcwIDEzN0M2NiAxNjMgMTkgMTYwIDE0IDEzOFExMCAxMjUgMzIgOTlaIiBmaWxsPSIjZmZjYmNmIi8+CjxwYXRoIGQ9Ik0zMyAxMDZxMiAxMCA5IDEzbS0xMi0xMC00IDgiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTQyIDEzMmMtMTAtMTItMjAgMCAwIDExIDIwLTExIDEwLTIzIDAtMTFaIiBmaWxsPSIjY2E1MTZkIiBzdHJva2U9Im5vbmUiLz4KPC9nPgo8cGF0aCBkPSJNMTYxIDE1OVExMDkgMTgyIDg3IDE1MVE3MiAxMjcgOTcgMTMzUTExNSAxNDIgODMgMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNiNDliOTYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtZGFzaGFycmF5PSI0IDYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8ZyBmaWxsPSIjZWJhMzNlIj48cGF0aCBpZD0icyIgZD0iTTI0IDI3cTEgMTAgOSAxMS04IDEtOSAxMS0xLTEwLTktMTEgOC0xIDktMTEiLz48dXNlIGhyZWY9IiNzIiB4PSIxNzgiIHk9Ii02Ii8+PHVzZSBocmVmPSIjcyIgeD0iNTgiIHk9IjczIi8+PGNpcmNsZSBjeD0iMTg2IiBjeT0iNDkiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMTMiIHI9IjIuNSIvPjwvZz4KPHBhdGggZD0iTTE4OCAxMjhjLTktMTItMTkgMSAwIDEwIDE4LTkgOS0yMiAwLTEwIiBmaWxsPSIjZWI4NzkzIi8+Cjwvc3ZnPg0K" alt="">
+      <h2>${saved ? "Your tally" : "Start your tally"}</h2>
+      ${saved ? `<section class="summary box rollups">${tallyRow(data.records, "grand", "Grand total", "All years")}</section>` : ""}
+      <p>Add a workplace to start counting or bring over totals from another app.</p>
+      ${addPlace()}
+      <button class="secondary" data-action="import">${icon("History")}Import totals</button>
+      ${saved ? "" : `<button class="link" data-action="sample">Explore with sample counts ${icon("right")}</button>`}
+      <p class="hint">${portable || preview || location.protocol === "file:" ? "Counts are saved locally." : 'Drive restore is in Settings. <a href="./web-privacy.html" target="_blank" rel="noopener">Privacy</a>'} Use workplace nicknames only.</p></section>`;
+  }
   const place = data.active;
+  const yearScope = thisYear();
   const count = totals(recordsFor({ place, ...now }));
   const card = (
     type,
@@ -3628,11 +4982,11 @@ function tally() {
  <img src="${type==="girl"?"data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTIwIDEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgc3Ryb2tlPSIjNTEzYTQ0IiBzdHJva2Utd2lkdGg9IjIuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDYwIDUwKSI+CjxyZWN0IHg9IjMzIiB5PSI5IiB3aWR0aD0iNTQiIGhlaWdodD0iODMiIHJ4PSIyNyIgZmlsbD0iI2ZmZmRmNiIvPgo8Y2lyY2xlIGN4PSI2MCIgY3k9IjM2IiByPSIyMiIgZmlsbD0iI2ZmZGJiZCIvPgo8cGF0aCBkPSJNNTYgMTVxMTMgOSA1IDExYy01IDEtNi01LTMtNU00OCAzNnE0IDUgOCAwbTkgMHE0IDUgOCAwbS0xNiA3cTMgMyA2IDAiIGZpbGw9Im5vbmUiLz4KPGcgZmlsbD0iI2YzOGU4NCIgb3BhY2l0eT0iLjY4IiBzdHJva2U9Im5vbmUiPjxlbGxpcHNlIGN4PSI0NiIgY3k9IjQyIiByeD0iNSIgcnk9IjMiLz48ZWxsaXBzZSBjeD0iNzQiIGN5PSI0MiIgcng9IjUiIHJ5PSIzIi8+PC9nPgo8cGF0aCBkPSJNMzMgNDNRNDggNTkgODYgNTlWNjhRODIgOTUgNTUgOTJRMjggODYgMzMgNDNaIiBmaWxsPSIjZjNhYmJmIi8+CjxwYXRoIGQ9Ik04NyA0NFE4MCA1NCAzNSA3NVE0NCA5OCA3MSA5MFE5MiA4MyA4NyA0NFoiIGZpbGw9IiNmZmUxZWEiLz4KPHBhdGggZD0iTTM5IDgxUTcwIDY3IDg2IDU0IiBmaWxsPSJub25lIi8+CjxwYXRoIGQ9Ik02MSA3NmMtNi03LTEyIDEgMCA3IDEyLTYgNi0xNCAwLTdaIiBmaWxsPSIjY2Y2MjdlIiBzdHJva2U9Im5vbmUiLz4KPHBhdGggZD0iTTQ2IDEzUTI3LTcgMzIgMTdRMzMgMjYgNDYgMTdRNjcgMjUgNTggOFE1NSAyIDQ2IDEzWiIgZmlsbD0iI2YzOGRhNyIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iMTUiIHI9IjQiIGZpbGw9IiNmZmI4YzYiLz4KPC9nPgo8cGF0aCBkPSJNMTQgNDh2MTBtLTUtNWgxMG04MS0yMnYxMm0tNi02aDEyIiBzdHJva2U9IiNjZjYyN2UiLz4KPGcgZmlsbD0iI2NmNjI3ZSIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MSIgcj0iMi41Ii8+PGNpcmNsZSBjeD0iMjIiIGN5PSIyOCIgcj0iMi41Ii8+PC9nPgo8L2c+PC9zdmc+DQo=":"data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTIwIDEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgc3Ryb2tlPSIjNTEzYTQ0IiBzdHJva2Utd2lkdGg9IjIuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoMTggNjAgNTApIj4KPHJlY3QgeD0iMzMiIHk9IjkiIHdpZHRoPSI1NCIgaGVpZ2h0PSI4MyIgcng9IjI3IiBmaWxsPSIjZmZmZGY2Ii8+CjxjaXJjbGUgY3g9IjYwIiBjeT0iMzYiIHI9IjIyIiBmaWxsPSIjZWRiOTk0Ii8+CjxwYXRoIGQ9Ik01NiAxNXExMyA5IDUgMTFjLTUgMS02LTUtMy01TTQ4IDM2cTQgNSA4IDBtOSAwcTQgNSA4IDBtLTE2IDdxMyAzIDYgMCIgZmlsbD0ibm9uZSIvPgo8ZyBmaWxsPSIjZjM4ZTg0IiBvcGFjaXR5PSIuNjgiIHN0cm9rZT0ibm9uZSI+PGVsbGlwc2UgY3g9IjQ2IiBjeT0iNDIiIHJ4PSI1IiByeT0iMyIvPjxlbGxpcHNlIGN4PSI3NCIgY3k9IjQyIiByeD0iNSIgcnk9IjMiLz48L2c+CjxwYXRoIGQ9Ik0zMyA0M1E0OCA1OSA4NiA1OVY2OFE4MiA5NSA1NSA5MlEyOCA4NiAzMyA0M1oiIGZpbGw9IiM5NWJjZTkiLz4KPHBhdGggZD0iTTg3IDQ0UTgwIDU0IDM1IDc1UTQ0IDk4IDcxIDkwUTkyIDgzIDg3IDQ0WiIgZmlsbD0iI2Q5ZWNmZiIvPgo8cGF0aCBkPSJNMzkgODFRNzAgNjcgODYgNTQiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTYxIDc2Yy02LTctMTIgMSAwIDcgMTItNiA2LTE0IDAtN1oiIGZpbGw9IiM0OTdlYjgiIHN0cm9rZT0ibm9uZSIvPgo8Y2lyY2xlIGN4PSI2MSIgY3k9IjYiIHI9IjUiIGZpbGw9IiNkMmU2ZmYiLz48cGF0aCBkPSJNMzQgMjVRNDEtOCA3NCAxMFE4NCAxOCA4NSAyNVoiIGZpbGw9IiM5NWJjZTkiLz48cmVjdCB4PSIzMiIgeT0iMjAiIHdpZHRoPSI1NSIgaGVpZ2h0PSI4IiByeD0iNCIgZmlsbD0iI2Q5ZWNmZiIvPgo8L2c+CjxwYXRoIGQ9Ik0xNCA0OHYxMG0tNS01aDEwbTgxLTIydjEybS02LTZoMTIiIHN0cm9rZT0iIzQ5N2ViOCIvPgo8ZyBmaWxsPSIjNDk3ZWI4IiBzdHJva2U9Im5vbmUiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjcxIiByPSIyLjUiLz48Y2lyY2xlIGN4PSIyMiIgY3k9IjI4IiByPSIyLjUiLz48L2c+CjwvZz48L3N2Zz4NCg=="}" alt=""><span class="label">${type === "girl" ? "Girls" : "Boys"}</span>
  <span class="number">${count[type + "s"]}</span><span class="add">${icon("add")}Add ${type}</span></button>`;
   return `<button class="choice" data-action="choose">${icon("pin")}<span>${esc(data.places[place])}</span>${icon("down")}</button>
- <section class="hero"><div><p class="eyebrow">${period(now.year, now.month)}</p><h2 class="total" ${count.total >= 1000 ? "data-wide" : ""}>${count.total}</h2><p class="caption">Babies delivered</p></div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMzUgMTc0Ij4KPGNpcmNsZSBjeD0iMTI3IiBjeT0iODMiIHI9IjczIiBmaWxsPSIjZmZlOWJkIi8+CjxnIGZpbGw9IiNmZmZhZjIiPjxwYXRoIGQ9Ik03MSAxMDRxLTMtMjAgMTctMTVxMTEtMzEgMzUtNXExOS0yIDE2IDIwIi8+PHBhdGggZD0iTTEzMiAxNDFxLTItMjIgMjEtMThxMTMtMjcgMzEtNHExNi0xIDE4IDEzcTE0LTQgMTcgOSIvPjwvZz4KPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM0NjM3NDQiIHN0cm9rZS13aWR0aD0iMi40Ij4KPHBhdGggZD0iTTE0NyA4NHE0OCA3IDY2IDIxbDktMW0tNzYtMTZxNDYgMTAgNTcgMjNsMTAgMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDU3YzRiIiBzdHJva2Utd2lkdGg9IjMiLz4KPHBhdGggZD0iTTEzMiA2NVExNDcgNiAxNjAgN1ExNjkgMTEgMTYwIDM4UTE4MSAxNCAxNzYgMzRRMTc0IDQ1IDE1NyA2NiIgZmlsbD0iI2ViZTNlZCIvPgo8cGF0aCBkPSJNMTU3IDY5bDQyLTRxMCA3LTEzIDEzcTEyLTIgOCA1bC0zMiA2IiBmaWxsPSIjNTI0ODYyIi8+CjxwYXRoIGQ9Ik01MSA3MmwtMjIgMzQgMzUtMjQiIGZpbGw9IiNmZmE4NTkiLz4KPHBhdGggZD0iTTQ2IDc5QzMyIDQ3IDY5IDMwIDg2IDUyQzExMCA4MSAxNDQgNDIgMTc3IDcxQzE1OSAxMTYgMTA0IDEwMiA3OSA4MlE2OCA3NiA2MiA4M1oiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTU0IDY0cTQtNiA5LTFNNTEgNDhsLTMtOSA5IDYgMS05IDcgOSIgZmlsbD0ibm9uZSIvPgo8ZWxsaXBzZSBjeD0iNjkiIGN5PSI3MiIgcng9IjciIHJ5PSI0IiBmaWxsPSIjZmZiNWFhIiBzdHJva2U9Im5vbmUiLz4KPHBhdGggZD0iTTExMCA3NUMxMTkgNDkgMTA1IDIzIDk1IDExQzEwNSAzIDEyNyAxOSAxMzIgMzVDMTQ4IDIwIDE0MiA1MCAxNDIgNTBDMTU2IDQxIDE1NCA1OCAxNTEgNjJDMTcwIDU1IDE1NiA4MyAxMzEgODUiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTExMSA0MVExMDcgMjUgOTUgMTFRMTEwIDEgMTMyIDM1UTEyNiAzMSAxMjUgNDJRMTE5IDM1IDExMSA0MVoiIGZpbGw9IiM1NDQ3NWYiIHN0cm9rZT0ibm9uZSIvPgo8cGF0aCBkPSJNMTExIDQxcS02LTE3LTE2LTMwYzEwLTggMzIgOCAzNyAyNCIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMzIgMTAycS0xMi0zLTExLTl0MTIgM3E4LTE3IDEyLTh0LTEzIDE0IiBmaWxsPSIjZTc5N2E2Ii8+CjxwYXRoIGQ9Ik0zMiA5OUM0MSAxMTMgNzYgMTExIDcwIDEzN0M2NiAxNjMgMTkgMTYwIDE0IDEzOFExMCAxMjUgMzIgOTlaIiBmaWxsPSIjZmZjYmNmIi8+CjxwYXRoIGQ9Ik0zMyAxMDZxMiAxMCA5IDEzbS0xMi0xMC00IDgiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTQyIDEzMmMtMTAtMTItMjAgMCAwIDExIDIwLTExIDEwLTIzIDAtMTFaIiBmaWxsPSIjY2E1MTZkIiBzdHJva2U9Im5vbmUiLz4KPC9nPgo8cGF0aCBkPSJNMTYxIDE1OVExMDkgMTgyIDg3IDE1MVE3MiAxMjcgOTcgMTMzUTExNSAxNDIgODMgMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNiNDliOTYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtZGFzaGFycmF5PSI0IDYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8ZyBmaWxsPSIjZWJhMzNlIj48cGF0aCBpZD0icyIgZD0iTTI0IDI3cTEgMTAgOSAxMS04IDEtOSAxMS0xLTEwLTktMTEgOC0xIDktMTEiLz48dXNlIGhyZWY9IiNzIiB4PSIxNzgiIHk9Ii02Ii8+PHVzZSBocmVmPSIjcyIgeD0iNTgiIHk9IjczIi8+PGNpcmNsZSBjeD0iMTg2IiBjeT0iNDkiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMTMiIHI9IjIuNSIvPjwvZz4KPHBhdGggZD0iTTE4OCAxMjhjLTktMTItMTkgMSAwIDEwIDE4LTkgOS0yMiAwLTEwIiBmaWxsPSIjZWI4NzkzIi8+Cjwvc3ZnPg0K" alt=""></section>
+ <section class="hero"><div><p class="eyebrow">${period(now.year, now.month)}</p><h2 class="total" ${count.total >= 1000 ? "data-wide" : ""}>${count.total}</h2><p class="caption">${count.unspecified ? count.unspecified + " unspecified" : "Babies delivered"}</p></div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMzUgMTc0Ij4KPGNpcmNsZSBjeD0iMTI3IiBjeT0iODMiIHI9IjczIiBmaWxsPSIjZmZlOWJkIi8+CjxnIGZpbGw9IiNmZmZhZjIiPjxwYXRoIGQ9Ik03MSAxMDRxLTMtMjAgMTctMTVxMTEtMzEgMzUtNXExOS0yIDE2IDIwIi8+PHBhdGggZD0iTTEzMiAxNDFxLTItMjIgMjEtMThxMTMtMjcgMzEtNHExNi0xIDE4IDEzcTE0LTQgMTcgOSIvPjwvZz4KPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM0NjM3NDQiIHN0cm9rZS13aWR0aD0iMi40Ij4KPHBhdGggZD0iTTE0NyA4NHE0OCA3IDY2IDIxbDktMW0tNzYtMTZxNDYgMTAgNTcgMjNsMTAgMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDU3YzRiIiBzdHJva2Utd2lkdGg9IjMiLz4KPHBhdGggZD0iTTEzMiA2NVExNDcgNiAxNjAgN1ExNjkgMTEgMTYwIDM4UTE4MSAxNCAxNzYgMzRRMTc0IDQ1IDE1NyA2NiIgZmlsbD0iI2ViZTNlZCIvPgo8cGF0aCBkPSJNMTU3IDY5bDQyLTRxMCA3LTEzIDEzcTEyLTIgOCA1bC0zMiA2IiBmaWxsPSIjNTI0ODYyIi8+CjxwYXRoIGQ9Ik01MSA3MmwtMjIgMzQgMzUtMjQiIGZpbGw9IiNmZmE4NTkiLz4KPHBhdGggZD0iTTQ2IDc5QzMyIDQ3IDY5IDMwIDg2IDUyQzExMCA4MSAxNDQgNDIgMTc3IDcxQzE1OSAxMTYgMTA0IDEwMiA3OSA4MlE2OCA3NiA2MiA4M1oiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTU0IDY0cTQtNiA5LTFNNTEgNDhsLTMtOSA5IDYgMS05IDcgOSIgZmlsbD0ibm9uZSIvPgo8ZWxsaXBzZSBjeD0iNjkiIGN5PSI3MiIgcng9IjciIHJ5PSI0IiBmaWxsPSIjZmZiNWFhIiBzdHJva2U9Im5vbmUiLz4KPHBhdGggZD0iTTExMCA3NUMxMTkgNDkgMTA1IDIzIDk1IDExQzEwNSAzIDEyNyAxOSAxMzIgMzVDMTQ4IDIwIDE0MiA1MCAxNDIgNTBDMTU2IDQxIDE1NCA1OCAxNTEgNjJDMTcwIDU1IDE1NiA4MyAxMzEgODUiIGZpbGw9IiNmZmZlZjkiLz4KPHBhdGggZD0iTTExMSA0MVExMDcgMjUgOTUgMTFRMTEwIDEgMTMyIDM1UTEyNiAzMSAxMjUgNDJRMTE5IDM1IDExMSA0MVoiIGZpbGw9IiM1NDQ3NWYiIHN0cm9rZT0ibm9uZSIvPgo8cGF0aCBkPSJNMTExIDQxcS02LTE3LTE2LTMwYzEwLTggMzIgOCAzNyAyNCIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMzIgMTAycS0xMi0zLTExLTl0MTIgM3E4LTE3IDEyLTh0LTEzIDE0IiBmaWxsPSIjZTc5N2E2Ii8+CjxwYXRoIGQ9Ik0zMiA5OUM0MSAxMTMgNzYgMTExIDcwIDEzN0M2NiAxNjMgMTkgMTYwIDE0IDEzOFExMCAxMjUgMzIgOTlaIiBmaWxsPSIjZmZjYmNmIi8+CjxwYXRoIGQ9Ik0zMyAxMDZxMiAxMCA5IDEzbS0xMi0xMC00IDgiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTQyIDEzMmMtMTAtMTItMjAgMCAwIDExIDIwLTExIDEwLTIzIDAtMTFaIiBmaWxsPSIjY2E1MTZkIiBzdHJva2U9Im5vbmUiLz4KPC9nPgo8cGF0aCBkPSJNMTYxIDE1OVExMDkgMTgyIDg3IDE1MVE3MiAxMjcgOTcgMTMzUTExNSAxNDIgODMgMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNiNDliOTYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtZGFzaGFycmF5PSI0IDYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8ZyBmaWxsPSIjZWJhMzNlIj48cGF0aCBpZD0icyIgZD0iTTI0IDI3cTEgMTAgOSAxMS04IDEtOSAxMS0xLTEwLTktMTEgOC0xIDktMTEiLz48dXNlIGhyZWY9IiNzIiB4PSIxNzgiIHk9Ii02Ii8+PHVzZSBocmVmPSIjcyIgeD0iNTgiIHk9IjczIi8+PGNpcmNsZSBjeD0iMTg2IiBjeT0iNDkiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMTMiIHI9IjIuNSIvPjwvZz4KPHBhdGggZD0iTTE4OCAxMjhjLTktMTItMTkgMSAwIDEwIDE4LTkgOS0yMiAwLTEwIiBmaWxsPSIjZWI4NzkzIi8+Cjwvc3ZnPg0K" alt=""></section>
  <div class="cards">${card("girl")}${card("boy")}</div>
  <div class="actions"><button data-action="multiples">${icon("multiples")}Add multiples${count.sets ? ` (${count.sets})` : ""}</button><button data-action="edit">${icon("edit")}Edit</button><button data-action="undo" ${undo.length ? "" : "disabled"}>${icon("undo")}Undo</button></div>
  <section class="summary box rollups" aria-label="Delivery totals">
- ${tallyRow(recordsFor({ place, year: now.year }), "year", "This year", "This workplace")}
+ ${tallyRow(recordsFor(yearScope), "year", "This year", yearScope.place === "all" ? "All workplaces" : "This workplace")}
  ${tallyRow(data.records, "grand", "Grand total", "All workplaces")}
  </section>`;
 }
@@ -3704,27 +5058,54 @@ function stopPages(parent) {
 }
 dialog.addEventListener("close", () => stopPages(dialog));
 function historyView() {
+  const unassigned = data.records.some((r) => r.place === null);
+  if (!unassigned && filters.place === null) filters.place = "all";
+  const undated = data.records.some((r) => r.year === null);
+  if (!undated && filters.year === null) filters.year = 0;
   const rows = recordsFor(filters).sort(
-    (a, b) => b.year - a.year || b.month - a.month || a.place - b.place,
+    (a, b) =>
+      b.year - a.year || b.month - a.month || (a.place ?? -1) - (b.place ?? -1),
   );
   const years = Array.from(
     new Set([now.year, ...data.records.map((r) => r.year), filters.year]),
   )
     .filter(Boolean)
     .sort((a, b) => b - a);
-  return `<div class="row"><h2>History</h2><button data-action="past" class="link">${icon("add")}Enter counts</button></div>
- <div class="filters"><label>Workplace<select name="place">${options([["all", "All workplaces"], ...places()], filters.place)}</select></label>
- <div class="pair"><label>Year<select name="year">${options([[0, "All years"], ...years.map((y) => [y, y])], filters.year)}</select></label>
+  const available = [["all", "All workplaces"], ...places()];
+  if (unassigned)
+    available.push([
+      null,
+      data.workplaceTotals ? "Workplace not linked" : "No workplace",
+    ]);
+  const allocation = data.workplaceTotals?.find(
+    (r) => r.place === filters.place,
+  );
+  const hidden = allocation && (filters.year !== 0 || filters.month);
+  const message = hidden
+    ? `${allocation.total} without a linked date. Choose All years and All months to see them.`
+    : "No counts for these filters.";
+  return `<div class="row"><h2>History</h2><button data-action="import" class="link">${icon("add")}Import totals</button></div>
+ <div class="filters"><label>Workplace<select name="place">${options(available, filters.place)}</select></label>
+ <div class="pair"><label>Year<select name="year">${options([[0, "All years"], ...years.map((y) => [y, y]), ...(undated ? [[null, "Year unknown"]] : [])], filters.year)}</select></label>
  <label>Month<select name="month">${options([[0, "All months"], ...monthList()], filters.month)}</select></label></div></div>
  ${summary(rows)}
- ${pages(rows.map((r) => `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(data.places[r.place])}</small><small>${r.girls} girls · ${r.boys} boys${r.twins || r.triplets || r.quads ? " · " + setLabel(totals([r]), true) : ""}</small></span><strong>${r.girls + r.boys}</strong>${icon("edit")}</button>`).join("") || '<p class="entry hint">No counts for these filters.</p>')}`;
+ ${pages(
+   rows
+     .map((r) => {
+       if (r.subtotal)
+         return `<button class="entry" data-action="edit-subtotal" data-index="${r.place}"><span>Workplace subtotal<small>Year unknown</small><small>Included in grand total</small></span><strong>${r.unspecified}</strong>${icon("edit")}</button>`;
+       const c = totals([r]);
+       return `<button class="entry" data-action="record" data-index="${data.records.indexOf(r)}"><span>${period(r.year, r.month)}<small>${esc(workplace(r))}</small><small>${countText(c)}${c.sets ? " · " + setLabel(c, true) : ""}</small></span><strong>${c.total}</strong>${icon("edit")}</button>`;
+     })
+     .join("") || `<p class="entry hint">${message}</p>`,
+ )}`;
 }
 function workplaces(choose = false) {
   return `<div class="locations">${pages(
     places()
       .map(([i, name]) => {
         const c = totals(recordsFor({ place: i }));
-        return `<div class="row box"><button class="entry" data-action="select" data-index="${i}"><span>${esc(name)}<small>${c.girls} girls · ${c.boys} boys · ${c.total} total</small></span>${icon(i === data.active ? "check" : "right")}</button>
+        return `<div class="row box"><button class="entry" data-action="select" data-index="${i}"><span>${esc(name)}<small>${c.unspecified === c.total && c.total ? "" : countText(c) + " · "}${c.total} total</small></span>${icon(i === data.active ? "check" : "right")}</button>
  ${choose ? "" : `<button class="round" data-action="rename" data-index="${i}" aria-label="Rename ${esc(name)}">${icon("edit")}</button>`}</div>`;
       })
       .join(""),
@@ -3849,6 +5230,7 @@ function modal(title, content, submit) {
   $("#heading").textContent = title;
   $("#details").innerHTML = content;
   $("#problem").textContent = "";
+  dialog.scrollTop = 0;
   form.onsubmit = (e) => {
     e.preventDefault();
     submit?.(Object.fromEntries(new FormData(form)));
@@ -3883,14 +5265,18 @@ function placeForm(i) {
   );
 }
 function past() {
-  if (!data.places.length) return placeForm();
+  const selected = filters.place === "all" ? data.active : filters.place;
   modal(
     "Enter monthly counts",
-    `<label>Workplace<select name="place">${options(places(), filters.place === "all" ? data.active : filters.place)}</select></label>
+    `<label>Workplace<select name="place">${options([...places(), [null, "No workplace"]], selected)}</select></label>
  <div class="pair"><label>Year<input type="number" inputmode="numeric" required name="year" min="1900" max="${now.year}" value="${filters.year || now.year}"></label>
  <label>Month<select name="month">${options(monthList(), filters.month || now.month)}</select></label></div>${buttons("Continue")}`,
     (v) => {
-      const scope = { place: +v.place, year: +v.year, month: +v.month };
+      const scope = {
+        place: v.place === "null" ? null : +v.place,
+        year: +v.year,
+        month: +v.month,
+      };
       if (scope.year === now.year && scope.month > now.month)
         return fail("Choose this month or an earlier month.");
       edit(scope, true);
@@ -3899,32 +5285,80 @@ function past() {
 }
 function edit({ place, year, month }, fromPast = false) {
   const scope = { place, year, month };
-  const c = totals(recordsFor(scope));
+  const c = totals(data.records.filter((r) => sameRecord(r, scope)));
+  const partial = month === null || place === null || c.unspecified > 0;
   const field = (k, label) =>
-    `<label>${label}<input type="number" inputmode="numeric" required min="0" max="9999" name="${k}" value="${c[k] ?? c[groupFor(k).key][k]}"></label>`;
+    `<label>${label}<input type="number" inputmode="numeric" ${partial ? "" : "required"} min="0" max="9999" name="${k}" value="${c[k] ?? c[groupFor(k).key][k]}"></label>`;
   modal(
     "Edit counts",
-    `<p><strong>${esc(data.places[place])}</strong><br>${period(year, month)}</p>
+    `${
+      partial
+        ? `
+ <div class="pair"><label>Year<input type="number" inputmode="numeric" placeholder="Unknown" name="year" min="1900" max="${now.year}" value="${year ?? ""}"></label>
+ <label>Month<select name="month">${options([[null, "No month"], ...monthList()], month)}</select></label></div>
+ <label>Workplace<select name="place">${options([[null, "No workplace"], ...places()], place)}</select></label>
+ <label>Total babies<input type="number" name="total" inputmode="numeric" min="0" max="1019997" value="${c.total || ""}" ${c.total ? "required" : ""}></label>
+ <p class="hint">Include girls and boys in the total. Leave their counts at zero if unknown.</p>`
+        : `<p><strong>${esc(workplace(scope))}</strong><br>${period(year, month)}</p>`
+    }
  <div class="pair">${field("girls", "Girls")}${field("boys", "Boys")}</div>
+ ${partial ? '<p id="remaining" class="hint" role="status"></p>' : ""}
  <h3 class="divider">Multiple births</h3>
  <p class="hint">Include every baby in the totals above. If already counted, enter just the sets below.</p>
- <div class="set-editor">${groups.map(({ label, types }, i) => `<details ${i === 0 ? "open" : ""}><summary>${label} · <span>${c.counts[i]}</span></summary><div class="set-fields">${types.map((t) => field(t, composition(t).label)).join("")}</div></details>`).join("")}</div>
- <p class="hint">Saving replaces this month’s counts at this workplace.</p>${buttons("Save")}`,
+ <div class="set-editor">${groups.map(({ label, types }, i) => `<details ${i === 0 && !partial ? "open" : ""}><summary>${label} · <span>${c.counts[i]}</span></summary><div class="set-fields">${types.map((t) => field(t, composition(t).label)).join("")}</div></details>`).join("")}</div>
+ <p class="hint">Saving replaces this entry. Set all counts to zero to remove it.</p>${buttons("Save")}`,
     (v) => {
+      const next = partial
+        ? {
+            place: v.place === "null" ? null : +v.place,
+            year: +v.year || null,
+            month: v.month === "null" ? null : +v.month,
+          }
+        : scope;
+      if (next.year === null && next.month !== null)
+        return fail("Enter a year for this month or choose No month.");
+      if (next.year === now.year && next.month > now.month)
+        return fail("Choose this month or an earlier month.");
       if (
-        !writeCounts(scope, {
-          girls: +v.girls,
-          boys: +v.boys,
-          ...setsFrom((t) => +v[t]),
-        })
+        !writeCounts(
+          next,
+          {
+            girls: +v.girls,
+            boys: +v.boys,
+            unspecified:
+              partial && v.total !== "" ? +v.total - v.girls - v.boys : 0,
+            ...setsFrom((t) => +v[t]),
+          },
+          scope,
+        )
       )
         return;
-      undo = undo.filter((t) => !matches(t.scope, scope));
-      if (fromPast) filters = { place, year, month: 0 };
+      undo = undo.filter((t) => !sameRecord(t.scope, scope));
+      if (fromPast || !sameRecord(scope, next))
+        filters = {
+          place: next.place ?? "all",
+          year: next.year ?? 0,
+          month: 0,
+        };
       navigate(view);
-      toast("Saved " + period(year, month));
+      toast("Saved " + period(next.year, next.month));
     },
   );
+  if (partial) {
+    const { total, girls, boys } = form.elements;
+    const update = () => {
+      const remaining = +total.value - girls.value - boys.value;
+      $("#problem").textContent = "";
+      $("#remaining").textContent =
+        total.value === ""
+          ? "Enter a total or use the girls and boys counts."
+          : remaining < 0
+            ? "Girls and boys exceed the total."
+            : remaining + " without a breakdown";
+    };
+    for (const field of [total, girls, boys]) field.oninput = update;
+    update();
+  }
   dialog.querySelectorAll(".set-editor details").forEach((box) => {
     box.oninput = () => {
       box.querySelector("span").textContent = Array.from(
@@ -4158,6 +5592,7 @@ function settings(restarted = false) {
  <h3 class="divider">Storage</h3><p class="hint">Counts are saved on this device. Clearing site data can erase them.</p>
  ${backup?.section() || ""}
  ${portable ? '<p class="hint">This copy runs from a file. Export regularly. Moving or renaming the file can make saved counts inaccessible. Installation and automatic updates require the hosted app.</p>' : ""}
+ <button class="secondary" type="button" data-action="import">Import totals</button>
  ${data.records.length ? '<button class="secondary" type="button" data-action="export">Download counts (CSV)</button>' : ""}
  `,
   );
@@ -4170,25 +5605,7 @@ function settings(restarted = false) {
   }
 }
 function download() {
-  const csv = [
-    "Workplace,Year,Month,Girls,Boys,Total,Twin pairs,Two girls,Girl and boy,Two boys,Triplet sets,3 girls,2 girls and 1 boy,1 girl and 2 boys,3 boys,Quadruplet sets,4 girls,3 girls and 1 boy,2 girls and 2 boys,1 girl and 3 boys,4 boys",
-    ...data.records.map((r) => {
-      let n = data.places[r.place].replaceAll('"', '""');
-      if (/^[=+@-]/.test(n)) n = "'" + n;
-      return [
-        '"' + n + '"',
-        r.year,
-        r.month,
-        r.girls,
-        r.boys,
-        r.girls + r.boys,
-        ...groups.flatMap(({ key, types }) => [
-          sumSets(r[key] || {}),
-          ...types.map((t) => r[key]?.[t] || 0),
-        ]),
-      ].join(",");
-    }),
-  ].join("\r\n");
+  const csv = TallyCSV.format(data);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }),
@@ -4200,7 +5617,13 @@ function download() {
 main.addEventListener("change", (e) => {
   if (e.target.id === "collection") return milestones.category(+e.target.value);
   if (e.target.matches("select")) {
-    filters[e.target.name] = e.target.value === "all" ? "all" : +e.target.value;
+    const value = e.target.value;
+    filters[e.target.name] =
+      value === "all" ? "all" : value === "null" ? null : +value;
+    if (filters.year === null && filters.month) {
+      if (e.target.name === "month") filters.year = 0;
+      else filters.month = 0;
+    }
     render();
   }
 });
@@ -4248,7 +5671,7 @@ document.addEventListener("click", (e) => {
       filters = { place: "all", year: 0, month: 0 };
       return navigate("History");
     case "year":
-      filters = { place: data.active, year: now.year, month: 0 };
+      filters = thisYear();
       return navigate("History");
     case "choose":
       return modal("Count at", workplaces(true));
@@ -4259,10 +5682,14 @@ document.addEventListener("click", (e) => {
       return placeForm();
     case "rename":
       return placeForm(i);
+    case "import":
+      return importTotals();
     case "past":
       return past();
     case "edit":
       return edit({ place: data.active, ...now });
+    case "edit-subtotal":
+      return editSubtotal(i);
     case "record":
       return edit(data.records[i]);
     case "close":
@@ -4309,6 +5736,8 @@ window.addEventListener("storage", (e) => {
   }
 });
 read();
+if (data.records.length && !data.records.some((r) => r.year === now.year))
+  filters.year = 0;
 render();
 if (
   !demo &&

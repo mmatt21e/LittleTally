@@ -2,7 +2,7 @@
 
 [**Open Little Tally**](https://mmatt21e.github.io/LittleTally/) · [Try the demo](https://mmatt21e.github.io/LittleTally/?demo)
 
-Count deliveries by workplace, year and month. The app stores totals on your device and works offline after the first online visit.
+Count deliveries and bring over totals from another counter, even when all you have is a number. The app stores totals on your device and works offline after the first online visit.
 
 ## Downloadable previews
 
@@ -22,13 +22,34 @@ Little Tally adapts to the visible Chrome window when you resize it or rotate yo
 - Tap the **×** at the far right and confirm **Close app**. You can cancel without changing your tally. If the [browser keeps the window open](https://developer.mozilla.org/en-US/docs/Web/API/Window/close), Little Tally hides the counts behind a paused screen. Close the tab or use the phone’s app switcher. **Resume Little Tally** returns you to the same screen.
 - The installed app requests [full-screen display](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/display) when launched from its icon. The browser may use a standalone window or show system controls.
 
+## Bring over totals
+
+Choose **Import totals** on the start screen, in **History** or in **Settings**. You can start without a workplace. Use **Review totals** to check the grand total before saving.
+
+- **Enter manually** accepts a year and total. Use **Add another year** to enter several years together. Open **Optional details** for a month, workplace nickname, girls or boys. Leave the total blank to add up the girls and boys. Any amount above the known breakdown stays unspecified.
+- **Lifetime total & workplaces** lets you enter an overall total including the years above and any saved counts. Little Tally records only the difference under **Year unknown**. You can also leave the yearly row empty and enter just a lifetime total.
+- **Workplace breakdown** is for babies already counted in the totals above. For example, if your lifetime total is 100 and the known years cover 75, the app saves 25 with no year. Workplace subtotals of 60 and 40 still leave the grand total at 100. Choose a workplace and **All years** and **All months** in History to edit its subtotal.
+- **CSV file** accepts a Little Tally export or a UTF-8 CSV up to 1 MiB. Download the template or start with these two columns.
+
+```csv
+Year,Total
+2023,80
+2024,95
+```
+
+You can add **Month**, **Workplace** (or **Location**), **Girls** and **Boys**. Leave missing cells blank. A month needs a year. A blank year and month indicate an undated count. To include a separate breakdown of the same babies by workplace, add a **Workplace subtotal** column. Fill only **Workplace** and **Workplace subtotal** on each breakdown row. Keep names and patient details out of the file.
+
+Review any overlap warning carefully. Counts on separate rows are added together. Include each baby only once, even if the old app tracked both yearly and lifetime counts. The importer skips identical saved rows and stops if different counts exist for the same year, month and workplace. Edit those entries in History. An import saves all changes together.
+
+Year-only entries count toward that year and the grand total. They earn no monthly badge. Workplace subtotals appear in all-time workplace totals and workplace badges. Specific months and years show only entries linked to those dates. The first workplace becomes active if you had none. Check the selected workplace before you start counting.
+
 ## Count deliveries
 
 1. Add a workplace using its name or a nickname. Verify the workplace at the top before tapping.
 2. Tap **Add girl** or **Add boy** once per baby. For a multiple birth, tap **Add multiples**, select **Twins**, **Triplets** or **Quadruplets**, then choose the number of girls and boys. For example, **2 girls + 1 boy** adds three babies and one triplet set. The phone’s calendar determines the month.
 3. **Undo** reverses the most recent addition in this session, including the whole set. **Edit** replaces the month’s totals for that workplace. If the babies are already counted, expand the appropriate group and enter the number of sets. Leave the baby totals unchanged. The combined sets must fit within the girls’ and boys’ totals.
-4. On Tally, **This year** shows the selected workplace’s yearly counts. **Grand total** includes every workplace and every year, with separate counts for girls and boys. Tap either row to open its breakdown in **History**. Changing History filters leaves the active tally workplace unchanged.
-5. In **History**, tap the set count next to **Share** to see a breakdown for the selected workplace and period. Choose **Enter counts** to fill in earlier months. Tap a saved month to correct it. Setting all counts, including all sets, to zero removes the row.
+4. On Tally, **This year** shows the selected workplace’s yearly counts. If any counts this year lack a workplace, the row switches to **All workplaces**. **Grand total** includes all counts, including babies without a recorded year, workplace or breakdown. Tap either row to open its breakdown in **History**. Changing History filters leaves the active tally workplace unchanged.
+5. In **History**, tap the set count next to **Share** to see a breakdown for the selected workplace and period. Choose **Import totals → Enter monthly counts and sets** to fill in earlier months. Tap a saved entry to correct it. Setting all counts, including all sets, to zero removes the row.
 
 ## Badges and sharing
 
@@ -61,15 +82,15 @@ Aggregate counts, workplace labels and the selected workplace are saved locally.
 
 ### Optional Google Drive backup
 
-The web app reads earlier backups. Backups with triplets or quadruplets use a new format. The updated web app also reads older tallies with twins. On other devices, open **Settings → Check for updates** before restoring them.
+The updated web app reads earlier backups. Backups with missing dates, missing workplaces, unspecified counts or separate workplace subtotals use format 4. On other devices, open **Settings → Check for updates** before restoring them.
 
 1. In the hosted web app, select **Settings → Connect Google Drive**. Choose a personal account and approve access to Little Tally’s hidden application folder. If the browser blocks the sign-in window, allow it and tap Connect again. The downloadable files and sample counts stay offline.
 2. Edits save locally immediately. After five seconds without another change, Little Tally backs up the current tally while open, online and authorized. Check the small badge on Settings or open Settings for the last confirmed backup. **Back up now** checks immediately. Unchanged data does not use another version.
 3. The latest ten versions are kept in your Drive. If offline, continue counting. Return online with the app open to retry. Closing the app can interrupt a transfer. After a reload, fresh launch or expired authorization, tap **Reconnect Google Drive** to resume. Access tokens are kept in memory only.
-4. On a replacement phone, install the web app, open it from its home screen icon and connect the same account. Select **Review backups** or **Backup history**. Check the totals and active workplace before confirming replacement. If the old local tally had workplaces, **Undo last restore** can recover it while the local copy remains available.
+4. On a replacement phone, install the web app, open it from its home screen icon and connect the same account. Select **Review backups** or **Backup history**. Check the totals and active workplace before confirming replacement. If the old local tally had counts or workplaces, **Undo last restore** can recover it while the local copy remains available.
 5. Devices do not merge totals. If the Drive copy has changed elsewhere, choose a backup or explicitly keep the current device’s tally. Use **Disconnect** to stop backups on this device. [Web privacy and removal instructions](https://mmatt21e.github.io/LittleTally/web-privacy.html).
 
-Use **Settings → Download counts (CSV)** regularly and before changing phones, browsers or site addresses. Clearing browser storage can erase counts. CSV files can be read in a spreadsheet. Re-enter totals through History to transfer them. Keep personal exports outside the public repository.
+Use **Settings → Download counts (CSV)** regularly and before changing phones, browsers or site addresses. Clearing browser storage can erase counts. CSV files can be read in a spreadsheet. To transfer counts, use **Import totals → CSV file**. CSV files omit empty workplaces and the active selection. Keep personal exports outside the public repository.
 
 ## Install and update
 

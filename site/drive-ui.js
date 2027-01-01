@@ -49,7 +49,7 @@
         return `${header}${notice}<p class="hint">Drive backup is unavailable. Keep a copy of your counts with the CSV download. ${privacy}</p>`;
       }
       return `${header}
-        <p class="hint">Connect to automatically save workplace labels and monthly counts in Little Tally’s hidden, app-only folder in your Google Drive.</p>
+        <p class="hint">Connect to automatically save your counts and workplace labels in Little Tally’s hidden, app-only folder in your Google Drive.</p>
         <p class="hint">Keeps the latest 10 versions. Reconnect after reopening the app or when access expires. Restore on another device to transfer your tally. ${privacy}</p>
         ${notice}
         ${action("connect", "Connect Google Drive", "primary")}`;
@@ -128,10 +128,18 @@
   }
   function summary(data) {
     const c = totals(data.records);
-    const { girls, boys, total } = c;
+    const { girls, boys, unspecified, total } = c;
     const n = data.places.length;
+    const breakdown = [
+      girls && `${girls} girl${girls === 1 ? "" : "s"}`,
+      boys && `${boys} boy${boys === 1 ? "" : "s"}`,
+      unspecified && `${unspecified} unspecified`,
+      c.sets && setLabel(c),
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return `<span class="drive-count">${total} total · ${n} workplace${n === 1 ? "" : "s"}</span>
-      <span class="drive-breakdown">${girls} girl${girls === 1 ? "" : "s"} · ${boys} boy${boys === 1 ? "" : "s"}${c.sets ? " · " + setLabel(c) : ""}</span>`;
+      <span class="drive-breakdown">${breakdown}</span>`;
   }
   function history(items) {
     const rows = items
@@ -175,7 +183,7 @@
         <div class="drive-version"><strong>From Google Drive</strong><span>${date(item.createdTime)}</span>${compare(item.data)}</div>
         <div class="drive-version"><strong>On this device</strong>${compare(currentData)}</div>
       </div>
-      <p>Restoring replaces all workplace labels and monthly counts on this device. Counts will not be added together.</p>
+      <p>Restoring replaces all counts and workplace labels on this device. Counts will not be added together.</p>
       ${button("restore", "Replace with this backup", "primary", item.id)}
       ${button("settings", "Cancel")}`,
     );

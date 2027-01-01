@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "../site/backup-store.js";
 
-const { validate, encode, decode, chooseBackup } = globalThis.LittleTallyStore;
+const { validate, encode, decode, chooseBackup, workplaceRemainder } =
+  globalThis.LittleTallyStore;
 const empty = { active: 0, places: [], records: [] };
 const row = { place: 1, year: 1900, month: 12, girls: 0, boys: 9999 };
 const local = {
@@ -106,6 +107,207 @@ test("version 3 round-trips triplets and quads independently and alongside twins
     assert.deepEqual(data, before);
     for (const version of [1, 2, 4, "3"])
       assert.throws(() => decode(JSON.stringify({ version, data })));
+  }
+});
+
+const annual = {
+  place: null,
+  year: 1900,
+  month: null,
+  girls: 0,
+  boys: 0,
+  unspecified: 999999,
+};
+
+test("version 4 preserves each missing detail independently and alongside known sets", () => {
+  for (const entry of [
+    annual,
+    { ...annual, year: null },
+    { ...row, year: null, month: null },
+    { ...row, place: null },
+    { ...row, month: null },
+    { ...row, unspecified: 1 },
+    { ...annual, girls: 4, boys: 5, triplets, quads },
+  ]) {
+    const data = { ...local, records: [entry, local.records[1]] };
+    const text = encode(data);
+    assert.deepEqual(decode(text), { version: 4, data });
+    assert.equal(encode(decode(text).data), text);
+    for (const version of [1, 2, 3, 5])
+      assert.throws(() => decode(JSON.stringify({ version, data })));
+  }
+});
+
+test("version 4 enforces distinct exact scopes and counts only known girls and boys toward sets", () => {
+  const now = new Date();
+  for (const change of [
+    { year: now.getFullYear() + 1 },
+    { year: null, month: 1 },
+    { month: 0 },
+    { place: 0 },
+    { triplets },
+    ...[null, -1, 0, 0.5, "2", 1000000].map((unspecified) => ({ unspecified })),
+  ]) {
+    const data = { ...empty, records: [{ ...annual, ...change }] };
+    assert.throws(() => encode(data));
+    assert.throws(() => decode(JSON.stringify({ version: 4, data })));
+  }
+  const records = [
+    { ...annual, year: null },
+    { ...annual, year: null, place: 0 },
+    annual,
+    { ...annual, place: 0 },
+    { ...annual, month: 12 },
+    { ...annual, place: 0, month: 12 },
+  ];
+  for (const entry of records)
+    assert.throws(() =>
+      encode({ ...local, records: [...records, { ...entry, unspecified: 2 }] }),
+    );
+  assert.equal(
+    chooseBackup({
+      local: { ...local, records },
+      remote: { ...local, records: [...records].reverse() },
+    }),
+    "same",
+  );
+});
+
+test("counts without workplaces can upload, restore and conflict independently", () => {
+  const data = { ...empty, records: [annual] };
+  assert.deepEqual(decode(encode(data)), { version: 4, data });
+  assert.equal(chooseBackup({ local: data, remote: null }), "upload");
+  assert.equal(chooseBackup({ local: data, remote: data }), "same");
+  const remote = { ...empty, records: [{ ...annual, unspecified: 8 }] };
+  assert.equal(chooseBackup({ local: data, remote }), "conflict");
+  assert.equal(chooseBackup({ local: data, remote, base: true }), "upload");
+  assert.equal(chooseBackup({ local: empty, remote, base: true }), "conflict");
+});
+
+const unlinked = {
+  ...local,
+  records: [
+    row,
+    { ...annual, year: null, girls: 1, unspecified: 2 },
+    { ...annual, unspecified: 3 },
+    { ...row, place: null, boys: 4 },
+  ],
+};
+const attributed = {
+  ...unlinked,
+  workplaceTotals: [
+    { place: 1, total: 7 },
+    { place: 0, total: 3 },
+  ],
+};
+
+test("all-time workplace subtotals use only unlinked counts and survive backup", () => {
+  assert.equal(workplaceRemainder(empty), 0);
+  assert.equal(workplaceRemainder(unlinked), 10);
+  assert.equal(workplaceRemainder(attributed), 0);
+  const restored = decode(encode(attributed));
+  assert.deepEqual(restored, { version: 4, data: attributed });
+  assert.notEqual(
+    validate(attributed).workplaceTotals[0],
+    attributed.workplaceTotals[0],
+  );
+  for (const version of [1, 2, 3]) {
+    assert.throws(() => decode(JSON.stringify({ version, data: attributed })));
+    assert.throws(() => validate({ ...local, workplaceTotals: [] }, version));
+  }
+  assert.equal(encode({ ...local, workplaceTotals: [] }), encode(local));
+  const max = {
+    ...local,
+    records: [annual],
+    workplaceTotals: [{ place: 0, total: 999999 }],
+  };
+  assert.deepEqual(decode(encode(max)).data, max);
+  assert.throws(() =>
+    encode({
+      ...max,
+      records: [{ ...annual, girls: 1 }],
+      workplaceTotals: [{ place: 0, total: 1000000 }],
+    }),
+  );
+});
+
+test("rejects invalid, duplicate or excessive workplace subtotals", () => {
+  for (const workplaceTotals of [
+    null,
+    {},
+    [null],
+    [{ place: 0 }],
+    [{ place: 0, total: 2, year: 1900 }],
+    [
+      { place: 0, total: 1 },
+      { place: 0, total: 1 },
+    ],
+    [
+      { place: 0, total: 6 },
+      { place: 1, total: 5 },
+    ],
+    ...[null, "0", -1, 0.5, local.places.length].map((place) => [
+      { place, total: 1 },
+    ]),
+    ...[null, "1", -1, 0, 0.5, 1000000].map((total) => [{ place: 0, total }]),
+  ]) {
+    const data = { ...unlinked, workplaceTotals };
+    assert.throws(() => encode(data));
+    assert.throws(() => decode(JSON.stringify({ version: 4, data })));
+  }
+});
+
+test("reducing, linking or clearing underlying counts requires adjusting subtotals", () => {
+  const [linked, undated, yearly, monthly] = attributed.records;
+  for (const records of [
+    [],
+    [linked],
+    [linked, yearly, monthly],
+    [linked, { ...undated, place: 0 }, yearly, monthly],
+    [linked, { ...undated, unspecified: 1 }, yearly, monthly],
+  ]) {
+    const edited = { ...attributed, records };
+    assert.ok(workplaceRemainder(edited) < 0);
+    assert.throws(() => encode(edited));
+    assert.doesNotThrow(() => encode({ ...edited, workplaceTotals: [] }));
+  }
+  const adjusted = {
+    ...attributed,
+    records: [linked, yearly, monthly],
+    workplaceTotals: [{ place: 1, total: 5 }],
+  };
+  assert.equal(workplaceRemainder(adjusted), 2);
+  assert.deepEqual(decode(encode(adjusted)).data, adjusted);
+});
+
+test("Drive compares workplace subtotals by content without reordering originals", () => {
+  const before = structuredClone(attributed);
+  const reversed = {
+    ...attributed,
+    records: [...attributed.records].reverse(),
+    workplaceTotals: [
+      { total: 3, place: 0 },
+      { total: 7, place: 1 },
+    ],
+  };
+  assert.equal(chooseBackup({ local: attributed, remote: reversed }), "same");
+  assert.deepEqual(attributed, before);
+  for (const remote of [
+    unlinked,
+    { ...unlinked, workplaceTotals: [{ place: 1, total: 6 }] },
+    {
+      ...unlinked,
+      workplaceTotals: [
+        { place: 0, total: 7 },
+        { place: 1, total: 3 },
+      ],
+    },
+  ]) {
+    assert.equal(chooseBackup({ local: attributed, remote }), "conflict");
+    assert.equal(
+      chooseBackup({ local: attributed, remote, base: true }),
+      "upload",
+    );
   }
 });
 

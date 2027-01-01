@@ -46,10 +46,17 @@ const milestones = (() => {
     return [
       total,
       counts[0],
-      new Set(data.records.map((r) => r.year * 12 + r.month)).size,
+      new Set(
+        data.records
+          .filter((r) => r.month !== null)
+          .map((r) => r.year * 12 + r.month),
+      ).size,
       counts[1],
       counts[2],
-      new Set(data.records.map((r) => r.place)).size,
+      new Set([
+        ...data.records.filter((r) => r.place !== null).map((r) => r.place),
+        ...(data.workplaceTotals || []).map((r) => r.place),
+      ]).size,
     ];
   }
   function earned() {
@@ -179,17 +186,29 @@ const milestones = (() => {
     const when = scope.month
       ? months[scope.month - 1] +
         (scope.year ? " " + scope.year : " · All years")
-      : scope.year
-        ? String(scope.year)
-        : "All time";
-    const heading = when + (scope.place === "all" ? "" : " · One workplace");
+      : scope.year === null
+        ? "Year unknown"
+        : scope.year
+          ? String(scope.year)
+          : "All time";
+    const heading =
+      when +
+      (scope.place === "all"
+        ? ""
+        : scope.place === null
+          ? data.workplaceTotals
+            ? " · Workplace not linked"
+            : " · No workplace"
+          : " · One workplace");
     const choices = [
       ["Total only", c.total, caption(0, c.total)],
       [
-        "Girls and boys",
+        c.unspecified ? "Breakdown" : "Girls and boys",
         c.total,
         caption(0, c.total),
-        `${format(c.girls)} ${c.girls === 1 ? "girl" : "girls"} · ${format(c.boys)} ${c.boys === 1 ? "boy" : "boys"}`,
+        c.unspecified
+          ? countText(c)
+          : `${format(c.girls)} ${c.girls === 1 ? "girl" : "girls"} · ${format(c.boys)} ${c.boys === 1 ? "boy" : "boys"}`,
       ],
       ["Twin pairs", c.counts[0], caption(1, c.counts[0])],
       ["Girls only", c.girls, c.girls === 1 ? "girl" : "girls"],
@@ -211,7 +230,9 @@ const milestones = (() => {
           text: `${heading} · ${format(value)} ${label}${detail ? " · " + detail : ""}`,
         };
       },
-      choices.map(([label]) => label),
+      choices.map(([label], i) =>
+        c.unspecified && !choices[i][1] ? null : label,
+      ),
     );
   }
 
@@ -329,7 +350,7 @@ const milestones = (() => {
       ${
         choices
           ? `<label>What to share<select name="metric">${options(
-              choices.map((s, i) => [i, s]),
+              choices.flatMap((s, i) => (s ? [[i, s]] : [])),
               0,
             )}</select></label>`
           : `<div class="sticker-choice" role="group" aria-label="Image format">
