@@ -2,8 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "../site/backup-store.js";
 
-const { validate, encode, decode, chooseBackup, workplaceRemainder } =
-  globalThis.LittleTallyStore;
+const {
+  validate,
+  encode,
+  decode,
+  chooseBackup,
+  workplaceRemainder,
+  withoutWorkplace,
+  withoutRecord,
+} = globalThis.LittleTallyStore;
 const empty = { active: 0, places: [], records: [] };
 const row = { place: 1, year: 1900, month: 12, girls: 0, boys: 9999 };
 const local = {
@@ -485,4 +492,249 @@ test("equivalent snapshots compare equal despite JSON property and record order"
     }),
     "conflict",
   );
+});
+
+test("removing a workplace remaps the active workplace, linked counts and subtotals together", () => {
+  const data = {
+    ...attributed,
+    records: [
+      ...attributed.records,
+      { ...row, place: 2 },
+      { ...row, place: 0 },
+    ],
+    workplaceTotals: [
+      { place: 0, total: 2 },
+      { place: 1, total: 3 },
+      { place: 2, total: 5 },
+    ],
+  };
+  const before = structuredClone(data);
+  const removed = withoutWorkplace(data, 1, false);
+  assert.deepEqual(removed, {
+    active: 1,
+    places: [data.places[0], data.places[2]],
+    records: [...attributed.records.slice(1), row, { ...row, place: 0 }],
+    workplaceTotals: [
+      { place: 0, total: 2 },
+      { place: 1, total: 5 },
+    ],
+  });
+  assert.equal(workplaceRemainder(removed), 3);
+  assert.equal(withoutWorkplace(data, 0, false).active, 0);
+  assert.equal(withoutWorkplace(data, 2, false).active, 1);
+  assert.equal(withoutWorkplace({ ...data, active: 2 }, 2, false).active, 1);
+  assert.equal(withoutWorkplace({ ...data, active: 0 }, 0, false).active, 0);
+  assert.deepEqual(data, before);
+  assert.notEqual(removed.records[0], data.records[1]);
+});
+
+test("keeping a workplace’s counts merges only exact unlinked periods and preserves every set", () => {
+  const linked = {
+    ...row,
+    girls: 5,
+    boys: 5,
+    unspecified: 2,
+    triplets,
+    twins: { gg: 1, gb: 0, bb: 0 },
+  };
+  const loose = {
+    ...row,
+    place: null,
+    girls: 5,
+    boys: 5,
+    unspecified: 3,
+    quads,
+    twins: { gg: 1, gb: 1, bb: 0 },
+  };
+  const undated = { ...annual, year: null, unspecified: 3 };
+  const data = {
+    ...local,
+    records: [
+      linked,
+      loose,
+      undated,
+      { ...undated, place: 1 },
+      annual,
+      { ...row, year: 1901 },
+      { ...row, place: 2 },
+    ],
+    workplaceTotals: [
+      { place: 1, total: 2 },
+      { place: 2, total: 3 },
+    ],
+  };
+  const before = structuredClone(data);
+  const kept = withoutWorkplace(data, 1, true);
+  assert.deepEqual(kept.records, [
+    {
+      ...loose,
+      girls: 10,
+      boys: 10,
+      unspecified: 5,
+      triplets,
+      twins: { gg: 2, gb: 1, bb: 0 },
+    },
+    { ...undated, unspecified: 6 },
+    annual,
+    { ...row, place: null, year: 1901 },
+    row,
+  ]);
+  assert.deepEqual(kept.workplaceTotals, [{ place: 1, total: 3 }]);
+  assert.deepEqual(data, before);
+  const reversed = withoutWorkplace(
+    { ...data, records: data.records.toReversed() },
+    1,
+    true,
+  );
+  assert.equal(chooseBackup({ local: kept, remote: reversed }), "same");
+  assert.deepEqual(decode(encode(kept)).data, kept);
+});
+
+test("workplace removal refuses ambiguous requests and overflowing merges without mutating the source", () => {
+  for (const place of [null, -1, 0.1, "0", 3])
+    assert.throws(() => withoutWorkplace(local, place, false));
+  for (const keep of [undefined, null, 0, "true"])
+    assert.throws(() => withoutWorkplace(local, 1, keep));
+  for (const entry of [row, local.records[1], annual]) {
+    const data = {
+      ...local,
+      records: [
+        { ...entry, place: null },
+        { ...entry, place: 0 },
+      ],
+    };
+    const before = structuredClone(data);
+    assert.throws(() => withoutWorkplace(data, 0, true), /History/);
+    assert.deepEqual(data, before);
+    assert.equal(withoutWorkplace(data, 0, false).records.length, 1);
+  }
+});
+
+const scopeOf = ({ place, year, month }) => ({ place, year, month });
+
+test("deleting one exact entry preserves unrelated entries and only reduces a shortfall", () => {
+  for (const entry of unlinked.records) {
+    const result = withoutRecord(unlinked, scopeOf(entry));
+    assert.deepEqual(
+      result.records,
+      unlinked.records.filter((r) => r !== entry),
+    );
+  }
+  const data = {
+    ...attributed,
+    workplaceTotals: [
+      { place: 0, total: 2 },
+      { place: 1, total: 4 },
+      { place: 2, total: 3 },
+    ],
+  };
+  const before = structuredClone(data);
+  const reductions = [
+    { place: 0, total: 2 },
+    { place: 1, total: 1 },
+  ];
+  const result = withoutRecord(data, scopeOf(data.records[3]), reductions);
+  assert.deepEqual(result, {
+    ...data,
+    records: data.records.slice(0, 3),
+    workplaceTotals: [
+      { place: 1, total: 3 },
+      { place: 2, total: 3 },
+    ],
+  });
+  assert.deepEqual(data, before);
+  assert.equal(workplaceRemainder(result), 0);
+  assert.deepEqual(decode(encode(result)).data, result);
+  const last = { ...data, records: [annual] };
+  assert.deepEqual(withoutRecord(last, scopeOf(annual), last.workplaceTotals), {
+    ...local,
+    records: [],
+  });
+});
+
+test("deleting a record rejects missing scopes and ambiguous or incorrect reductions", () => {
+  const scope = scopeOf(attributed.records[3]);
+  const before = structuredClone(attributed);
+  for (const invalid of [
+    undefined,
+    null,
+    {},
+    { ...scope, extra: 1 },
+    { ...scope, year: 1901 },
+    { ...scope, place: "0" },
+  ])
+    assert.throws(() => withoutRecord(unlinked, invalid));
+  for (const reductions of [
+    undefined,
+    null,
+    {},
+    [null],
+    [],
+    [{ place: 1, total: 3 }],
+    [{ place: 1, total: 5 }],
+    [{ place: 0, total: 4 }],
+    [{ place: 2, total: 4 }],
+    [{ place: "1", total: 4 }],
+    [{ place: 1, total: 4, other: 1 }],
+    [
+      { place: 1, total: 2 },
+      { place: 1, total: 2 },
+    ],
+    ...[0, -1, "4", 0.5].map((total) => [
+      { place: 0, total },
+      { place: 1, total: 4 - total },
+    ]),
+  ])
+    assert.throws(() => withoutRecord(attributed, scope, reductions));
+  assert.throws(() =>
+    withoutRecord(attributed, scopeOf(row), [{ place: 1, total: 1 }]),
+  );
+  assert.deepEqual(attributed, before);
+});
+
+test("Drive protects a fully empty device and can back up a workplace with no counts", () => {
+  const sole = { ...empty, places: ["North"], records: [{ ...row, place: 0 }] };
+  const cleared = withoutWorkplace(sole, 0, false);
+  assert.deepEqual(cleared, empty);
+  assert.equal(
+    chooseBackup({ local: cleared, remote: sole, base: true }),
+    "conflict",
+  );
+  for (const [base, confirmedEmpty, expected] of [
+    [true, true, "upload"],
+    [false, true, "conflict"],
+    ["true", true, "conflict"],
+    [true, "true", "conflict"],
+    [true, false, "conflict"],
+  ]) {
+    assert.equal(
+      chooseBackup({ local: cleared, remote: sole, base, confirmedEmpty }),
+      expected,
+    );
+  }
+  assert.equal(
+    chooseBackup({
+      local: cleared,
+      remote: null,
+      base: true,
+      confirmedEmpty: true,
+    }),
+    "empty",
+  );
+  assert.equal(
+    chooseBackup({
+      local: cleared,
+      remote: empty,
+      base: true,
+      confirmedEmpty: true,
+    }),
+    "same",
+  );
+  const noCounts = withoutRecord(sole, scopeOf(sole.records[0]));
+  assert.equal(
+    chooseBackup({ local: noCounts, remote: sole, base: true }),
+    "upload",
+  );
+  const kept = withoutWorkplace(sole, 0, true);
+  assert.deepEqual(kept, { ...empty, records: [{ ...row, place: null }] });
 });

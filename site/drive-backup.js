@@ -76,13 +76,17 @@
       paint("pending");
       timer = setTimeout(() => run("backup"), delay);
     }
-    function changed() {
+    function changed(deletion = false) {
       revision++;
       if (!prefs) return;
       try {
         const disk = readPrefs();
         if (disk?.id !== prefs.id) return reload();
-        persist({ ...disk, pending: true });
+        // Only an explicit final deletion can queue an empty snapshot. A new
+        // installation or missing local storage must still offer recovery.
+        const deletedOver =
+          deletion && !store.hasData(getData()) ? disk.head : undefined;
+        persist({ ...disk, pending: true, deletedOver });
         defer();
       } catch {
         paint(
@@ -121,14 +125,17 @@
         local,
         remote,
         base: head?.id === prefs.head || head?.id === forceHead,
+        confirmedEmpty:
+          !!head && head.id === prefs.head && head.id === prefs.deletedOver,
       });
       if (action === "conflict" || (forceHead && forceHead !== head?.id)) {
+        if (prefs.deletedOver) persist({ deletedOver: undefined });
         conflict = head?.id || "";
         return paint("conflict");
       }
       conflict = undefined;
       if (action === "empty") {
-        persist({ pending: false, head: "", last: "" });
+        persist({ pending: false, head: "", last: "", deletedOver: undefined });
         return paint(
           "pending",
           "Connected. Add counts or a workplace to begin backups.",
@@ -148,6 +155,7 @@
         last: current.createdTime,
         pending: true,
         restoreOver: undefined,
+        deletedOver: undefined,
       });
       await session.trim(retained);
       const pending = text !== store.encode(getData());

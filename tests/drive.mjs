@@ -406,5 +406,53 @@ test("Chrome mobile Drive backups, retention, recovery and reconnect", async (t)
   await d("preview");
   await d("restore");
   assert.deepEqual(await readCounts(), historical);
+
+  // A confirmed last deletion survives a restart while offline. It can create
+  // an empty version only over the previously acknowledged backup.
+  await a("settings");
+  await d("backup");
+  await status("synced");
+  await close();
+  const deleteLast = async () => {
+    await a("grand");
+    await a("record");
+    await p.click("#delete-record");
+    await p.click("#confirm-delete");
+    assert.deepEqual(await readCounts(), {
+      active: 0,
+      places: [],
+      records: [],
+    });
+  };
+  await ctx.setOffline(true);
+  await deleteLast();
+  assert.equal(
+    await p.evaluate(
+      () => JSON.parse(localStorage["little-tally.drive.v1"]).deletedOver,
+    ),
+    files[0].id,
+  );
+  // This emulator blocks service workers. Reconnect for the page navigation.
+  await ctx.setOffline(false);
+  await p.reload();
+  await a("settings");
+  await d("connect");
+  await status("synced");
+  assert.deepEqual(files[0].data, await readCounts());
+  assert.deepEqual(files[1].data, historical);
+
+  await d("history");
+  await versions.nth(1).click();
+  await d("restore");
+  await a("settings");
+  await d("backup");
+  await status("synced");
+  await close();
+  await deleteLast();
+  const newer = add({ active: 0, places: ["Another device"], records: [] });
+  await a("settings");
+  await d("backup");
+  await status("conflict");
+  assert.equal(files[0].id, newer.id);
   assert.deepEqual(errors, []);
 });

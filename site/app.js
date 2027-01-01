@@ -15,6 +15,7 @@ const icons = {
   close: "M6 6l12 12M6 18 18 6",
   add: "M5 12h14M12 5v14",
   undo: "m9 4-6 6 6 6M3 10h11q7 0 7 7v2",
+  trash: "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
   edit: "m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4",
   Tally: "M5 4v16M10 4v16M15 4v16M20 4v16M2 17 22 7",
   History: "M4 5v5h5M4 10a9 9 0 1 1 1 7M12 7v6l4 2",
@@ -133,7 +134,7 @@ function read() {
   }
 }
 let backup;
-function save(next, notifyDrive = true) {
+function save(next, { notifyDrive = true, deletion = false } = {}) {
   if (temporary) {
     data = next;
     return true;
@@ -152,7 +153,7 @@ function save(next, notifyDrive = true) {
     data = next;
     raw = value;
     $("#error").hidden = true;
-    if (notifyDrive) backup?.changed();
+    if (notifyDrive) backup?.changed(deletion);
     return true;
   } catch {
     fail("Could not save. Check available storage and try again.");
@@ -502,7 +503,7 @@ function workplaces(choose = false) {
       .map(([i, name]) => {
         const c = totals(recordsFor({ place: i }));
         return `<div class="row box"><button class="entry" data-action="select" data-index="${i}"><span>${esc(name)}<small>${c.unspecified === c.total && c.total ? "" : countText(c) + " · "}${c.total} total</small></span>${icon(i === data.active ? "check" : "right")}</button>
- ${choose ? "" : `<button class="round" data-action="rename" data-index="${i}" aria-label="Rename ${esc(name)}">${icon("edit")}</button>`}</div>`;
+ ${choose ? "" : `<button class="round" data-action="rename" data-index="${i}" aria-label="Edit or delete ${esc(name)}">${icon("edit")}</button>`}</div>`;
       })
       .join(""),
   )}${addPlace()}</div>`;
@@ -519,7 +520,7 @@ function render(keepReward = false) {
         ? historyView()
         : view === "Badges"
           ? milestones.gallery()
-          : `<h2>Workplaces</h2><p class="hint">All-time counts. Tap a workplace to tally there.</p>${workplaces()}`;
+          : `<h2>Workplaces</h2><p class="hint">Tap a name to tally. Use the pencil to edit or delete.</p>${workplaces()}`;
   $("nav").innerHTML = ["Tally", "History", "Badges", "Workplaces"]
     .map(
       (name) =>
@@ -640,9 +641,10 @@ const buttons = (label) =>
 function placeForm(i) {
   const fresh = i === undefined;
   modal(
-    fresh ? "Add workplace" : "Rename workplace",
+    fresh ? "Add workplace" : "Edit workplace",
     `<label>Workplace name<input name="place" placeholder="Hospital or nickname" maxlength="50" required value="${esc(data.places[i] || "")}"></label>
- <p class="hint">Use a workplace label only. Leave out patient information.</p>${buttons(fresh ? "Add" : "Save")}`,
+ <p class="hint">Use a workplace label only. Leave out patient information.</p>${buttons(fresh ? "Add" : "Save")}
+ ${fresh ? "" : deletionControl("workplace")}`,
     ({ place }) => {
       const label = place.trim();
       if (!label) return fail("Enter a workplace name.");
@@ -659,6 +661,7 @@ function placeForm(i) {
         navigate(fresh ? "Tally" : view);
     },
   );
+  if (!fresh) $("#delete-workplace").onclick = () => deleteWorkplace(i);
 }
 function past() {
   const selected = filters.place === "all" ? data.active : filters.place;
@@ -699,10 +702,11 @@ function edit({ place, year, month }, fromPast = false) {
     }
  <div class="pair">${field("girls", "Girls")}${field("boys", "Boys")}</div>
  ${partial ? '<p id="remaining" class="hint" role="status"></p>' : ""}
- <h3 class="divider">Multiple births</h3>
+ ${partial ? `<details class="extra-sets"><summary>Multiple births · ${c.sets}</summary>` : '<h3 class="divider">Multiple births</h3>'}
  <p class="hint">Include every baby in the totals above. If already counted, enter just the sets below.</p>
  <div class="set-editor">${groups.map(({ label, types }, i) => `<details ${i === 0 && !partial ? "open" : ""}><summary>${label} · <span>${c.counts[i]}</span></summary><div class="set-fields">${types.map((t) => field(t, composition(t).label)).join("")}</div></details>`).join("")}</div>
- <p class="hint">Saving replaces this entry. Set all counts to zero to remove it.</p>${buttons("Save")}`,
+ ${partial ? "</details>" : ""}
+ ${buttons("Save")}${c.total ? deletionControl("record") : ""}`,
     (v) => {
       const next = partial
         ? {
@@ -715,6 +719,14 @@ function edit({ place, year, month }, fromPast = false) {
         return fail("Enter a year for this month or choose No month.");
       if (next.year === now.year && next.month > now.month)
         return fail("Choose this month or an earlier month.");
+      if (
+        c.total &&
+        !+v.girls &&
+        !+v.boys &&
+        !+v.total &&
+        groups.every((g) => g.types.every((t) => !+v[t]))
+      )
+        return deleteRecord(scope, c);
       if (
         !writeCounts(
           next,
@@ -740,6 +752,7 @@ function edit({ place, year, month }, fromPast = false) {
       toast("Saved " + period(next.year, next.month));
     },
   );
+  if (c.total) $("#delete-record").onclick = () => deleteRecord(scope, c);
   if (partial) {
     const { total, girls, boys } = form.elements;
     const update = () => {
@@ -760,6 +773,12 @@ function edit({ place, year, month }, fromPast = false) {
       box.querySelector("span").textContent = Array.from(
         box.querySelectorAll("input"),
       ).reduce((sum, input) => sum + Number(input.value), 0);
+      if (partial) {
+        const sets = Array.from(
+          dialog.querySelectorAll(".set-editor span"),
+        ).reduce((sum, span) => sum + Number(span.textContent), 0);
+        $(".extra-sets > summary").textContent = "Multiple births · " + sets;
+      }
     };
   });
 }
@@ -1126,7 +1145,9 @@ document.addEventListener("click", (e) => {
 });
 window.addEventListener("storage", (e) => {
   if ((e.key === key || !e.key) && !dialog.open) {
+    const selected = data.places[filters.place];
     read();
+    if (selected !== data.places[filters.place]) filters.place = "all";
     undo = [];
     render();
   }
@@ -1155,7 +1176,7 @@ if (
       return data;
     },
     replace(next) {
-      if (!save(next, false)) return false;
+      if (!save(next, { notifyDrive: false })) return false;
       undo = [];
       filters = { place: "all", year: now.year, month: 0 };
       navigate("Tally");

@@ -1722,6 +1722,7 @@ dialog.paused {
 .set-editor details {
   border-top: 1px solid var(--line);
 }
+.extra-sets > summary,
 .set-editor summary {
   padding: 10px 0;
   color: var(--purple);
@@ -2419,4 +2420,101 @@ dialog.paused {
   #details:has(.allocated) .import-summary strong {
     font-size: 18px;
   }
+}
+
+/* Destructive actions are distinct from Save and require a separate review. */
+.delete-action {
+  color: #9a3150;
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 15px;
+}
+.delete-action svg {
+  width: 18px;
+  height: 18px;
+}
+#confirm-delete {
+  --tone: #9a3150;
+  padding: 8px;
+  line-height: 1.2;
+}
+#details:has(#confirm-delete) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.delete-target,
+.delete-impact {
+  padding: 14px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.delete-target p {
+  margin-top: 4px;
+}
+.delete-impact {
+  border-color: transparent;
+  color: var(--purple);
+  background: #efe8fa;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.delete-choices legend,
+.reductions legend {
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+.delete-choices label,
+.reductions label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.delete-choices label {
+  padding: 12px;
+  cursor: pointer;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.delete-choices label:has(:checked) {
+  border-color: var(--purple);
+  background: #f8f3ff;
+}
+.delete-choices input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--purple);
+}
+.delete-choices small,
+.reductions small {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.reductions label {
+  justify-content: space-between;
+}
+.reductions input {
+  width: 98px;
+  flex: none;
+  margin: 0;
+}
+#reduction-status {
+  font-size: 14px;
+  color: var(--purple);
+}
+
+.extra-sets {
+  border-block: 1px solid var(--line);
+}
+.extra-sets .hint {
+  margin-bottom: 12px;
 }

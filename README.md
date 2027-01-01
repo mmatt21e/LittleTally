@@ -49,7 +49,16 @@ Year-only entries count toward that year and the grand total. They earn no month
 2. Tap **Add girl** or **Add boy** once per baby. For a multiple birth, tap **Add multiples**, select **Twins**, **Triplets** or **Quadruplets**, then choose the number of girls and boys. For example, **2 girls + 1 boy** adds three babies and one triplet set. The phone’s calendar determines the month.
 3. **Undo** reverses the most recent addition in this session, including the whole set. **Edit** replaces the month’s totals for that workplace. If the babies are already counted, expand the appropriate group and enter the number of sets. Leave the baby totals unchanged. The combined sets must fit within the girls’ and boys’ totals.
 4. On Tally, **This year** shows the selected workplace’s yearly counts. If any counts this year lack a workplace, the row switches to **All workplaces**. **Grand total** includes all counts, including babies without a recorded year, workplace or breakdown. Tap either row to open its breakdown in **History**. Changing History filters leaves the active tally workplace unchanged.
-5. In **History**, tap the set count next to **Share** to see a breakdown for the selected workplace and period. Choose **Import totals → Enter monthly counts and sets** to fill in earlier months. Tap a saved entry to correct it. Setting all counts, including all sets, to zero removes the row.
+5. In **History**, tap the set count next to **Share** to see a breakdown for the selected workplace and period. Choose **Import totals → Enter monthly counts and sets** to fill in earlier months. Tap a saved entry to correct it.
+
+## Delete a record or workplace
+
+- In **History**, tap the saved entry and choose **Delete record**. Review the saved period, workplace and change to the grand total. Setting every count and multiple birth set to zero also opens this confirmation.
+- If deleting an entry would leave too many babies in your separate workplace breakdown, enter how many to subtract from each workplace. Confirm when the amounts add up to the required reduction. The app saves both changes together.
+- To remove just a workplace subtotal, choose that workplace, **All years** and **All months** in **History**. Tap its subtotal and choose **Delete subtotal**. The grand total stays the same.
+- In **Workplaces**, tap the pencil beside the name and choose **Delete workplace**. **Keep records** is selected by default. Entries move to History without a workplace and combine with any unlinked entry for the same period. You can instead select the option to delete the linked records too. Removing a workplace always removes its separate subtotal. The babies it describes stay in History.
+
+**Cancel** returns to the editor. Tally’s **Undo** only reverses recent additions. It cannot restore a deletion. If you use Drive backup, changes are included in the next backup and older versions may still contain the deleted information. Previously downloaded CSV files stay unchanged.
 
 ## Badges and sharing
 

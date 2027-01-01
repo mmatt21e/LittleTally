@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-portable data-version="1.0.0" data-build="e0e57e9c7f92eb2e" lang="en">
+<html data-portable data-version="1.0.0" data-build="34405f5f24ce29c4" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Little Tally">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Little Tally</title>
+
 
 
 
@@ -1745,6 +1746,7 @@ dialog.paused {
 .set-editor details {
   border-top: 1px solid var(--line);
 }
+.extra-sets > summary,
 .set-editor summary {
   padding: 10px 0;
   color: var(--purple);
@@ -2443,6 +2445,103 @@ dialog.paused {
     font-size: 18px;
   }
 }
+
+/* Destructive actions are distinct from Save and require a separate review. */
+.delete-action {
+  color: #9a3150;
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 15px;
+}
+.delete-action svg {
+  width: 18px;
+  height: 18px;
+}
+#confirm-delete {
+  --tone: #9a3150;
+  padding: 8px;
+  line-height: 1.2;
+}
+#details:has(#confirm-delete) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.delete-target,
+.delete-impact {
+  padding: 14px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.delete-target p {
+  margin-top: 4px;
+}
+.delete-impact {
+  border-color: transparent;
+  color: var(--purple);
+  background: #efe8fa;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.delete-choices legend,
+.reductions legend {
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+.delete-choices label,
+.reductions label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.delete-choices label {
+  padding: 12px;
+  cursor: pointer;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.delete-choices label:has(:checked) {
+  border-color: var(--purple);
+  background: #f8f3ff;
+}
+.delete-choices input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--purple);
+}
+.delete-choices small,
+.reductions small {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.reductions label {
+  justify-content: space-between;
+}
+.reductions input {
+  width: 98px;
+  flex: none;
+  margin: 0;
+}
+#reduction-status {
+  font-size: 14px;
+  color: var(--purple);
+}
+
+.extra-sets {
+  border-block: 1px solid var(--line);
+}
+.extra-sets .hint {
+  margin-bottom: 12px;
+}
 </style>
 </head>
 <body>
@@ -2488,6 +2587,8 @@ dialog.paused {
   }
   const integer = (value, min, max) =>
     Number.isInteger(value) && value >= min && value <= max;
+  const scopeKey = ({ place, year, month }) =>
+    JSON.stringify([place, year, month]);
 
   const groups = [
     { name: "twins", since: 2, keys: ["gg", "gb", "bb"] },
@@ -2571,7 +2672,7 @@ dialog.paused {
           (!hasUnspecified || integer(unspecified, 1, 999999)) &&
           girls + boys + unspecified > 0,
       );
-      const key = JSON.stringify([place, year, month]);
+      const key = scopeKey(row);
       requireValid(!scopes.has(key));
       scopes.add(key);
       const record = { place, year, month, girls, boys };
@@ -2619,6 +2720,105 @@ dialog.paused {
       }
     }
     return snapshot;
+  }
+
+  // Removing a workplace can bring two previously distinct entries together.
+  // Both rows belong to a validated copy, so a failed merge leaves the caller intact.
+  function combine(target, row) {
+    target.girls += row.girls;
+    target.boys += row.boys;
+    if (row.unspecified)
+      target.unspecified = (target.unspecified ?? 0) + row.unspecified;
+    if (
+      target.girls > 9999 ||
+      target.boys > 9999 ||
+      target.unspecified > 999999
+    )
+      throw new Error(
+        "Combining these counts would exceed the limit for one entry. Review the overlapping entries in History before removing the workplace.",
+      );
+    for (const { name, keys } of groups) {
+      if (!row[name]) continue;
+      if (!target[name]) target[name] = row[name];
+      else for (const key of keys) target[name][key] += row[name][key];
+    }
+  }
+
+  function withoutWorkplace(data, place, keepRecords) {
+    const next = validate(data);
+    requireValid(
+      integer(place, 0, next.places.length - 1) &&
+        typeof keepRecords === "boolean",
+    );
+    next.places.splice(place, 1);
+    const remap = (index) => (index > place ? index - 1 : index);
+    next.active = Math.min(
+      remap(next.active),
+      Math.max(0, next.places.length - 1),
+    );
+    if (next.workplaceTotals)
+      next.workplaceTotals = next.workplaceTotals
+        .filter((item) => item.place !== place)
+        .map((item) => ({ place: remap(item.place), total: item.total }));
+
+    const records = new Map();
+    for (const row of next.records) {
+      if (row.place === place) {
+        if (!keepRecords) continue;
+        row.place = null;
+      } else if (row.place !== null) row.place = remap(row.place);
+      const key = scopeKey(row);
+      if (records.has(key)) combine(records.get(key), row);
+      else records.set(key, row);
+    }
+    next.records = [...records.values()];
+    return validate(next);
+  }
+
+  function withoutRecord(data, scope, reductions = []) {
+    const next = validate(data);
+    fields(scope, ["place", "year", "month"]);
+    requireValid(Array.isArray(reductions));
+    const index = next.records.findIndex(
+      (row) =>
+        row.place === scope.place &&
+        row.year === scope.year &&
+        row.month === scope.month,
+    );
+    if (index < 0)
+      throw new Error(
+        "This entry could not be found. Reopen History and try again.",
+      );
+    next.records.splice(index, 1);
+
+    // Unlinked entries share one pool. Only the user knows which workplace
+    // subtotals to reduce when that pool becomes too small.
+    const shortfall = Math.max(0, -workplaceRemainder(next));
+    const available = new Map(
+      next.workplaceTotals?.map((item) => [item.place, item]),
+    );
+    let reduced = 0;
+    for (const reduction of reductions) {
+      fields(reduction, ["place", "total"]);
+      const { place, total } = reduction;
+      const item = available.get(place);
+      if (!item || !integer(total, 1, item.total))
+        throw new Error(
+          "Check the amount to subtract from each workplace subtotal.",
+        );
+      available.delete(place);
+      item.total -= total;
+      reduced += total;
+    }
+    if (reduced !== shortfall)
+      throw new Error(
+        `Reduce workplace subtotals by exactly ${shortfall} to delete this entry.`,
+      );
+    if (next.workplaceTotals)
+      next.workplaceTotals = next.workplaceTotals.filter(
+        (item) => item.total > 0,
+      );
+    return validate(next);
   }
 
   // Use the earliest format that can represent the normalized snapshot.
@@ -2677,17 +2877,21 @@ dialog.paused {
     return data.places.length > 0 || data.records.length > 0;
   }
 
-  function chooseBackup({ local, remote, base }) {
+  function chooseBackup({ local, remote, base, confirmedEmpty = false }) {
     const here = validate(local);
     if (remote === null) return hasData(here) ? "upload" : "empty";
     if (comparable(here) === comparable(validate(remote))) return "same";
     // Only an acknowledged remote revision may be superseded automatically.
-    return hasData(here) && base === true ? "upload" : "conflict";
+    return (hasData(here) || confirmedEmpty === true) && base === true
+      ? "upload"
+      : "conflict";
   }
 
   globalThis.LittleTallyStore = Object.freeze({
     validate,
     workplaceRemainder,
+    withoutWorkplace,
+    withoutRecord,
     encode,
     decode,
     hasData,
@@ -3407,21 +3611,224 @@ function editSubtotal(place) {
     <p><strong>${esc(data.places[place])}</strong></p>
     <p class="hint">This subtotal describes babies already in your grand total. Changing it won’t add or remove babies.</p>
     <label>Subtotal<input type="number" name="subtotal" min="0" max="${max}" required inputmode="numeric" value="${item.total}"></label>
-    <p class="hint">Up to ${max} babies are available for this workplace. Enter zero to remove the subtotal.</p>
-    ${buttons("Save")}`,
+    <p class="hint">Up to ${max} babies are available for this workplace.</p>
+    ${buttons("Save")}${deletionControl("subtotal")}`,
     ({ subtotal }) => {
+      if (!+subtotal) return deleteSubtotal(item);
       const next = { ...data };
       next.workplaceTotals = data.workplaceTotals.filter(
         (r) => r.place !== place,
       );
-      if (+subtotal) next.workplaceTotals.push({ place, total: +subtotal });
-      if (!next.workplaceTotals.length) delete next.workplaceTotals;
+      next.workplaceTotals.push({ place, total: +subtotal });
       if (save(next)) {
         navigate("History");
         toast("Subtotal saved");
       }
     },
   );
+  $("#delete-subtotal").onclick = () => deleteSubtotal(item);
+}
+
+"use strict";
+
+function deletionControl(kind) {
+  return `<button type="button" class="delete-action" id="delete-${kind}">${icon("trash")}Delete ${kind}</button>`;
+}
+
+// Keep the original controls and their handlers so Cancel restores unsaved edits.
+// Only an explicit click on the destructive button can commit a deletion.
+function confirmDeletion({ kind, body, remove, afterSave }) {
+  const details = $("#details");
+  const draft = [...details.childNodes];
+  const title = $("#heading").textContent;
+  const submit = form.onsubmit;
+  const focus = document.activeElement;
+  const scroll = dialog.scrollTop;
+  const before = totals(data.records).total;
+  modal(
+    `Delete ${kind}?`,
+    `
+    ${body}
+    <div class="delete-impact" role="status"></div>
+    <p class="hint">Undo on Tally won’t reverse this deletion.</p>
+    <div class="pair">
+      <button type="button" class="secondary" id="cancel-delete">Cancel</button>
+      <button type="button" class="primary" id="confirm-delete">Delete ${kind}</button>
+    </div>`,
+  );
+  const cancel = $("#cancel-delete");
+  const confirm = $("#confirm-delete");
+  const impact = $(".delete-impact");
+  const controller = new AbortController();
+  const { signal } = controller;
+  function back() {
+    controller.abort();
+    details.replaceChildren(...draft);
+    $("#heading").textContent = title;
+    $("#problem").textContent = "";
+    form.onsubmit = submit;
+    if (focus?.isConnected) focus.focus({ preventScroll: true });
+    dialog.scrollTop = scroll;
+  }
+  cancel.onclick = back;
+  dialog.addEventListener(
+    "cancel",
+    (event) => {
+      event.preventDefault();
+      back();
+    },
+    { signal },
+  );
+  dialog.addEventListener("close", () => controller.abort(), { signal });
+  confirm.onclick = () => {
+    if (!form.reportValidity()) return;
+    let next;
+    try {
+      next = remove();
+    } catch (error) {
+      return fail(error.message);
+    }
+    if (!save(next, { deletion: true })) return;
+    afterSave?.();
+    navigate(view);
+    toast(kind[0].toUpperCase() + kind.slice(1) + " deleted");
+  };
+  cancel.focus({ preventScroll: true });
+  dialog.scrollTop = 0;
+  return (amount) => {
+    const format = (n) => n.toLocaleString("en-US");
+    impact.textContent = amount
+      ? `Grand total  ${format(before)} → ${format(before - amount)}`
+      : `Grand total stays at ${format(before)}`;
+  };
+}
+
+function deleteRecord(scope, counts) {
+  const { total } = counts;
+  const needed =
+    scope.place === null
+      ? Math.max(0, total - LittleTallyStore.workplaceRemainder(data))
+      : 0;
+  const items = needed ? data.workplaceTotals : [];
+  const reductions = () =>
+    items
+      .map(({ place }) => ({
+        place,
+        total: Number($("#reduce-" + place).value),
+      }))
+      .filter((item) => item.total);
+  const showImpact = confirmDeletion({
+    kind: "record",
+    body: `
+      <div class="delete-target">
+        <strong>${period(scope.year, scope.month)} · ${esc(workplace(scope))}</strong>
+        <p>${total} ${total === 1 ? "baby" : "babies"}${counts.sets ? " including " + setLabel(counts) : ""}</p>
+        <p class="hint">${countText(counts)}</p>
+      </div>
+      ${
+        needed
+          ? `<fieldset class="reductions">
+        <legend>Reduce workplace subtotals by ${needed}</legend>
+        <p class="hint">The subtotals would exceed the remaining counts. Enter how many to subtract from each workplace.</p>
+        ${items
+          .map(
+            ({ place, total: available }) => `
+          <label><span>${esc(data.places[place])}<small>${available} in subtotal</small></span>
+            <input type="number" min="0" max="${Math.min(needed, available)}" inputmode="numeric" id="reduce-${place}" placeholder="0" value="${items.length === 1 ? needed : ""}">
+          </label>`,
+          )
+          .join("")}
+        <strong id="reduction-status" role="status"></strong>
+      </fieldset>`
+          : ""
+      }`,
+    remove: () => LittleTallyStore.withoutRecord(data, scope, reductions()),
+    afterSave() {
+      undo = undo.filter((t) => !sameRecord(t.scope, scope));
+    },
+  });
+  showImpact(total);
+  if (needed) {
+    const update = () => {
+      const rest = needed - reductions().reduce((n, r) => n + r.total, 0);
+      const valid = form.checkValidity();
+      $("#confirm-delete").disabled = !valid || rest !== 0;
+      $("#reduction-status").textContent = !valid
+        ? "Check the amounts for each workplace."
+        : rest > 0
+          ? `${rest} left to subtract`
+          : rest < 0
+            ? `${-rest} too many`
+            : `${needed} accounted for`;
+    };
+    $(".reductions").oninput = update;
+    update();
+  }
+}
+
+function deleteSubtotal(item) {
+  const showImpact = confirmDeletion({
+    kind: "subtotal",
+    body: `<div class="delete-target"><strong>${esc(data.places[item.place])}</strong>
+      <p>Remove the subtotal of ${item.total}. All babies stay in History.</p></div>`,
+    remove() {
+      const next = {
+        ...data,
+        workplaceTotals: data.workplaceTotals.filter(
+          (r) => r.place !== item.place,
+        ),
+      };
+      if (!next.workplaceTotals.length) delete next.workplaceTotals;
+      return next;
+    },
+  });
+  showImpact(0);
+}
+
+function deleteWorkplace(place) {
+  // recordsFor() would also return the overlapping lifetime subtotal.
+  const linked = data.records.filter((r) => r.place === place);
+  const { total } = totals(linked);
+  const subtotal = data.workplaceTotals?.find((r) => r.place === place);
+  const label =
+    linked.length === 1 ? "1 linked record" : linked.length + " linked records";
+  const keep = () => !$("#delete-linked")?.checked;
+  const showImpact = confirmDeletion({
+    kind: "workplace",
+    body: `
+    <div class="delete-target"><strong>${esc(data.places[place])}</strong>
+      <p>${total ? label + " · " + total + (total === 1 ? " baby" : " babies") : "No linked records"}</p>
+    </div>
+    ${subtotal ? `<p>The separate workplace subtotal of ${subtotal.total} will be removed. Those babies stay in History.</p>` : ""}
+    ${
+      total
+        ? `<fieldset class="delete-choices">
+      <legend>What happens to the records?</legend>
+      <label><input type="radio" name="linked" id="keep-linked" checked>
+        <span>Keep records<small>Remove the workplace name. Counts without a workplace for the same period will combine.</small></span></label>
+      <label><input type="radio" name="linked" id="delete-linked">
+        <span>Delete ${label}<small>Remove ${total} ${total === 1 ? "baby" : "babies"} from your tally.</small></span></label>
+    </fieldset>`
+        : ""
+    }`,
+    remove: () => LittleTallyStore.withoutWorkplace(data, place, keep()),
+    afterSave() {
+      const reindex = (i) => (typeof i === "number" && i > place ? i - 1 : i);
+      filters.place = filters.place === place ? "all" : reindex(filters.place);
+      undo = undo.filter((t) => t.scope.place !== place);
+      for (const action of undo)
+        action.scope.place = reindex(action.scope.place);
+    },
+  });
+  if (total)
+    $(".delete-choices").onchange = () => {
+      $("#problem").textContent = "";
+      showImpact(keep() ? 0 : total);
+      $("#confirm-delete").textContent = keep()
+        ? "Delete workplace"
+        : "Delete both";
+    };
+  showImpact(0);
 }
 
 "use strict";
@@ -4619,6 +5026,7 @@ const icons = {
   close: "M6 6l12 12M6 18 18 6",
   add: "M5 12h14M12 5v14",
   undo: "m9 4-6 6 6 6M3 10h11q7 0 7 7v2",
+  trash: "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
   edit: "m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4",
   Tally: "M5 4v16M10 4v16M15 4v16M20 4v16M2 17 22 7",
   History: "M4 5v5h5M4 10a9 9 0 1 1 1 7M12 7v6l4 2",
@@ -4737,7 +5145,7 @@ function read() {
   }
 }
 let backup;
-function save(next, notifyDrive = true) {
+function save(next, { notifyDrive = true, deletion = false } = {}) {
   if (temporary) {
     data = next;
     return true;
@@ -4756,7 +5164,7 @@ function save(next, notifyDrive = true) {
     data = next;
     raw = value;
     $("#error").hidden = true;
-    if (notifyDrive) backup?.changed();
+    if (notifyDrive) backup?.changed(deletion);
     return true;
   } catch {
     fail("Could not save. Check available storage and try again.");
@@ -5106,7 +5514,7 @@ function workplaces(choose = false) {
       .map(([i, name]) => {
         const c = totals(recordsFor({ place: i }));
         return `<div class="row box"><button class="entry" data-action="select" data-index="${i}"><span>${esc(name)}<small>${c.unspecified === c.total && c.total ? "" : countText(c) + " · "}${c.total} total</small></span>${icon(i === data.active ? "check" : "right")}</button>
- ${choose ? "" : `<button class="round" data-action="rename" data-index="${i}" aria-label="Rename ${esc(name)}">${icon("edit")}</button>`}</div>`;
+ ${choose ? "" : `<button class="round" data-action="rename" data-index="${i}" aria-label="Edit or delete ${esc(name)}">${icon("edit")}</button>`}</div>`;
       })
       .join(""),
   )}${addPlace()}</div>`;
@@ -5123,7 +5531,7 @@ function render(keepReward = false) {
         ? historyView()
         : view === "Badges"
           ? milestones.gallery()
-          : `<h2>Workplaces</h2><p class="hint">All-time counts. Tap a workplace to tally there.</p>${workplaces()}`;
+          : `<h2>Workplaces</h2><p class="hint">Tap a name to tally. Use the pencil to edit or delete.</p>${workplaces()}`;
   $("nav").innerHTML = ["Tally", "History", "Badges", "Workplaces"]
     .map(
       (name) =>
@@ -5244,9 +5652,10 @@ const buttons = (label) =>
 function placeForm(i) {
   const fresh = i === undefined;
   modal(
-    fresh ? "Add workplace" : "Rename workplace",
+    fresh ? "Add workplace" : "Edit workplace",
     `<label>Workplace name<input name="place" placeholder="Hospital or nickname" maxlength="50" required value="${esc(data.places[i] || "")}"></label>
- <p class="hint">Use a workplace label only. Leave out patient information.</p>${buttons(fresh ? "Add" : "Save")}`,
+ <p class="hint">Use a workplace label only. Leave out patient information.</p>${buttons(fresh ? "Add" : "Save")}
+ ${fresh ? "" : deletionControl("workplace")}`,
     ({ place }) => {
       const label = place.trim();
       if (!label) return fail("Enter a workplace name.");
@@ -5263,6 +5672,7 @@ function placeForm(i) {
         navigate(fresh ? "Tally" : view);
     },
   );
+  if (!fresh) $("#delete-workplace").onclick = () => deleteWorkplace(i);
 }
 function past() {
   const selected = filters.place === "all" ? data.active : filters.place;
@@ -5303,10 +5713,11 @@ function edit({ place, year, month }, fromPast = false) {
     }
  <div class="pair">${field("girls", "Girls")}${field("boys", "Boys")}</div>
  ${partial ? '<p id="remaining" class="hint" role="status"></p>' : ""}
- <h3 class="divider">Multiple births</h3>
+ ${partial ? `<details class="extra-sets"><summary>Multiple births · ${c.sets}</summary>` : '<h3 class="divider">Multiple births</h3>'}
  <p class="hint">Include every baby in the totals above. If already counted, enter just the sets below.</p>
  <div class="set-editor">${groups.map(({ label, types }, i) => `<details ${i === 0 && !partial ? "open" : ""}><summary>${label} · <span>${c.counts[i]}</span></summary><div class="set-fields">${types.map((t) => field(t, composition(t).label)).join("")}</div></details>`).join("")}</div>
- <p class="hint">Saving replaces this entry. Set all counts to zero to remove it.</p>${buttons("Save")}`,
+ ${partial ? "</details>" : ""}
+ ${buttons("Save")}${c.total ? deletionControl("record") : ""}`,
     (v) => {
       const next = partial
         ? {
@@ -5319,6 +5730,14 @@ function edit({ place, year, month }, fromPast = false) {
         return fail("Enter a year for this month or choose No month.");
       if (next.year === now.year && next.month > now.month)
         return fail("Choose this month or an earlier month.");
+      if (
+        c.total &&
+        !+v.girls &&
+        !+v.boys &&
+        !+v.total &&
+        groups.every((g) => g.types.every((t) => !+v[t]))
+      )
+        return deleteRecord(scope, c);
       if (
         !writeCounts(
           next,
@@ -5344,6 +5763,7 @@ function edit({ place, year, month }, fromPast = false) {
       toast("Saved " + period(next.year, next.month));
     },
   );
+  if (c.total) $("#delete-record").onclick = () => deleteRecord(scope, c);
   if (partial) {
     const { total, girls, boys } = form.elements;
     const update = () => {
@@ -5364,6 +5784,12 @@ function edit({ place, year, month }, fromPast = false) {
       box.querySelector("span").textContent = Array.from(
         box.querySelectorAll("input"),
       ).reduce((sum, input) => sum + Number(input.value), 0);
+      if (partial) {
+        const sets = Array.from(
+          dialog.querySelectorAll(".set-editor span"),
+        ).reduce((sum, span) => sum + Number(span.textContent), 0);
+        $(".extra-sets > summary").textContent = "Multiple births · " + sets;
+      }
     };
   });
 }
@@ -5730,7 +6156,9 @@ document.addEventListener("click", (e) => {
 });
 window.addEventListener("storage", (e) => {
   if ((e.key === key || !e.key) && !dialog.open) {
+    const selected = data.places[filters.place];
     read();
+    if (selected !== data.places[filters.place]) filters.place = "all";
     undo = [];
     render();
   }
@@ -5759,7 +6187,7 @@ if (
       return data;
     },
     replace(next) {
-      if (!save(next, false)) return false;
+      if (!save(next, { notifyDrive: false })) return false;
       undo = [];
       filters = { place: "all", year: now.year, month: 0 };
       navigate("Tally");

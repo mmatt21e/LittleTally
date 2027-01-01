@@ -125,6 +125,8 @@ test("Enter prior years before creating a workplace, review, edit and reload in 
   await act("record");
   for (const f of ["total", "girls", "boys"]) await field(f, 0);
   await p.click("dialog button.primary");
+  assert.equal(await p.textContent(".sum"), "229 total");
+  await p.click("#confirm-delete");
   assert.equal(await p.textContent(".sum"), "99 total");
   await act("Tally");
   await act("new");

@@ -85,6 +85,7 @@ if (!process.env.TALLY_OUT) {
     "backup-store",
     "totals-csv",
     "import-totals",
+    "deletions",
     "badge-art",
     "milestones",
   ];

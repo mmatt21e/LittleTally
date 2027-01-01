@@ -456,19 +456,20 @@ function editSubtotal(place) {
     <p><strong>${esc(data.places[place])}</strong></p>
     <p class="hint">This subtotal describes babies already in your grand total. Changing it won’t add or remove babies.</p>
     <label>Subtotal<input type="number" name="subtotal" min="0" max="${max}" required inputmode="numeric" value="${item.total}"></label>
-    <p class="hint">Up to ${max} babies are available for this workplace. Enter zero to remove the subtotal.</p>
-    ${buttons("Save")}`,
+    <p class="hint">Up to ${max} babies are available for this workplace.</p>
+    ${buttons("Save")}${deletionControl("subtotal")}`,
     ({ subtotal }) => {
+      if (!+subtotal) return deleteSubtotal(item);
       const next = { ...data };
       next.workplaceTotals = data.workplaceTotals.filter(
         (r) => r.place !== place,
       );
-      if (+subtotal) next.workplaceTotals.push({ place, total: +subtotal });
-      if (!next.workplaceTotals.length) delete next.workplaceTotals;
+      next.workplaceTotals.push({ place, total: +subtotal });
       if (save(next)) {
         navigate("History");
         toast("Subtotal saved");
       }
     },
   );
+  $("#delete-subtotal").onclick = () => deleteSubtotal(item);
 }
